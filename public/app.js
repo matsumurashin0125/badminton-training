@@ -13,11 +13,13 @@ const WORK_COUNT_FROM = 3;   // トレーニング残り何秒から音声カウ
 const CAT = {
   core: { label: '体幹', emoji: '🧘' },
   foot: { label: 'フットワーク', emoji: '🏸' },
+  stretch: { label: 'ストレッチ', emoji: '🤸' },
   mix:  { label: 'ミックス', emoji: '🔥' },
 };
 const PRESETS = {
   core: ['プランク', 'サイドプランク(右)', 'サイドプランク(左)', 'バックブリッジ', 'バードドッグ', 'ドローイン', 'レッグレイズ', 'クランチ', 'マウンテンクライマー'],
   foot: ['前後フットワーク', 'サイドステップ', '6点フットワーク', '4点フットワーク', 'シャドー', '反復横跳び', 'もも上げ', 'ランジ', 'スプリットステップ'],
+  stretch: ['太もも前(右)', '太もも前(左)', 'ハムストリングス', 'ふくらはぎ(右)', 'ふくらはぎ(左)', 'アキレス腱', '股関節(開脚)', '股関節(あぐら)', 'お尻(右)', 'お尻(左)', '体側(右)', '体側(左)', '肩(右)', '肩(左)', '二の腕・肩甲骨', '手首・前腕', '背中・腰', '首'],
 };
 
 /* ---------------- storage ---------------- */
@@ -36,6 +38,11 @@ function seed() {
       { id: uid(), name: 'フットワーク基礎', items: [
         it('foot', '前後フットワーク', 30, 20), it('foot', 'サイドステップ', 30, 20),
         it('foot', '6点フットワーク', 45, 30), it('foot', 'シャドー', 60, 0) ] },
+      { id: uid(), name: '練習後ストレッチ', items: [
+        it('stretch', '太もも前(右)', 30, 5), it('stretch', '太もも前(左)', 30, 5),
+        it('stretch', 'ハムストリングス', 30, 5), it('stretch', 'ふくらはぎ(右)', 30, 5),
+        it('stretch', 'ふくらはぎ(左)', 30, 5), it('stretch', '肩(右)', 20, 5),
+        it('stretch', '肩(左)', 20, 5), it('stretch', '手首・前腕', 20, 0) ] },
     ],
   };
 }
@@ -153,7 +160,7 @@ function bestStreak(set = doneDays()) {
 }
 const fmt = sec => { const m = Math.floor(sec / 60), s = sec % 60; return m ? `${m}分${s ? s + '秒' : ''}` : `${s}秒`; };
 const totalSec = p => p.items.reduce((a, it, i) => a + (it.type === 'random6' ? it.sets * it.sec + (it.sets - 1) * (it.setRest || 0) : it.sec) + (i < p.items.length - 1 ? (it.interval || 0) : 0), PREP_SEC);
-const progCat = p => { const c = new Set(p.items.map(i => i.category)); return c.size === 1 ? [...c][0] : 'mix'; };
+const progCat = p => { const c = new Set(p.items.map(i => CAT[i.category] ? i.category : 'core')); return c.size === 1 ? [...c][0] : 'mix'; };
 
 /* ---------------- audio / voice ---------------- */
 let ac = null, jaVoice = null;
@@ -321,7 +328,7 @@ function renderHome() {
       <button class="edit" data-act="more" data-id="${p.id}" aria-label="編集・削除">⋯</button>
       <div class="play">▶</div>
     </div>`;
-  }).join('') : `<div class="empty">メニューがありません。<br>右下の＋から作成しよう</div>`;
+  }).join('') : `<div class="empty">メニューがありません。<br>右下の＋から作成しよう${seed().programs.some(p => progCat(p) === homeFilter) ? `<br><button class="btn sample" data-act="add-sample" data-id="${homeFilter}">おすすめメニューを追加</button>` : ''}</div>`;
 
   app.innerHTML = `
     <div class="top"><h1 class="brand"><img src="icon-192.png" alt="" width="34" height="34">KOSO REN <span>TRAINING</span></h1>
@@ -333,7 +340,7 @@ function renderHome() {
     <div class="card week">${week}</div>
     <div class="sec-title">メニュー（タップで開始）</div>
     <div class="tabs">
-      ${[['all', 'すべて'], ['core', '体幹'], ['foot', 'フットワーク'], ['mix', 'ミックス']].map(([k, l]) =>
+      ${[['all', 'すべて'], ['core', '体幹'], ['foot', 'フットワーク'], ['stretch', 'ストレッチ'], ['mix', 'ミックス']].map(([k, l]) =>
         `<button class="tab ${homeFilter === k ? 'on' : ''}" data-act="filter" data-id="${k}">${l}</button>`).join('')}
     </div>
     <div class="wrap">${progs}</div>
@@ -409,6 +416,7 @@ function renderEditor() {
           <div class="seg">
             <button class="core ${f.category === 'core' ? 'on' : ''}" data-act="cat" data-id="core">🧘 体幹</button>
             <button class="foot ${f.category === 'foot' ? 'on' : ''}" data-act="cat" data-id="foot">🏸 フットワーク</button>
+            <button class="stretch ${f.category === 'stretch' ? 'on' : ''}" data-act="cat" data-id="stretch">🤸 ストレッチ</button>
           </div></div>
         ${f.category === 'foot' ? `<div class="field"><label>やり方</label>
           <div class="seg">
@@ -1157,12 +1165,13 @@ app.addEventListener('click', e => {
       (online() ? syncNow() : Promise.resolve()).then(() => { setSession({ local: true }); db = load(); view = 'home'; render(); });
       break;
     case 'filter': homeFilter = id; render(); break;
+    case 'add-sample': { const sp = seed().programs.find(p => progCat(p) === id); if (sp) { db.programs.push(sp); save(); render(); toast(`「${sp.name}」を追加しました`); } break; }
     case 'start': startProgram(id); break;
     case 'edit': openEditor(id); break;
     case 'more': programMenu(id); break;
     case 'new': openEditor(null); break;
     // editor
-    case 'cat': readForm(); E.form.category = id; if (id !== 'foot') E.form.kind = 'normal'; keepScroll(renderEditor); break;
+    case 'cat': readForm(); if (id === 'stretch' && E.form.category !== 'stretch' && E.form.intSec === 15) E.form.intSec = 5; E.form.category = id; if (id !== 'foot') E.form.kind = 'normal'; keepScroll(renderEditor); break;
     case 'kind': readForm(); E.form.kind = id; keepScroll(renderEditor); break;
     case 'sets': { const el = app.querySelector('#f-sets'); el.value = Math.min(10, Math.max(1, (parseInt(el.value, 10) || 1) + +id)); break; }
     case 'tempo': { const el = app.querySelector('#f-tempo'); el.value = (Math.round(Math.min(5, Math.max(0.8, (parseFloat(el.value) || 2) + +id)) * 10) / 10).toFixed(1); break; }
