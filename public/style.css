@@ -266,3 +266,5 @@ input{font:inherit}
 .r6-paused small{font-size:14px;font-weight:700;opacity:.85}
 .player.r6.paused .ctrls{display:flex;position:fixed;left:20px;right:20px;width:auto;bottom:calc(var(--safe-b) + 60px);z-index:5;margin:0 auto}
 .btn.sample{display:inline-block;width:auto;margin-top:14px;padding:10px 18px;font-size:14px;background:#fff;color:#009c87;border:2px solid var(--teal);box-shadow:0 3px 0 var(--teal)}
+.sample-card{border-style:dashed}
+.add-pill{flex:none;padding:8px 12px;border-radius:99px;background:#e3faf6;color:#009c87;font-weight:900;font-size:13px}
