@@ -32,32 +32,36 @@ function ogatoreItems() {
     ...lr('もも裏①（ハムストリングス）', 30), ...lr('もも裏②（内側ハム）', 30),
     it('もも裏③（ハムストリングス）', 30),
     ...lr('内もも①（内転筋）', 30), ...lr('内もも②（内転筋）', 30),
-    it('内もも③（合せき）', 30), it('股関節ひねり', 40),
+    it('内もも③（合せき）', 30), it('股関節ひねり', 30),
     it('開脚①', 30), it('開脚②', 30), it('開脚③', 30, 0),
   ];
 }
-// オガトレ「肩甲骨が『超』硬い人向け（基本版12分）」9種目（動画と同じ順番・秒数はチャプターの長さ）
+// オガトレ「肩甲骨が『超』硬い人向け（基本版12分）」：①〜⑥は動画の「30秒キープ」を左右、W・Tは10回、仕上げは肩すくめ10秒→脱力
 function ogatoreShoulderItems() {
-  const it = (name, sec) => ({ id: uid(), category: 'stretch', name, sec, interval: 0 });
-  return [it('①僧帽筋上部', 84), it('②肩甲挙筋', 85), it('③僧帽筋中部', 78), it('④頭板状筋', 85), it('⑤広頸筋', 81),
-    it('⑥胸鎖乳突筋', 86), it('⑦Wエクササイズ', 96), it('⑧Tエクササイズ', 69), it('⑨仕上げストレッチ', 80)];
+  const it = (name, sec, interval = 5) => ({ id: uid(), category: 'stretch', name, sec, interval });
+  const lr = (name, sec) => [it(`${name}(右)`, sec), it(`${name}(左)`, sec)];
+  return [...lr('①僧帽筋上部', 30), ...lr('②肩甲挙筋', 30), ...lr('③僧帽筋中部', 30), ...lr('④頭板状筋', 30),
+    ...lr('⑤広頸筋', 30), ...lr('⑥胸鎖乳突筋', 30),
+    it('⑦Wエクササイズ（10回）', 80), it('⑧Tエクササイズ（10回）', 55), it('⑨仕上げ（肩すくめ10秒→脱力）', 40, 0)];
 }
-// オガトレ「朝専用 疲れないカラダを作る10分ストレッチ」（動画と同じ順番・秒数はチャプターの長さ）
+// オガトレ「朝専用 疲れないカラダを作る10分ストレッチ」：動画のセリフの秒数（言っていない種目は動いている時間）
 function ogatoreMorningItems() {
-  const it = (name, sec) => ({ id: uid(), category: 'stretch', name, sec, interval: 0 });
-  return [it('骨盤調整（片側）', 71), it('骨盤調整（両側）', 34), it('骨盤調整（縦方向）', 35),
-    it('背骨ひねり(右)', 36), it('肩甲骨ほぐし(右)', 17), it('背骨ひねり(左)', 42), it('肩甲骨ほぐし(左)', 18),
-    it('仙骨調整（片側）', 28), it('仙骨調整（両側）', 36), it('股関節の調整', 79), it('背骨（前後屈）', 35),
-    it('背骨（側屈）', 35), it('広背筋ストレッチ', 74), it('首まわり', 40), it('深呼吸＋Wエクササイズ', 56)];
+  const it = (name, sec, interval = 5) => ({ id: uid(), category: 'stretch', name, sec, interval });
+  const lr = (name, sec) => [it(`${name}(右)`, sec), it(`${name}(左)`, sec)];
+  return [...lr('骨盤調整（片側）', 30), it('骨盤調整（両側）', 30), ...lr('骨盤調整（縦方向）', 10),
+    it('背骨ひねり(右)', 25), it('肩甲骨ほぐし(右)', 10), it('背骨ひねり(左)', 25), it('肩甲骨ほぐし(左)', 10),
+    ...lr('仙骨調整（片側）', 10), it('仙骨調整（両側）', 30), ...lr('股関節の調整', 30),
+    it('背骨（前後屈）', 30), it('背骨（側屈）', 20), ...lr('広背筋ストレッチ', 30), it('首まわり', 35),
+    it('深呼吸＋Wエクササイズ（5回）', 30, 0)];
 }
 function samples() {
   const it = (category, name, sec, interval) => ({ id: uid(), category, name, sec, interval });
   const lr = (name, sec, interval = 5) => [it('stretch', `${name}(右)`, sec, interval), it('stretch', `${name}(左)`, sec, interval)];
   return [
     ...seed().programs,
-    { id: uid(), name: '開脚ストレッチ（OGATORE）', video: 'https://youtu.be/Re5FPU5_37g', items: ogatoreItems() },
-    { id: uid(), name: '肩甲骨ストレッチ（OGATORE）', video: 'https://youtu.be/ZYTlwh_FhoU', items: ogatoreShoulderItems() },
-    { id: uid(), name: '朝ストレッチ（OGATORE）', video: 'https://youtu.be/2EfFlQev4rg', items: ogatoreMorningItems() },
+    { id: uid(), name: '開脚ストレッチ（OGATORE）', video: 'https://youtu.be/Re5FPU5_37g', tpl: 'og-split@3', items: ogatoreItems() },
+    { id: uid(), name: '肩甲骨ストレッチ（OGATORE）', video: 'https://youtu.be/ZYTlwh_FhoU', tpl: 'og-shoulder@2', items: ogatoreShoulderItems() },
+    { id: uid(), name: '朝ストレッチ（OGATORE）', video: 'https://youtu.be/2EfFlQev4rg', tpl: 'og-morning@2', items: ogatoreMorningItems() },
   ];
 }
 
@@ -363,8 +367,15 @@ function renderHome() {
   // おすすめから追加済みのメニューに、あとから付いた動画URLを補う
   let filled = false;
   samples().forEach(sp => { if (sp.video) db.programs.forEach(q => { if (q.name === sp.name && !q.video) { q.video = sp.video; filled = true; } }); });
-  // 旧版（16種目・股関節まわし）のオガトレメニューを動画どおりの18種目に更新
-  db.programs.forEach(q => { if (q.name === '開脚ストレッチ（OGATORE）' && q.items.length === 16 && q.items.some(i => i.name === '股関節まわし')) { q.items = ogatoreItems(); filled = true; } });
+  // おすすめのオガトレメニューを最新の秒数に更新（自分で編集したものは tpl が外れるので触らない）
+  const TPL = { '開脚ストレッチ（OGATORE）': ['og-split', 3, ogatoreItems], '肩甲骨ストレッチ（OGATORE）': ['og-shoulder', 2, ogatoreShoulderItems], '朝ストレッチ（OGATORE）': ['og-morning', 2, ogatoreMorningItems] };
+  db.programs.forEach(q => {
+    const t = TPL[q.name]; if (!t) return;
+    const [key, ver, make] = t;
+    if (q.tpl === `${key}@${ver}`) return;
+    if (q.tpl && !q.tpl.startsWith(key + '@')) return;
+    q.items = make(); q.tpl = `${key}@${ver}`; filled = true;
+  });
   if (filled) save();
   const list = db.programs.filter(p => homeFilter === 'all' || progCat(p) === homeFilter);
   const progs = list.length ? list.map(p => {
@@ -605,6 +616,7 @@ function finishEdit() {
   const name = E.name || `トレーニング ${d.getMonth() + 1}/${d.getDate()}`;
   let p = E.id && db.programs.find(x => x.id === E.id);
   if (!p) { p = { id: uid() }; db.programs.unshift(p); }
+  if (p.tpl && JSON.stringify(p.items.map(i => [i.name, i.sec, i.interval])) !== JSON.stringify(E.items.map(i => [i.name, i.sec, i.interval]))) delete p.tpl;
   p.name = name; p.items = E.items;
   if (E.video) p.video = E.video; else delete p.video;
   if (!E.items.length) p.cat = E.form.category; else delete p.cat;
