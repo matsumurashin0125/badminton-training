@@ -824,9 +824,17 @@ function fireSignal(item) {
   speak(R6_KANA[n], true);
 }
 // 図（ピクトグラム）と動画の切り抜きを切り替えて表示する
+// 場面の秒数がない古いコピーでも、同じ動画のおすすめメニューに同名の種目があればその秒数を使う
+let atIndex = null;
+function atFor(vid, item) {
+  if (item.at != null) return item.at;
+  if (!atIndex) { atIndex = {}; samples().forEach(sp => { const v = ytId(sp.video); if (v) sp.items.forEach(i => { if (i.at != null) atIndex[v + '|' + i.name] = i.at; }); }); }
+  return atIndex[vid + '|' + item.name];
+}
 function clipFor(item) {
   const id = P && ytId(P.p.video);
-  return id && item && item.at != null && navigator.onLine !== false ? { id, at: item.at, end: item.at + (item.sec || 30) + 3 } : null;
+  const at = id && item ? atFor(id, item) : null;
+  return at != null && navigator.onLine !== false ? { id, at, end: at + (item.sec || 30) + 3 } : null;
 }
 function renderPlFig(item) {
   const box = document.getElementById('pl-fig');
