@@ -282,3 +282,23 @@ input{font:inherit}
 .vitems summary{font-weight:800;cursor:pointer}
 .vitems .mitems{margin:10px 0 0}
 .vitems{margin:12px 0 16px}
+
+/* ストレッチの図 */
+.pl-fig:empty{display:none}
+.fig{background:#fff;color:var(--ink);border-radius:18px;padding:8px 10px 10px;width:min(92vw,420px);box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.fig-row{display:flex;align-items:center;justify-content:center;gap:6px}
+.fig-pict{width:60%;max-height:150px}
+.fig-map{width:32%;max-height:130px}
+.fig-cap{text-align:center;font-size:13px;line-height:1.45;margin-top:4px}
+.fig-cap b{display:block;color:#e03b3b;font-size:13px}
+.fig-cap span{color:var(--sub)}
+.player .pl-fig{margin-top:8px}
+.player.has-fig .ring{width:min(50vw,230px);height:min(50vw,230px);margin:2vh 0 1vh}
+.player.has-fig .ring .num{font-size:clamp(60px,18vw,96px)}
+.player.has-fig .ph-name{font-size:22px}
+.fig-thumb{display:inline-flex;flex:none;width:44px;height:37px;background:#f3f3f3;border-radius:8px;margin-right:8px;vertical-align:middle}
+.fig-thumb svg{width:100%;height:100%}
+.item .fig-thumb{margin:0 0 0 8px}
+.fig-preview{margin-top:10px}
+.fig-preview .fig{width:100%;box-shadow:none;border:2px solid var(--line)}
+.item .fig-thumb{width:34px;height:29px;margin:0 0 0 6px}

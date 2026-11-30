@@ -426,7 +426,7 @@ function renderEditor() {
   const editing = E.editIndex !== null;
   const items = E.items.map((it, i) => `
     <div class="card item ${E.editIndex === i ? 'editing' : ''}" data-act="edit-item" data-id="${i}">
-      <div class="item-n">${i + 1}</div>
+      <div class="item-n">${i + 1}</div>${window.figHtml ? figHtml(it.name, true) : ''}
       <div class="item-body"><div class="item-name">${esc(it.name)}</div>
         <div class="item-sub"><span class="badge ${it.category}">${isR6(it) ? '🎯 ランダム6点' : CAT[it.category].label}</span>　${isR6(it) ? r6Sub(it) : `${it.sec}秒`}${E.editIndex === i ? '　<b class="edit-tag">編集中</b>' : ''}</div></div>
       <button data-act="edit-item" data-id="${i}" aria-label="編集">✎</button>
@@ -465,6 +465,7 @@ function renderEditor() {
         <div class="field"><label>メニュー名</label>
           <input id="f-name" class="input" placeholder="${f.kind === 'random6' ? 'ランダム6点' : 'メニュー名を入力'}" value="${esc(f.name)}">
           ${f.kind === 'random6' ? '' : `<div class="chips">${PRESETS[f.category].map(n => `<button class="chip" data-act="preset" data-id="${esc(n)}">${esc(n)}</button>`).join('')}</div>`}
+          ${window.figHtml && figHtml(f.name) ? `<div class="fig-preview">${figHtml(f.name)}</div>` : ''}
         </div>
         ${f.kind === 'random6' ? `
         <div class="field"><label>セット数</label>
@@ -621,6 +622,7 @@ function startProgram(id) {
       </div>
       <div class="ph-label" id="pl-label">準備</div>
       <div class="ph-name" id="pl-name"></div>
+      <div class="pl-fig" id="pl-fig"></div>
       <div class="ring">
         <svg viewBox="0 0 300 300"><circle cx="150" cy="150" r="140" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="16"/>
           <circle id="pl-ring" cx="150" cy="150" r="140" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"
@@ -659,6 +661,11 @@ function enterPhase(i) {
   document.getElementById('pl-name').textContent = r6 ? `SET ${ph.set}/${ph.sets}` : ph.setRest ? `次は SET ${ph.set + 1}/${ph.sets}` : ph.type === 'rest' ? '休憩' : ph.item.name;
   const nextWork = P.p.items[ph.type === 'work' || ph.setRest ? ph.idx + 1 : ph.idx];
   const descr = it => isR6(it) ? `${it.sets}セット×${it.sec}秒` : `${it.sec}秒`;
+  // ピクトグラムと意識する筋肉（準備・インターバル中は次の種目を出す）
+  const figItem = r6 || ph.setRest ? null : ph.type === 'work' || ph.type === 'prep' ? ph.item : nextWork;
+  const fig = figItem && window.figHtml ? figHtml(figItem.name) : '';
+  document.getElementById('pl-fig').innerHTML = fig;
+  pl.classList.toggle('has-fig', !!fig);
   document.getElementById('pl-next').textContent =
     r6 && ph.set < ph.sets ? `このあと SET ${ph.set + 1}/${ph.sets}`
     : ph.setRest ? `${ph.item.name}・${Number(ph.item.tempo).toFixed(1)}秒ごと`
@@ -842,7 +849,7 @@ function renderVideo() {
         title="${esc(p.name)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
       <div class="wrap">
         <div class="card vstat"><div><div class="muted" id="v-lbl">経過時間</div><div class="vtime" id="v-time">0:00</div></div><div class="vstate" id="v-state"></div></div>
-        ${p.items.length ? `<details class="card vitems"><summary>メニュー（${p.items.length}種目）</summary><ol class="mitems">${p.items.map(i => `<li>${esc(i.name)} <b>${i.sec}秒</b></li>`).join('')}</ol></details>` : ''}
+        ${p.items.length ? `<details class="card vitems"><summary>メニュー（${p.items.length}種目）</summary><ol class="mitems">${p.items.map(i => `<li>${window.figHtml ? figHtml(i.name, true) : ''}${esc(i.name)} <b>${i.sec}秒</b></li>`).join('')}</ol></details>` : ''}
         <button class="btn" data-act="video-done">✓ 終わった！記録する</button>
         <div class="muted" style="text-align:center;margin-top:10px">動画を再生している時間だけ数えます</div>
       </div>
