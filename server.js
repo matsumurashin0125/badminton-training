@@ -151,6 +151,7 @@ function cleanProgram(p) {
   if (p.from) out.from = { id: str(p.from.id, 20), name: str(p.from.name, 30) };
   if (typeof p.video === 'string' && /^https:\/\/([\w-]+\.)?(youtube\.com|youtu\.be)\//.test(p.video)) out.video = str(p.video, 200);
   if (!out.items.length && ['core', 'foot', 'stretch'].includes(p.cat)) out.cat = p.cat;
+  if (typeof p.tpl === 'string' && /^[\w-]{1,20}@\d{1,3}$/.test(p.tpl)) out.tpl = p.tpl;
   return out;
 }
 function cleanData(d) {
