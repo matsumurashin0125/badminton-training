@@ -28,7 +28,7 @@ function samples() {
   const lr = (name, sec, interval = 5) => [it('stretch', `${name}(右)`, sec, interval), it('stretch', `${name}(左)`, sec, interval)];
   return [
     ...seed().programs,
-    { id: uid(), name: '開脚ストレッチ（OGATORE）', items: [
+    { id: uid(), name: '開脚ストレッチ（OGATORE）', video: 'https://youtu.be/Re5FPU5_37g', items: [
       ...lr('お尻①（大臀筋）', 30), ...lr('お尻②（大臀筋）', 30),
       ...lr('もも裏①（ハムストリングス）', 30), ...lr('もも裏②（内側ハム）', 30),
       it('stretch', 'もも裏③（ハムストリングス）', 40, 5),
@@ -176,7 +176,9 @@ function bestStreak(set = doneDays()) {
 }
 const fmt = sec => { const m = Math.floor(sec / 60), s = sec % 60; return m ? `${m}分${s ? s + '秒' : ''}` : `${s}秒`; };
 const totalSec = p => p.items.reduce((a, it, i) => a + (it.type === 'random6' ? it.sets * it.sec + (it.sets - 1) * (it.setRest || 0) : it.sec) + (i < p.items.length - 1 ? (it.interval || 0) : 0), PREP_SEC);
-const progCat = p => { const c = new Set(p.items.map(i => CAT[i.category] ? i.category : 'core')); return c.size === 1 ? [...c][0] : 'mix'; };
+// YouTube の URL から動画IDを取り出す（youtu.be / watch?v= / shorts / embed / live）
+const ytId = u => { const m = String(u || '').match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/); return m ? m[1] : null; };
+const progCat = p => { if (!p.items.length) return CAT[p.cat] ? p.cat : 'stretch'; const c = new Set(p.items.map(i => CAT[i.category] ? i.category : 'core')); return c.size === 1 ? [...c][0] : 'mix'; };
 
 /* ---------------- audio / voice ---------------- */
 let ac = null, jaVoice = null;
@@ -267,9 +269,10 @@ async function programMenu(id) {
   if (!p) return;
   const v = await dialog({
     title: p.name,
-    msg: `${p.items.length}種目・約${fmt(totalSec(p))}`,
+    msg: p.items.length ? `${p.items.length}種目・約${fmt(totalSec(p))}${p.video ? '・📺動画あり' : ''}` : '📺 動画のみ',
     buttons: [
-      { label: '▶ 開始', value: 'start' },
+      ...(p.video ? [{ label: '📺 動画を見ながらやる', value: 'video' }] : []),
+      ...(p.items.length ? [{ label: p.video ? '⏱ タイマーでやる' : '▶ 開始', value: 'start' }] : []),
       { label: '✎ 編集', value: 'edit', style: 'blue' },
       { label: '⧉ 複製', value: 'dup', style: 'white' },
       { label: '🗑 削除', value: 'del', style: 'red' },
@@ -277,13 +280,14 @@ async function programMenu(id) {
     ],
   });
   if (v === 'start') startProgram(id);
+  else if (v === 'video') openVideo(id);
   else if (v === 'edit') openEditor(id);
   else if (v === 'dup') duplicateProgram(id);
   else if (v === 'del') { if (await deleteProgram(id)) render(); }
 }
 function duplicateProgram(id) {
   const p = db.programs.find(x => x.id === id);
-  const copy = { id: uid(), name: p.name + '（コピー）', items: p.items.map(i => ({ ...i, id: uid() })) };
+  const copy = { ...p, id: uid(), name: p.name + '（コピー）', items: p.items.map(i => ({ ...i, id: uid() })) }; delete copy.from;
   db.programs.splice(db.programs.indexOf(p) + 1, 0, copy);
   save(); render(); toast('複製しました');
 }
@@ -311,6 +315,7 @@ function render() {
   else if (view === 'editor') renderEditor();
   else if (view === 'history') renderHistory();
   else if (view === 'done') renderDone();
+  else if (view === 'video') { renderVideo(); return; }
   window.scrollTo(0, 0);
 }
 function nav(active) {
@@ -332,6 +337,10 @@ function renderHome() {
   }
   const msg = doneToday ? '今日のトレーニング達成！この調子！'
     : st > 0 ? `今日やれば ${st + 1}日連続！記録を途切れさせないで` : '今日から連続記録をスタートしよう';
+  // おすすめから追加済みのメニューに、あとから付いた動画URLを補う
+  let filled = false;
+  samples().forEach(sp => { if (sp.video) db.programs.forEach(q => { if (q.name === sp.name && !q.video) { q.video = sp.video; filled = true; } }); });
+  if (filled) save();
   const list = db.programs.filter(p => homeFilter === 'all' || progCat(p) === homeFilter);
   const progs = list.length ? list.map(p => {
     const c = progCat(p);
@@ -339,7 +348,7 @@ function renderHome() {
       <div class="prog-ic ${c}">${CAT[c].emoji}</div>
       <div class="prog-body">
         <div class="prog-name">${esc(p.name)}</div>
-        <div class="prog-meta"><span class="badge ${c}">${CAT[c].label}</span>　${p.items.length}種目・約${fmt(totalSec(p))}${p.from ? `・👤${esc(p.from.name)}` : ''}</div>
+        <div class="prog-meta"><span class="badge ${c}">${CAT[c].label}</span>　${p.items.length ? `${p.items.length}種目・約${fmt(totalSec(p))}` : '動画のみ'}${p.video ? '・📺' : ''}${p.from ? `・👤${esc(p.from.name)}` : ''}</div>
       </div>
       <button class="edit" data-act="more" data-id="${p.id}" aria-label="編集・削除">⋯</button>
       <div class="play">▶</div>
@@ -378,6 +387,7 @@ function openEditor(id) {
   E = {
     id: p ? p.id : null,
     name: p ? p.name : '',
+    video: p && p.video ? p.video : '',
     items: p ? p.items.map(i => ({ ...i })) : [],
     form: blankForm(p && p.items.length ? p.items[p.items.length - 1].category : 'core'),
     editIndex: null,   // 種目を編集中ならその番号
@@ -406,6 +416,7 @@ function readForm() {
   if (q('#f-sec')) f.sec = Math.max(0, parseInt(q('#f-sec').value, 10) || 0);
   if (q('#f-int')) f.intSec = Math.max(0, parseInt(q('#f-int').value, 10) || 0);
   if (q('#p-name')) E.name = q('#p-name').value.trim();
+  if (q('#p-video')) E.video = q('#p-video').value.trim();
   if (q('#f-sets')) f.sets = Math.min(10, Math.max(1, parseInt(q('#f-sets').value, 10) || 1));
   if (q('#f-tempo')) f.tempo = Math.round(Math.min(5, Math.max(0.8, parseFloat(q('#f-tempo').value) || 2)) * 10) / 10;
   if (q('#f-srest')) f.setRest = Math.min(600, Math.max(0, parseInt(q('#f-srest').value, 10) || 0));
@@ -431,6 +442,9 @@ function renderEditor() {
     <div class="wrap">
       <div class="field"><label>トレーニング名</label>
         <input id="p-name" class="input" placeholder="例：朝の体幹セット" value="${esc(E.name)}"></div>
+      <div class="field"><label>📺 動画（YouTube の URL・任意）</label>
+        <input id="p-video" class="input" inputmode="url" autocomplete="off" placeholder="https://youtu.be/…" value="${esc(E.video)}">
+        <div class="muted" style="margin-top:6px">入れておくと、動画を見ながらやって記録できます。動画だけならメニューの追加は不要です</div></div>
 
       ${E.items.length ? `<div class="sec-title">追加済み（${E.items.length}種目）<span class="muted">タップで編集</span></div><div class="items">${items}</div>` : ''}
 
@@ -558,15 +572,16 @@ async function deleteItem(i) {
 function finishEdit() {
   if (E.editIndex !== null) { if (!updateItem()) return; }
   else { const it = formToItem(); if (it) E.items.push(it); }
-  if (!E.items.length) { toast('メニューを1つ以上追加してください'); return; }
+  readForm();
+  if (E.video && !ytId(E.video)) { toast('YouTube の URL を確認してください'); return; }
+  if (!E.items.length && !E.video) { toast('メニューを1つ以上追加してください'); return; }
   const d = new Date();
   const name = E.name || `トレーニング ${d.getMonth() + 1}/${d.getDate()}`;
-  if (E.id) {
-    const p = db.programs.find(x => x.id === E.id);
-    p.name = name; p.items = E.items;
-  } else {
-    db.programs.unshift({ id: uid(), name, items: E.items });
-  }
+  let p = E.id && db.programs.find(x => x.id === E.id);
+  if (!p) { p = { id: uid() }; db.programs.unshift(p); }
+  p.name = name; p.items = E.items;
+  if (E.video) p.video = E.video; else delete p.video;
+  if (!E.items.length) p.cat = E.form.category; else delete p.cat;
   save(); E = null; view = 'home'; render();
 }
 
@@ -760,6 +775,105 @@ function finishProgram() {
   view = 'done'; render();
 }
 
+/* ---------------- 動画を見ながら ---------------- */
+let V = null;
+async function startOrChoose(id) {
+  const p = db.programs.find(x => x.id === id);
+  if (!p) return;
+  if (!p.video) return startProgram(id);
+  if (!p.items.length) return openVideo(id);
+  const v = await dialog({ title: p.name, msg: 'どちらでやりますか？', buttons: [
+    { label: '📺 動画を見ながらやる', value: 'video' },
+    { label: '⏱ タイマーでやる', value: 'timer', style: 'blue' },
+    { label: '閉じる', value: null, style: 'ghost' } ] });
+  if (v === 'video') openVideo(id); else if (v === 'timer') startProgram(id);
+}
+function loadYT() {
+  if (window.YT && YT.Player) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { prev && prev(); resolve(); };
+    if (!document.getElementById('yt-api')) {
+      const sc = document.createElement('script'); sc.id = 'yt-api'; sc.src = 'https://www.youtube.com/iframe_api'; sc.onerror = reject;
+      document.head.appendChild(sc);
+    }
+    setTimeout(reject, 10000);
+  });
+}
+function openVideo(id) {
+  const p = db.programs.find(x => x.id === id);
+  const vid = p && ytId(p.video);
+  if (!vid) { toast('動画の URL が正しくありません'); return; }
+  V = { p, vid, watched: 0, playing: false, last: performance.now(), opened: Date.now(), api: false, timer: null, player: null };
+  view = 'video'; render(); window.scrollTo(0, 0);
+  requestWake();
+  V.timer = setInterval(videoTick, 500);
+  const v = V;
+  loadYT().then(() => {
+    if (V !== v) return;
+    v.player = new YT.Player('yt', { events: {
+      onReady: () => { if (V !== v) return; v.api = true; v.watched = 0; v.last = performance.now(); videoTick(); },
+      onStateChange: e => { if (V !== v) return; videoTick(); v.playing = e.data === 1; v.last = performance.now(); videoTick(); },
+    } });
+  }).catch(() => {});
+}
+// 再生中の時間だけ数える（YouTube の API が使えないときは開いていた時間）
+function videoTick() {
+  if (!V) return;
+  const now = performance.now();
+  if (V.api) { if (V.playing) V.watched += (now - V.last) / 1000; }
+  else V.watched = (Date.now() - V.opened) / 1000;
+  V.last = now;
+  const t = document.getElementById('v-time'), l = document.getElementById('v-lbl'), st = document.getElementById('v-state');
+  if (t) t.textContent = fmtClock(V.watched);
+  if (l) l.textContent = V.api ? '再生した時間' : '経過時間';
+  if (st) st.textContent = V.api ? (V.playing ? '▶ 再生中' : '⏸ 停止中') : '';
+}
+const fmtClock = s => { s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? `${h}:${pad(m)}` : `${m}`) + ':' + pad(s % 60); };
+function renderVideo() {
+  if (!V) { view = 'home'; return render(); }
+  if (document.getElementById('yt') && app.dataset.vid === V.vid) return;   // 再描画で動画が止まらないように
+  const p = V.p;
+  app.dataset.vid = V.vid;
+  app.innerHTML = `
+    <div class="vmode">
+      <div class="vbar"><button data-act="video-quit" aria-label="閉じる">✕</button><div class="vtitle">📺 ${esc(p.name)}</div></div>
+      <div class="yt-box"><iframe id="yt" src="https://www.youtube.com/embed/${V.vid}?enablejsapi=1&playsinline=1&rel=0&origin=${encodeURIComponent(location.origin)}"
+        title="${esc(p.name)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+      <div class="wrap">
+        <div class="card vstat"><div><div class="muted" id="v-lbl">経過時間</div><div class="vtime" id="v-time">0:00</div></div><div class="vstate" id="v-state"></div></div>
+        ${p.items.length ? `<details class="card vitems"><summary>メニュー（${p.items.length}種目）</summary><ol class="mitems">${p.items.map(i => `<li>${esc(i.name)} <b>${i.sec}秒</b></li>`).join('')}</ol></details>` : ''}
+        <button class="btn" data-act="video-done">✓ 終わった！記録する</button>
+        <div class="muted" style="text-align:center;margin-top:10px">動画を再生している時間だけ数えます</div>
+      </div>
+    </div>`;
+  videoTick();
+}
+function closeVideo() {
+  if (!V) return;
+  clearInterval(V.timer);
+  try { V.player && V.player.destroy && V.player.destroy(); } catch (e) {}
+  V = null; delete app.dataset.vid; releaseWake();
+}
+async function quitVideo() {
+  videoTick();
+  if (V && V.watched >= 60 && !(await confirmDlg('記録せずに閉じる', 'まだ記録していません。記録せずに閉じますか？', '閉じる', true))) return;
+  closeVideo(); view = 'home'; render();
+}
+async function finishVideo() {
+  if (!V) return;
+  videoTick();
+  const p = V.p, sec = Math.round(V.watched);
+  if (sec < 60 && !(await confirmDlg('記録する', `${V.api ? '再生した時間' : '経過時間'}が${fmt(sec)}です。このまま記録しますか？`, '記録する'))) return;
+  const hadToday = doneDays().has(dayKey());
+  closeVideo();
+  beep(880, 0.15); setTimeout(() => beep(1320, 0.4), 160); vib([100, 80, 300]);
+  db.history.push({ id: uid(), day: dayKey(), at: Date.now(), programId: p.id, name: p.name, sec, items: p.items.length, video: true });
+  save();
+  lastDone = { name: p.name, sec, items: p.items.length, newDay: !hadToday, video: true };
+  view = 'done'; render();
+}
+
 /* ---------------- done ---------------- */
 function renderDone() {
   const st = streak(), d = lastDone || { name: '', sec: 0, items: 0, newDay: false };
@@ -769,7 +883,7 @@ function renderDone() {
       <h2>${d.newDay ? `${st}日連続 達成！` : 'トレーニング完了！'}</h2>
       <div class="muted">${d.newDay ? (st === 1 ? '連続記録スタート！明日も続けよう' : '連続記録を更新しました') : `今日も${st}日連続をキープ中`}</div>
       <div class="stats">
-        <div class="card"><span class="muted">メニュー</span><b>${d.items}種目</b></div>
+        ${d.video ? `<div class="card"><span class="muted">動画</span><b>📺</b></div>` : ''}${d.items ? `<div class="card"><span class="muted">メニュー</span><b>${d.items}種目</b></div>` : ''}
         ${d.signals ? `<div class="card"><span class="muted">合図</span><b>${d.signals}回</b></div>` : ''}
         <div class="card"><span class="muted">時間</span><b>${fmt(d.sec)}</b></div>
         <div class="card"><span class="muted">累計</span><b>${db.history.length}回</b></div>
@@ -792,7 +906,7 @@ function renderHistory() {
   }
   const logs = db.history.slice().reverse().slice(0, 50).map(h => {
     const dt = new Date(h.at);
-    return `<div class="card log"><div><b>${esc(h.name)}</b><div class="muted">${dt.getMonth() + 1}/${dt.getDate()} ${pad(dt.getHours())}:${pad(dt.getMinutes())}・${h.items}種目${h.signals ? `・🎯合図${h.signals}回` : ''}</div></div>
+    return `<div class="card log"><div><b>${esc(h.name)}</b><div class="muted">${dt.getMonth() + 1}/${dt.getDate()} ${pad(dt.getHours())}:${pad(dt.getMinutes())}${h.items ? `・${h.items}種目` : ''}${h.video ? '・📺動画' : ''}${h.signals ? `・🎯合図${h.signals}回` : ''}</div></div>
       <div class="log-r"><span class="muted">${fmt(h.sec || 0)}</span><button class="log-del" data-act="del-log" data-id="${h.id}" aria-label="記録を削除">🗑</button></div></div>`;
   }).join('') || '<div class="empty">まだ記録がありません</div>';
 
@@ -1017,7 +1131,7 @@ function renderMember() {
   }).join('') || '<div class="empty">メニューはありません</div>';
   const logs = member.history.slice().reverse().slice(0, 30).map(h => {
     const dt = new Date(h.at);
-    return `<div class="card log"><div><b>${esc(h.name)}</b><div class="muted">${dt.getMonth() + 1}/${dt.getDate()} ${pad(dt.getHours())}:${pad(dt.getMinutes())}・${h.items}種目${h.signals ? `・🎯合図${h.signals}回` : ''}</div></div>
+    return `<div class="card log"><div><b>${esc(h.name)}</b><div class="muted">${dt.getMonth() + 1}/${dt.getDate()} ${pad(dt.getHours())}:${pad(dt.getMinutes())}${h.items ? `・${h.items}種目` : ''}${h.video ? '・📺動画' : ''}${h.signals ? `・🎯合図${h.signals}回` : ''}</div></div>
       <div class="muted">${fmt(h.sec || 0)}</div></div>`;
   }).join('') || '<div class="empty">まだ記録がありません</div>';
   app.innerHTML = back + `
@@ -1039,8 +1153,8 @@ function renderMember() {
 async function copyProgram(pid) {
   const p = member.programs.find(x => x.id === pid);
   if (!p) return;
-  if (!(await confirmDlg('自分のメニューに追加', `${member.user.name}さんの「${p.name}」（${p.items.length}種目）を自分のメニューに追加しますか？`, '追加する'))) return;
-  db.programs.unshift({ id: uid(), name: p.name, items: p.items.map(i => ({ ...i, id: uid() })), from: { id: member.user.id, name: member.user.name } });
+  if (!(await confirmDlg('自分のメニューに追加', `${member.user.name}さんの「${p.name}」（${p.items.length ? `${p.items.length}種目` : '動画'}）を自分のメニューに追加しますか？`, '追加する'))) return;
+  db.programs.unshift({ id: uid(), name: p.name, items: p.items.map(i => ({ ...i, id: uid() })), ...(p.video ? { video: p.video } : {}), ...(p.cat ? { cat: p.cat } : {}), from: { id: member.user.id, name: member.user.name } });
   save(); toast(`「${p.name}」を追加しました`);
 }
 
@@ -1190,7 +1304,9 @@ app.addEventListener('click', e => {
       break;
     case 'filter': homeFilter = id; render(); break;
     case 'add-sample': { const sp = samples()[+id]; if (sp) { db.programs.push(sp); save(); render(); toast(`「${sp.name}」を追加しました`); } break; }
-    case 'start': startProgram(id); break;
+    case 'start': startOrChoose(id); break;
+    case 'video-done': finishVideo(); break;
+    case 'video-quit': quitVideo(); break;
     case 'edit': openEditor(id); break;
     case 'more': programMenu(id); break;
     case 'new': openEditor(null); break;
