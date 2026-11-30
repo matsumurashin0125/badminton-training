@@ -23,6 +23,8 @@ const PRESETS = {
 };
 
 /* ---------------- おすすめメニュー ---------------- */
+// at = 動画の中でその種目をやっている場面（秒）。再生画面の「動画」表示でそこから流す
+const withAt = (items, ats) => items.map((x, i) => ats[i] == null ? x : { ...x, at: ats[i] });
 // オガトレ「開脚できるようになるストレッチ」の18種目（動画と同じ順番）
 function ogatoreItems() {
   const it = (name, sec, interval = 5) => ({ id: uid(), category: 'stretch', name, sec, interval });
@@ -34,7 +36,7 @@ function ogatoreItems() {
     ...lr('内もも①（内転筋）', 30), ...lr('内もも②（内転筋）', 30),
     it('内もも③（合せき）', 30), it('股関節ひねり', 30),
     it('開脚①', 30), it('開脚②', 30), it('開脚③', 30, 0),
-  ];
+  ].map((x, i, a) => withAt([x], [[18, 64, 108, 148, 203, 237, 281, 321, 368, 412, 452, 499, 540, 586, 635, 684, 724, 781][i]])[0]);
 }
 // オガトレ「肩甲骨が『超』硬い人向け（基本版12分）」：①〜⑥は動画の「30秒キープ」を左右、W・Tは10回、仕上げは肩すくめ10秒→脱力
 function ogatoreShoulderItems() {
@@ -42,7 +44,8 @@ function ogatoreShoulderItems() {
   const lr = (name, sec) => [it(`${name}(右)`, sec), it(`${name}(左)`, sec)];
   return [...lr('①僧帽筋上部', 30), ...lr('②肩甲挙筋', 30), ...lr('③僧帽筋中部', 30), ...lr('④頭板状筋', 30),
     ...lr('⑤広頸筋', 30), ...lr('⑥胸鎖乳突筋', 30),
-    it('⑦Wエクササイズ（10回）', 80), it('⑧Tエクササイズ（10回）', 55), it('⑨仕上げ（肩すくめ10秒→脱力）', 40, 0)];
+    it('⑦Wエクササイズ（10回）', 80), it('⑧Tエクササイズ（10回）', 55), it('⑨仕上げ（肩すくめ10秒→脱力）', 40, 0)]
+    .map((x, i) => withAt([x], [[21, 58, 105, 143, 190, 224, 268, 306, 353, 389, 434, 472, 515, 611, 680][i]])[0]);
 }
 // オガトレ「朝専用 疲れないカラダを作る10分ストレッチ」：動画のセリフの秒数（言っていない種目は動いている時間）
 function ogatoreMorningItems() {
@@ -52,16 +55,49 @@ function ogatoreMorningItems() {
     it('背骨ひねり(右)', 25), it('肩甲骨ほぐし(右)', 10), it('背骨ひねり(左)', 25), it('肩甲骨ほぐし(左)', 10),
     ...lr('仙骨調整（片側）', 10), it('仙骨調整（両側）', 30), ...lr('股関節の調整', 30),
     it('背骨（前後屈）', 30), it('背骨（側屈）', 20), ...lr('広背筋ストレッチ', 30), it('首まわり', 35),
-    it('深呼吸＋Wエクササイズ（5回）', 30, 0)];
+    it('深呼吸＋Wエクササイズ（5回）', 30, 0)]
+    .map((x, i) => withAt([x], [[4, 40, 75, 109, 126, 144, 180, 197, 239, 257, 271, 285, 321, 360, 400, 435, 470, 507, 544, 584][i]])[0]);
+}
+// オガトレ「股関節が『超』硬い人向け」：どの種目も動画で「30秒キープ」と言っている。腸腰筋だけ左から
+function ogatoreHipItems() {
+  const it = (name, sec, interval = 5) => ({ id: uid(), category: 'stretch', name, sec, interval });
+  const lr = (name, sec) => [it(`${name}(右)`, sec), it(`${name}(左)`, sec)];
+  return [...lr('大臀筋①（足を組む）', 30), ...lr('大臀筋②（膝を抱える）', 30), ...lr('大臀筋③（前脚を横に）', 30),
+    ...lr('ハムストリングス（片脚）', 30), ...lr('外側ハムストリングス', 30), ...lr('長内転筋', 30),
+    it('短内転筋（合せき）', 30), it('腸腰筋(左)', 30), it('腸腰筋(右)', 30, 0)]
+    .map((x, i) => withAt([x], [[20, 57, 103, 150, 199, 245, 291, 335, 376, 422, 469, 514, 554, 607, 643][i]])[0]);
+}
+// オガトレ「じっくりカラダが変わる骨盤矯正」：どの動きも「30秒でスタート」。左右の順は動画で言っていないので片側／反対側
+function ogatorePelvisItems() {
+  const it = (name, sec, interval = 5) => ({ id: uid(), category: 'stretch', name, sec, interval });
+  const both = (name, sec) => [it(`${name}（片側）`, sec), it(`${name}（反対側）`, sec)];
+  return [...both('仰向け片膝倒し', 30), it('仰向け両膝交互倒し', 30), ...both('うつ伏せ片膝ゆらし', 30), it('うつ伏せ両膝ゆらし', 30),
+    ...both('大転子ほぐし', 30),
+    it('横向き骨盤下制（片側）', 30), it('横向き体幹回旋（片側）', 30), it('横向き骨盤下制（反対側）', 30), it('横向き体幹回旋（反対側）', 30),
+    it('クラムシェル（片側）', 30), it('かかと上げ（片側）', 30), it('クラムシェル（反対側）', 30), it('かかと上げ（反対側）', 30),
+    it('合せき膝パタパタ', 30, 0)]
+    .map((x, i) => withAt([x], [[9, 47, 88, 140, 187, 224, 269, 324, 374, 432, 488, 532, 586, 635, 677, 723, 768][i]])[0]);
+}
+// オガトレ「肩甲骨が『超超』硬い人向け」：どの種目も「30秒」
+function ogatoreShoulder2Items() {
+  const it = (name, sec, interval = 5) => ({ id: uid(), category: 'stretch', name, sec, interval });
+  const both = (name, sec) => [it(`${name}（片側）`, sec), it(`${name}（反対側）`, sec)];
+  return [...both('三角筋ほぐし', 30), ...both('三角筋後部ストレッチ', 30), it('四つ這いで肩甲骨を感じる', 30),
+    it('背骨（丸める・反らす）', 30), it('背骨（左右に曲げる）', 30), ...both('大胸筋ストレッチ', 30), ...both('菱形筋ストレッチ', 30),
+    ...both('広背筋（片手）', 30), it('広背筋（両手）', 30, 0)]
+    .map((x, i) => withAt([x], [[13, 55, 91, 139, 186, 230, 270, 324, 376, 424, 464, 505, 548, 591][i]])[0]);
 }
 function samples() {
   const it = (category, name, sec, interval) => ({ id: uid(), category, name, sec, interval });
   const lr = (name, sec, interval = 5) => [it('stretch', `${name}(右)`, sec, interval), it('stretch', `${name}(左)`, sec, interval)];
   return [
     ...seed().programs,
-    { id: uid(), name: '開脚ストレッチ（OGATORE）', video: 'https://youtu.be/Re5FPU5_37g', tpl: 'og-split@3', items: ogatoreItems() },
-    { id: uid(), name: '肩甲骨ストレッチ（OGATORE）', video: 'https://youtu.be/ZYTlwh_FhoU', tpl: 'og-shoulder@2', items: ogatoreShoulderItems() },
-    { id: uid(), name: '朝ストレッチ（OGATORE）', video: 'https://youtu.be/2EfFlQev4rg', tpl: 'og-morning@2', items: ogatoreMorningItems() },
+    { id: uid(), name: '開脚ストレッチ（OGATORE）', video: 'https://youtu.be/Re5FPU5_37g', tpl: 'og-split@4', items: ogatoreItems() },
+    { id: uid(), name: '肩甲骨ストレッチ（OGATORE）', video: 'https://youtu.be/ZYTlwh_FhoU', tpl: 'og-shoulder@3', items: ogatoreShoulderItems() },
+    { id: uid(), name: '朝ストレッチ（OGATORE）', video: 'https://youtu.be/2EfFlQev4rg', tpl: 'og-morning@3', items: ogatoreMorningItems() },
+    { id: uid(), name: '股関節ストレッチ（OGATORE）', video: 'https://youtu.be/0jhnX8BPzes', tpl: 'og-hip@2', items: ogatoreHipItems() },
+    { id: uid(), name: '骨盤矯正（OGATORE）', video: 'https://youtu.be/QAXrsiUVDNk', tpl: 'og-pelvis@2', items: ogatorePelvisItems() },
+    { id: uid(), name: '肩甲骨・超超硬い人向け（OGATORE）', video: 'https://youtu.be/Qxqcjj_k0WE', tpl: 'og-shoulder2@2', items: ogatoreShoulder2Items() },
   ];
 }
 
@@ -368,7 +404,8 @@ function renderHome() {
   let filled = false;
   samples().forEach(sp => { if (sp.video) db.programs.forEach(q => { if (q.name === sp.name && !q.video) { q.video = sp.video; filled = true; } }); });
   // おすすめのオガトレメニューを最新の秒数に更新（自分で編集したものは tpl が外れるので触らない）
-  const TPL = { '開脚ストレッチ（OGATORE）': ['og-split', 3, ogatoreItems], '肩甲骨ストレッチ（OGATORE）': ['og-shoulder', 2, ogatoreShoulderItems], '朝ストレッチ（OGATORE）': ['og-morning', 2, ogatoreMorningItems] };
+  const TPL = { '開脚ストレッチ（OGATORE）': ['og-split', 4, ogatoreItems], '肩甲骨ストレッチ（OGATORE）': ['og-shoulder', 3, ogatoreShoulderItems], '朝ストレッチ（OGATORE）': ['og-morning', 3, ogatoreMorningItems],
+    '股関節ストレッチ（OGATORE）': ['og-hip', 2, ogatoreHipItems], '骨盤矯正（OGATORE）': ['og-pelvis', 2, ogatorePelvisItems], '肩甲骨・超超硬い人向け（OGATORE）': ['og-shoulder2', 2, ogatoreShoulder2Items] };
   db.programs.forEach(q => {
     const t = TPL[q.name]; if (!t) return;
     const [key, ver, make] = t;
@@ -584,7 +621,9 @@ function startEditItem(i) {
 function updateItem() {
   const it = formToItem();
   if (!it) { toast('メニュー名と秒数を入力してください'); return false; }
-  it.id = E.items[E.editIndex].id;
+  const old = E.items[E.editIndex];
+  it.id = old.id;
+  if (old.at != null && old.name === it.name) it.at = old.at;   // 動画の場面は名前が同じなら引き継ぐ
   E.items[E.editIndex] = it;
   E.editIndex = null; E.form = blankForm(it.category);
   return true;
@@ -700,9 +739,7 @@ function enterPhase(i) {
   const descr = it => isR6(it) ? `${it.sets}セット×${it.sec}秒` : `${it.sec}秒`;
   // ピクトグラムと意識する筋肉（準備・インターバル中は次の種目を出す）
   const figItem = r6 || ph.setRest ? null : ph.type === 'work' || ph.type === 'prep' ? ph.item : nextWork;
-  const fig = figItem && window.figHtml ? figHtml(figItem.name) : '';
-  document.getElementById('pl-fig').innerHTML = fig;
-  pl.classList.toggle('has-fig', !!fig);
+  renderPlFig(figItem);
   document.getElementById('pl-next').textContent =
     r6 && ph.set < ph.sets ? `このあと SET ${ph.set + 1}/${ph.sets}`
     : ph.setRest ? `${ph.item.name}・${Number(ph.item.tempo).toFixed(1)}秒ごと`
@@ -786,6 +823,32 @@ function fireSignal(item) {
   beep(980, 0.08, 0.3); vib(60);
   speak(R6_KANA[n], true);
 }
+// 図（ピクトグラム）と動画の切り抜きを切り替えて表示する
+function clipFor(item) {
+  const id = P && ytId(P.p.video);
+  return id && item && item.at != null && navigator.onLine !== false ? { id, at: item.at, end: item.at + (item.sec || 30) + 3 } : null;
+}
+function renderPlFig(item) {
+  const box = document.getElementById('pl-fig');
+  const pl = document.getElementById('pl');
+  const pict = item && window.figHtml ? figHtml(item.name) : '';
+  const clip = clipFor(item);
+  const mode = clip && (db.settings.fig !== 'pict' || !pict) ? 'video' : 'pict';
+  const key = item ? `${mode}:${item.id}` : '';
+  if (box.dataset.key === key) return;   // 準備→本番で同じ種目なら作り直さない（動画が頭から戻らないように）
+  box.dataset.key = key;
+  const toggle = clip && pict ? `<div class="fig-tabs"><button class="${mode === 'video' ? 'on' : ''}" data-act="fig-mode" data-mode="video">🎬 動画</button><button class="${mode === 'pict' ? 'on' : ''}" data-act="fig-mode" data-mode="pict">🧍 図</button></div>` : '';
+  const body = !item ? '' : mode === 'video'
+    ? `<div class="fig-video"><iframe src="https://www.youtube.com/embed/${clip.id}?start=${clip.at}&end=${clip.end}&autoplay=1&mute=1&controls=0&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="${esc(item.name)}（動画のこの場面）" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`
+    : pict;
+  box.innerHTML = body ? toggle + body : '';
+  pl.classList.toggle('has-fig', !!body);
+  pl.classList.toggle('has-video', mode === 'video' && !!body);
+}
+function clipCmd(func) {
+  const f = document.querySelector('#pl-fig iframe');
+  try { f && f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*'); } catch (e) {}
+}
 function nextPhase() {
   if (P.i + 1 >= P.phases.length) { finishProgram(); return; }
   enterPhase(P.i + 1);
@@ -795,6 +858,7 @@ function togglePause() {
   P.paused = !P.paused;
   if (P.paused) { P.remain = P.end - performance.now(); try { speechSynthesis.cancel(); } catch (e) {} }
   else { P.end = performance.now() + P.remain; }
+  clipCmd(P.paused ? 'pauseVideo' : 'playVideo');
   document.getElementById('pl-pause').textContent = P.paused ? '再開 ▶' : '一時停止';
   document.getElementById('pl-paused').hidden = !P.paused;
   document.getElementById('pl-r6paused').hidden = !P.paused;
@@ -1386,6 +1450,12 @@ app.addEventListener('click', e => {
       break;
     // player
     case 'pause': togglePause(); break;
+    case 'fig-mode': {
+      db.settings.fig = t.dataset.mode; save();
+      const ph = P && P.phases[P.i];
+      if (ph) { const nw = P.p.items[ph.type === 'work' || ph.setRest ? ph.idx + 1 : ph.idx]; renderPlFig(ph.type === 'work' || ph.type === 'prep' ? ph.item : nw); }
+      break;
+    }
     case 'skip': if (P) { if (P.paused) togglePause(); nextPhase(); } break;
     case 'quit':
       if (P && !P.paused) togglePause();
