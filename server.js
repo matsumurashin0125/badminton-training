@@ -149,6 +149,8 @@ function cleanItem(i) {
 function cleanProgram(p) {
   const out = { id: str(p.id, 20), name: str(p.name, 40), items: (Array.isArray(p.items) ? p.items : []).slice(0, 50).map(cleanItem) };
   if (p.from) out.from = { id: str(p.from.id, 20), name: str(p.from.name, 30) };
+  if (typeof p.video === 'string' && /^https:\/\/([\w-]+\.)?(youtube\.com|youtu\.be)\//.test(p.video)) out.video = str(p.video, 200);
+  if (!out.items.length && ['core', 'foot', 'stretch'].includes(p.cat)) out.cat = p.cat;
   return out;
 }
 function cleanData(d) {
@@ -158,6 +160,7 @@ function cleanData(d) {
       id: str(h.id, 20), day: str(h.day, 10), at: num(h.at, 0, 9e15), programId: str(h.programId, 20),
       name: str(h.name, 40), sec: num(h.sec, 0, 86400), items: num(h.items, 0, 100),
       ...(h.signals ? { signals: num(h.signals, 0, 100000) } : {}),
+      ...(h.video ? { video: true } : {}),
     })).filter(h => /^\d{4}-\d{2}-\d{2}$/.test(h.day)),
     settings: { voice: !(d.settings && d.settings.voice === false) },
   };
