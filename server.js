@@ -416,7 +416,8 @@ function serveStatic(req, res, url) {
     file = path.join(PUBLIC, 'index.html');
   }
   const ext = path.extname(file);
-  const noCache = ext === '.html' || file.endsWith('sw.js');
+  // アプリ本体（html/js/css/manifest）は毎回更新を確認する。画像だけ1時間キャッシュ
+  const noCache = ['.html', '.js', '.css', '.webmanifest'].includes(ext);
   res.writeHead(200, {
     'Content-Type': TYPES[ext] || 'application/octet-stream',
     'Cache-Control': noCache ? 'no-cache' : 'public, max-age=3600',
