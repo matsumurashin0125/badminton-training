@@ -36,12 +36,28 @@ function ogatoreItems() {
     it('開脚①', 30), it('開脚②', 30), it('開脚③', 30, 0),
   ];
 }
+// オガトレ「肩甲骨が『超』硬い人向け（基本版12分）」9種目（動画と同じ順番・秒数はチャプターの長さ）
+function ogatoreShoulderItems() {
+  const it = (name, sec) => ({ id: uid(), category: 'stretch', name, sec, interval: 0 });
+  return [it('①僧帽筋上部', 84), it('②肩甲挙筋', 85), it('③僧帽筋中部', 78), it('④頭板状筋', 85), it('⑤広頸筋', 81),
+    it('⑥胸鎖乳突筋', 86), it('⑦Wエクササイズ', 96), it('⑧Tエクササイズ', 69), it('⑨仕上げストレッチ', 80)];
+}
+// オガトレ「朝専用 疲れないカラダを作る10分ストレッチ」（動画と同じ順番・秒数はチャプターの長さ）
+function ogatoreMorningItems() {
+  const it = (name, sec) => ({ id: uid(), category: 'stretch', name, sec, interval: 0 });
+  return [it('骨盤調整（片側）', 71), it('骨盤調整（両側）', 34), it('骨盤調整（縦方向）', 35),
+    it('背骨ひねり(右)', 36), it('肩甲骨ほぐし(右)', 17), it('背骨ひねり(左)', 42), it('肩甲骨ほぐし(左)', 18),
+    it('仙骨調整（片側）', 28), it('仙骨調整（両側）', 36), it('股関節の調整', 79), it('背骨（前後屈）', 35),
+    it('背骨（側屈）', 35), it('広背筋ストレッチ', 74), it('首まわり', 40), it('深呼吸＋Wエクササイズ', 56)];
+}
 function samples() {
   const it = (category, name, sec, interval) => ({ id: uid(), category, name, sec, interval });
   const lr = (name, sec, interval = 5) => [it('stretch', `${name}(右)`, sec, interval), it('stretch', `${name}(左)`, sec, interval)];
   return [
     ...seed().programs,
     { id: uid(), name: '開脚ストレッチ（OGATORE）', video: 'https://youtu.be/Re5FPU5_37g', items: ogatoreItems() },
+    { id: uid(), name: '肩甲骨ストレッチ（OGATORE）', video: 'https://youtu.be/ZYTlwh_FhoU', items: ogatoreShoulderItems() },
+    { id: uid(), name: '朝ストレッチ（OGATORE）', video: 'https://youtu.be/2EfFlQev4rg', items: ogatoreMorningItems() },
   ];
 }
 
