@@ -23,7 +23,7 @@ const PRESETS = {
 };
 
 /* ---------------- おすすめメニュー ---------------- */
-// at = 動画の中でその種目をやっている場面（秒）。再生画面の「動画」表示でそこから流す
+// at = 動画の中でその種目の30秒カウントが始まる位置（秒）。再生画面の「動画」表示はここに本番開始を合わせる
 const withAt = (items, ats) => items.map((x, i) => ats[i] == null ? x : { ...x, at: ats[i] });
 // オガトレ「開脚できるようになるストレッチ」の18種目（動画と同じ順番）
 function ogatoreItems() {
@@ -36,7 +36,7 @@ function ogatoreItems() {
     ...lr('内もも①（内転筋）', 30), ...lr('内もも②（内転筋）', 30),
     it('内もも③（合せき）', 30), it('股関節ひねり', 30),
     it('開脚①', 30), it('開脚②', 30), it('開脚③', 30, 0),
-  ].map((x, i, a) => withAt([x], [[18, 64, 108, 148, 203, 237, 281, 321, 368, 412, 452, 499, 540, 586, 635, 684, 724, 781][i]])[0]);
+  ].map((x, i, a) => withAt([x], [[26, 71, 115, 155, 209, 244, 290, 333, 373, 419, 460, 508, 547, 600, 652, 689, 738, 789][i]])[0]);
 }
 // オガトレ「肩甲骨が『超』硬い人向け（基本版12分）」：①〜⑥は動画の「30秒キープ」を左右、W・Tは10回、仕上げは肩すくめ10秒→脱力
 function ogatoreShoulderItems() {
@@ -65,7 +65,7 @@ function ogatoreHipItems() {
   return [...lr('大臀筋①（足を組む）', 30), ...lr('大臀筋②（膝を抱える）', 30), ...lr('大臀筋③（前脚を横に）', 30),
     ...lr('ハムストリングス（片脚）', 30), ...lr('外側ハムストリングス', 30), ...lr('長内転筋', 30),
     it('短内転筋（合せき）', 30), it('腸腰筋(左)', 30), it('腸腰筋(右)', 30, 0)]
-    .map((x, i) => withAt([x], [[20, 57, 103, 150, 199, 245, 291, 335, 376, 422, 469, 514, 554, 607, 643][i]])[0]);
+    .map((x, i) => withAt([x], [[30, 67, 119, 158, 212, 253, 301, 342, 388, 434, 484, 522, 567, 614, 654][i]])[0]);
 }
 // オガトレ「じっくりカラダが変わる骨盤矯正」：どの動きも「30秒でスタート」。左右の順は動画で言っていないので片側／反対側
 function ogatorePelvisItems() {
@@ -76,7 +76,7 @@ function ogatorePelvisItems() {
     it('横向き骨盤下制（片側）', 30), it('横向き体幹回旋（片側）', 30), it('横向き骨盤下制（反対側）', 30), it('横向き体幹回旋（反対側）', 30),
     it('クラムシェル（片側）', 30), it('かかと上げ（片側）', 30), it('クラムシェル（反対側）', 30), it('かかと上げ（反対側）', 30),
     it('合せき膝パタパタ', 30, 0)]
-    .map((x, i) => withAt([x], [[9, 47, 88, 140, 187, 224, 269, 324, 374, 432, 488, 532, 586, 635, 677, 723, 768][i]])[0]);
+    .map((x, i) => withAt([x], [[17, 57, 98, 154, 194, 236, 294, 334, 394, 449, 499, 545, 600, 644, 691, 728, 784][i]])[0]);
 }
 // オガトレ「肩甲骨が『超超』硬い人向け」：どの種目も「30秒」
 function ogatoreShoulder2Items() {
@@ -85,19 +85,19 @@ function ogatoreShoulder2Items() {
   return [...both('三角筋ほぐし', 30), ...both('三角筋後部ストレッチ', 30), it('四つ這いで肩甲骨を感じる', 30),
     it('背骨（丸める・反らす）', 30), it('背骨（左右に曲げる）', 30), ...both('大胸筋ストレッチ', 30), ...both('菱形筋ストレッチ', 30),
     ...both('広背筋（片手）', 30), it('広背筋（両手）', 30, 0)]
-    .map((x, i) => withAt([x], [[13, 55, 91, 139, 186, 230, 270, 324, 376, 424, 464, 505, 548, 591][i]])[0]);
+    .map((x, i) => withAt([x], [[25, 60, 105, 146, 197, 240, 286, 338, 384, 431, 470, 517, 558, 611][i]])[0]);
 }
 function samples() {
   const it = (category, name, sec, interval) => ({ id: uid(), category, name, sec, interval });
   const lr = (name, sec, interval = 5) => [it('stretch', `${name}(右)`, sec, interval), it('stretch', `${name}(左)`, sec, interval)];
   return [
     ...seed().programs,
-    { id: uid(), name: '開脚ストレッチ（OGATORE）', video: 'https://youtu.be/Re5FPU5_37g', tpl: 'og-split@4', items: ogatoreItems() },
-    { id: uid(), name: '肩甲骨ストレッチ（OGATORE）', video: 'https://youtu.be/ZYTlwh_FhoU', tpl: 'og-shoulder@3', items: ogatoreShoulderItems() },
-    { id: uid(), name: '朝ストレッチ（OGATORE）', video: 'https://youtu.be/2EfFlQev4rg', tpl: 'og-morning@3', items: ogatoreMorningItems() },
-    { id: uid(), name: '股関節ストレッチ（OGATORE）', video: 'https://youtu.be/0jhnX8BPzes', tpl: 'og-hip@2', items: ogatoreHipItems() },
-    { id: uid(), name: '骨盤矯正（OGATORE）', video: 'https://youtu.be/QAXrsiUVDNk', tpl: 'og-pelvis@2', items: ogatorePelvisItems() },
-    { id: uid(), name: '肩甲骨・超超硬い人向け（OGATORE）', video: 'https://youtu.be/Qxqcjj_k0WE', tpl: 'og-shoulder2@2', items: ogatoreShoulder2Items() },
+    { id: uid(), name: '開脚ストレッチ（OGATORE）', video: 'https://youtu.be/Re5FPU5_37g', tpl: 'og-split@5', items: ogatoreItems() },
+    { id: uid(), name: '肩甲骨ストレッチ（OGATORE）', video: 'https://youtu.be/ZYTlwh_FhoU', tpl: 'og-shoulder@4', items: ogatoreShoulderItems() },
+    { id: uid(), name: '朝ストレッチ（OGATORE）', video: 'https://youtu.be/2EfFlQev4rg', tpl: 'og-morning@4', items: ogatoreMorningItems() },
+    { id: uid(), name: '股関節ストレッチ（OGATORE）', video: 'https://youtu.be/0jhnX8BPzes', tpl: 'og-hip@3', items: ogatoreHipItems() },
+    { id: uid(), name: '骨盤矯正（OGATORE）', video: 'https://youtu.be/QAXrsiUVDNk', tpl: 'og-pelvis@3', items: ogatorePelvisItems() },
+    { id: uid(), name: '肩甲骨・超超硬い人向け（OGATORE）', video: 'https://youtu.be/Qxqcjj_k0WE', tpl: 'og-shoulder2@3', items: ogatoreShoulder2Items() },
   ];
 }
 
@@ -404,8 +404,8 @@ function renderHome() {
   let filled = false;
   samples().forEach(sp => { if (sp.video) db.programs.forEach(q => { if (q.name === sp.name && !q.video) { q.video = sp.video; filled = true; } }); });
   // おすすめのオガトレメニューを最新の秒数に更新（自分で編集したものは tpl が外れるので触らない）
-  const TPL = { '開脚ストレッチ（OGATORE）': ['og-split', 4, ogatoreItems], '肩甲骨ストレッチ（OGATORE）': ['og-shoulder', 3, ogatoreShoulderItems], '朝ストレッチ（OGATORE）': ['og-morning', 3, ogatoreMorningItems],
-    '股関節ストレッチ（OGATORE）': ['og-hip', 2, ogatoreHipItems], '骨盤矯正（OGATORE）': ['og-pelvis', 2, ogatorePelvisItems], '肩甲骨・超超硬い人向け（OGATORE）': ['og-shoulder2', 2, ogatoreShoulder2Items] };
+  const TPL = { '開脚ストレッチ（OGATORE）': ['og-split', 5, ogatoreItems], '肩甲骨ストレッチ（OGATORE）': ['og-shoulder', 4, ogatoreShoulderItems], '朝ストレッチ（OGATORE）': ['og-morning', 4, ogatoreMorningItems],
+    '股関節ストレッチ（OGATORE）': ['og-hip', 3, ogatoreHipItems], '骨盤矯正（OGATORE）': ['og-pelvis', 3, ogatorePelvisItems], '肩甲骨・超超硬い人向け（OGATORE）': ['og-shoulder2', 3, ogatoreShoulder2Items] };
   db.programs.forEach(q => {
     const t = TPL[q.name]; if (!t) return;
     const [key, ver, make] = t;
@@ -786,7 +786,8 @@ function tick() {
   const rem = P.end - performance.now();
   if (rem <= 0) { nextPhase(); return; }
   const ph = P.phases[P.i];
-  const s = Math.ceil(rem / 1000);
+  if (P.clip) syncClip(ph);
+  const s = Math.ceil(Math.max(0, P.end - performance.now()) / 1000) || 1;
   if (ph.type === 'work' && isR6(ph.item)) {
     const tempoMs = ph.item.tempo * 1000, elapsed = ph.sec * 1000 - rem, k = Math.floor(elapsed / tempoMs);
     if (k > P.sigIdx) { P.sigIdx = k; fireSignal(ph.item); }
@@ -801,7 +802,8 @@ function tick() {
     num.textContent = s;
     num.classList.remove('beat'); void num.offsetWidth; num.classList.add('beat');
   }
-  document.getElementById('pl-ring').setAttribute('stroke-dashoffset', C * (1 - rem / (ph.sec * 1000)));
+  const left = Math.min(ph.sec * 1000, Math.max(0, P.end - performance.now()));
+  document.getElementById('pl-ring').setAttribute('stroke-dashoffset', C * (1 - left / (ph.sec * 1000)));
 }
 const R6_KANA = ['', 'いち', 'に', 'さん', 'よん', 'ご', 'ろく'];
 function lightCell(n) {
@@ -836,6 +838,12 @@ function clipFor(item) {
   const at = id && item ? atFor(id, item) : null;
   return at != null && navigator.onLine !== false ? { id, at, end: at + (item.sec || 30) + 3 } : null;
 }
+// 今のフェーズから、その種目の本番が始まるまでの残り秒（本番中は 0）
+function untilWork(i) {
+  let t = 0;
+  for (let k = i + 1; k < P.phases.length && P.phases[k].type !== 'work'; k++) t += P.phases[k].sec;
+  return t;
+}
 function renderPlFig(item) {
   const box = document.getElementById('pl-fig');
   const pl = document.getElementById('pl');
@@ -843,19 +851,64 @@ function renderPlFig(item) {
   const clip = clipFor(item);
   const mode = clip && (db.settings.fig !== 'pict' || !pict) ? 'video' : 'pict';
   const key = item ? `${mode}:${item.id}` : '';
+  const has = !!item && (mode === 'video' || !!pict);
+  pl.classList.toggle('has-fig', has);               // enterPhase がクラスを付け直すので毎回つける
+  pl.classList.toggle('has-video', has && mode === 'video');
   if (box.dataset.key === key) return;   // 準備→本番で同じ種目なら作り直さない（動画が頭から戻らないように）
   box.dataset.key = key;
+  stopClip();
   const toggle = clip && pict ? `<div class="fig-tabs"><button class="${mode === 'video' ? 'on' : ''}" data-act="fig-mode" data-mode="video">🎬 動画</button><button class="${mode === 'pict' ? 'on' : ''}" data-act="fig-mode" data-mode="pict">🧍 図</button></div>` : '';
-  const body = !item ? '' : mode === 'video'
-    ? `<div class="fig-video"><iframe src="https://www.youtube.com/embed/${clip.id}?start=${clip.at}&end=${clip.end}&autoplay=1&mute=1&controls=0&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="${esc(item.name)}（動画のこの場面）" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`
-    : pict;
+  const body = !item ? '' : mode === 'video' ? `<div class="fig-video"><div id="pl-clip"></div></div>` : pict;
   box.innerHTML = body ? toggle + body : '';
-  pl.classList.toggle('has-fig', !!body);
-  pl.classList.toggle('has-video', mode === 'video' && !!body);
+  if (mode === 'video' && body) startClip(item, clip);
+}
+// 動画の切り抜き：本番の開始にちょうど動画のカウントが始まるよう、準備・インターバルの分だけ手前から流す。
+// 再生中は動画の再生位置に合わせてアプリのカウントを補正する（読み込み待ちで動画が止まってもずれない）
+function startClip(item, clip) {
+  const ph = P.phases[P.i];
+  const lead = ph.type === 'work' ? 0 : Math.max(0, (P.end - performance.now()) / 1000) + untilWork(P.i);
+  const from = Math.max(0, Math.floor(clip.at - lead));
+  const c = P.clip = { item, at: clip.at, player: null, ready: false };
+  loadYT().then(() => {
+    if (P.clip !== c || !document.getElementById('pl-clip')) return;
+    c.player = new YT.Player('pl-clip', {
+      videoId: clip.id,
+      playerVars: { start: from, end: clip.end, autoplay: 1, mute: 1, controls: 0, playsinline: 1, rel: 0, disablekb: 1, fs: 0, iv_load_policy: 3 },
+      events: {
+        onReady: e => {   // 読み込みに時間がかかった分は、今のアプリの位置まで動画を進める
+          c.ready = true; e.target.mute();
+          const ph = P.phases[P.i], rem = Math.max(0, (P.paused ? P.remain : P.end - performance.now()) / 1000);
+          const t = ph.type === 'work' ? c.at + ph.sec - rem : c.at - rem - untilWork(P.i);
+          if (t > from + 0.5) e.target.seekTo(t, true);
+          if (P.paused) e.target.pauseVideo(); else e.target.playVideo();
+        },
+      },
+    });
+  }).catch(() => {});
+}
+function stopClip() {
+  const c = P && P.clip;
+  if (c && c.player) try { c.player.destroy(); } catch (e) {}
+  if (P) P.clip = null;
 }
 function clipCmd(func) {
-  const f = document.querySelector('#pl-fig iframe');
-  try { f && f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*'); } catch (e) {}
+  const c = P && P.clip;
+  try { c && c.ready && c.player[func](); } catch (e) {}
+}
+// tick から呼ぶ：動画が再生中なら、アプリの残り時間を動画の位置に合わせる
+function syncClip(ph) {
+  const c = P.clip;
+  if (!c || !c.ready || isR6(ph.item)) return;
+  let st, t;
+  try { st = c.player.getPlayerState(); t = c.player.getCurrentTime(); } catch (e) { return; }
+  const upcoming = ph.type === 'work' ? ph.item : P.p.items[ph.idx];
+  if (!upcoming || upcoming.id !== c.item.id || typeof t !== 'number') return;
+  const want = ph.type === 'work' ? c.at + ph.sec - t : c.at - t - untilWork(P.i);
+  const now = performance.now();
+  if (st === 3) { P.end = now + Math.max(0.2, P.end - now) + 100; return; }   // 読み込み中は止めて待つ（0.1秒ずつ延ばす）
+  if (st !== 1) return;
+  if (want > ph.sec + 5 || want < -2) return;            // 想定外の位置（シーク前など）は無視
+  if (Math.abs((P.end - now) / 1000 - want) > 0.3) P.end = now + Math.max(0, want) * 1000;
 }
 function nextPhase() {
   if (P.i + 1 >= P.phases.length) { finishProgram(); return; }
@@ -874,6 +927,7 @@ function togglePause() {
 }
 function stopPlayer() {
   if (P) clearInterval(P.timer);
+  stopClip();
   try { speechSynthesis.cancel(); } catch (e) {}
   releaseWake(); P = null;
   try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}

@@ -297,7 +297,13 @@ input{font:inherit}
 .fig-tabs button{border:0;background:transparent;color:#fff;font-weight:800;font-size:13px;padding:5px 14px;border-radius:999px}
 .fig-tabs button.on{background:#fff;color:var(--ink)}
 .fig-video{width:min(92vw,420px);aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 4px 0 rgba(0,0,0,.12)}
-.fig-video iframe{width:100%;height:100%;border:0;display:block;pointer-events:none}
+.fig-video iframe,.fig-video #pl-clip{width:100%;height:100%;border:0;display:block;pointer-events:none}
+/* 動画のときは画面に収まるよう、動画と円を小さく */
+.player.has-video .ph-name{margin-top:6px;font-size:clamp(20px,6vw,28px)}
+.player.has-video .ph-label{margin-top:1dvh;font-size:13px;padding:4px 12px}
+.player.has-video .fig-video{width:min(88vw,420px,calc((100dvh - 430px) * 16 / 9))}
+.player.has-video .ring{width:min(36vw,22dvh,170px);height:min(36vw,22dvh,170px);margin:1.2dvh 0 .6dvh}
+.player.has-video .ring .num{font-size:clamp(44px,11dvh,72px)}
 .player.has-fig .ring{width:min(50vw,230px);height:min(50vw,230px);margin:2vh 0 1vh}
 .player.has-fig .ring .num{font-size:clamp(60px,18vw,96px)}
 .player.has-fig .ph-name{font-size:22px}
