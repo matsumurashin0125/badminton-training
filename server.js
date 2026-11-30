@@ -136,6 +136,7 @@ const num = (v, min, max) => Math.min(max, Math.max(min, Math.round(Number(v) ||
 // クライアントから来たデータを整形（想定外の値を捨てる）
 function cleanItem(i) {
   const out = { id: str(i.id, 20), category: ['foot', 'stretch'].includes(i.category) ? i.category : 'core', name: str(i.name, 40), sec: num(i.sec, 1, 3600), interval: num(i.interval, 0, 3600) };
+  if (i.at != null && Number.isFinite(Number(i.at))) out.at = num(i.at, 0, 36000);   // 動画の中の場面（秒）
   if (i.type === 'random6') {           // ランダム6点
     const pts = [...new Set((Array.isArray(i.points) ? i.points : []).map(Number).filter(n => n >= 1 && n <= 6))].sort();
     Object.assign(out, {
@@ -163,7 +164,7 @@ function cleanData(d) {
       ...(h.signals ? { signals: num(h.signals, 0, 100000) } : {}),
       ...(h.video ? { video: true } : {}),
     })).filter(h => /^\d{4}-\d{2}-\d{2}$/.test(h.day)),
-    settings: { voice: !(d.settings && d.settings.voice === false) },
+    settings: { voice: !(d.settings && d.settings.voice === false), fig: d.settings && d.settings.fig === 'pict' ? 'pict' : 'video' },
   };
 }
 // メンバー一覧用の集計（連続日数はクライアント側で days から計算）
