@@ -23,18 +23,25 @@ const PRESETS = {
 };
 
 /* ---------------- おすすめメニュー ---------------- */
+// オガトレ「開脚できるようになるストレッチ」の18種目（動画と同じ順番）
+function ogatoreItems() {
+  const it = (name, sec, interval = 5) => ({ id: uid(), category: 'stretch', name, sec, interval });
+  const lr = (name, sec) => [it(`${name}(右)`, sec), it(`${name}(左)`, sec)];
+  return [
+    ...lr('お尻①（大臀筋）', 30), ...lr('お尻②（大臀筋）', 30),
+    ...lr('もも裏①（ハムストリングス）', 30), ...lr('もも裏②（内側ハム）', 30),
+    it('もも裏③（ハムストリングス）', 30),
+    ...lr('内もも①（内転筋）', 30), ...lr('内もも②（内転筋）', 30),
+    it('内もも③（合せき）', 30), it('股関節ひねり', 40),
+    it('開脚①', 30), it('開脚②', 30), it('開脚③', 30, 0),
+  ];
+}
 function samples() {
   const it = (category, name, sec, interval) => ({ id: uid(), category, name, sec, interval });
   const lr = (name, sec, interval = 5) => [it('stretch', `${name}(右)`, sec, interval), it('stretch', `${name}(左)`, sec, interval)];
   return [
     ...seed().programs,
-    { id: uid(), name: '開脚ストレッチ（OGATORE）', video: 'https://youtu.be/Re5FPU5_37g', items: [
-      ...lr('お尻①（大臀筋）', 30), ...lr('お尻②（大臀筋）', 30),
-      ...lr('もも裏①（ハムストリングス）', 30), ...lr('もも裏②（内側ハム）', 30),
-      it('stretch', 'もも裏③（ハムストリングス）', 40, 5),
-      it('stretch', '内もも①（内転筋）', 40, 5), it('stretch', '内もも②（内転筋）', 40, 5), it('stretch', '内もも③（内転筋）', 40, 5),
-      it('stretch', '股関節まわし', 40, 5),
-      it('stretch', '開脚①', 30, 5), it('stretch', '開脚②', 30, 5), it('stretch', '開脚③', 30, 0) ] },
+    { id: uid(), name: '開脚ストレッチ（OGATORE）', video: 'https://youtu.be/Re5FPU5_37g', items: ogatoreItems() },
   ];
 }
 
@@ -340,6 +347,8 @@ function renderHome() {
   // おすすめから追加済みのメニューに、あとから付いた動画URLを補う
   let filled = false;
   samples().forEach(sp => { if (sp.video) db.programs.forEach(q => { if (q.name === sp.name && !q.video) { q.video = sp.video; filled = true; } }); });
+  // 旧版（16種目・股関節まわし）のオガトレメニューを動画どおりの18種目に更新
+  db.programs.forEach(q => { if (q.name === '開脚ストレッチ（OGATORE）' && q.items.length === 16 && q.items.some(i => i.name === '股関節まわし')) { q.items = ogatoreItems(); filled = true; } });
   if (filled) save();
   const list = db.programs.filter(p => homeFilter === 'all' || progCat(p) === homeFilter);
   const progs = list.length ? list.map(p => {
@@ -846,7 +855,7 @@ function renderVideo() {
     <div class="vmode">
       <div class="vbar"><button data-act="video-quit" aria-label="閉じる">✕</button><div class="vtitle">📺 ${esc(p.name)}</div></div>
       <div class="yt-box"><iframe id="yt" src="https://www.youtube.com/embed/${V.vid}?enablejsapi=1&playsinline=1&rel=0&origin=${encodeURIComponent(location.origin)}"
-        title="${esc(p.name)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+        title="${esc(p.name)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
       <div class="wrap">
         <div class="card vstat"><div><div class="muted" id="v-lbl">経過時間</div><div class="vtime" id="v-time">0:00</div></div><div class="vstate" id="v-state"></div></div>
         ${p.items.length ? `<details class="card vitems"><summary>メニュー（${p.items.length}種目）</summary><ol class="mitems">${p.items.map(i => `<li>${window.figHtml ? figHtml(i.name, true) : ''}${esc(i.name)} <b>${i.sec}秒</b></li>`).join('')}</ol></details>` : ''}
