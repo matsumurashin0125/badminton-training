@@ -22,6 +22,22 @@ const PRESETS = {
   stretch: ['太もも前(右)', '太もも前(左)', 'ハムストリングス', 'ふくらはぎ(右)', 'ふくらはぎ(左)', 'アキレス腱', '股関節(開脚)', '股関節(あぐら)', 'お尻(右)', 'お尻(左)', '体側(右)', '体側(左)', '肩(右)', '肩(左)', '二の腕・肩甲骨', '手首・前腕', '背中・腰', '首'],
 };
 
+/* ---------------- おすすめメニュー ---------------- */
+function samples() {
+  const it = (category, name, sec, interval) => ({ id: uid(), category, name, sec, interval });
+  const lr = (name, sec, interval = 5) => [it('stretch', `${name}(右)`, sec, interval), it('stretch', `${name}(左)`, sec, interval)];
+  return [
+    ...seed().programs,
+    { id: uid(), name: '開脚ストレッチ（OGATORE）', items: [
+      ...lr('お尻①（大臀筋）', 30), ...lr('お尻②（大臀筋）', 30),
+      ...lr('もも裏①（ハムストリングス）', 30), ...lr('もも裏②（内側ハム）', 30),
+      it('stretch', 'もも裏③（ハムストリングス）', 40, 5),
+      it('stretch', '内もも①（内転筋）', 40, 5), it('stretch', '内もも②（内転筋）', 40, 5), it('stretch', '内もも③（内転筋）', 40, 5),
+      it('stretch', '股関節まわし', 40, 5),
+      it('stretch', '開脚①', 30, 5), it('stretch', '開脚②', 30, 5), it('stretch', '開脚③', 30, 0) ] },
+  ];
+}
+
 /* ---------------- storage ---------------- */
 const uid = () => Math.random().toString(36).slice(2, 10);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -328,7 +344,14 @@ function renderHome() {
       <button class="edit" data-act="more" data-id="${p.id}" aria-label="編集・削除">⋯</button>
       <div class="play">▶</div>
     </div>`;
-  }).join('') : `<div class="empty">メニューがありません。<br>右下の＋から作成しよう${seed().programs.some(p => progCat(p) === homeFilter) ? `<br><button class="btn sample" data-act="add-sample" data-id="${homeFilter}">おすすめメニューを追加</button>` : ''}</div>`;
+  }).join('') : `<div class="empty">メニューがありません。<br>右下の＋から作成しよう</div>`;
+  const sugg = homeFilter === 'all' || homeFilter === 'mix' ? [] : samples().map((sp, i) => ({ sp, i })).filter(({ sp }) => progCat(sp) === homeFilter && !db.programs.some(q => q.name === sp.name));
+  const suggHtml = sugg.length ? `<div class="sec-title">おすすめ<span class="muted">タップで自分のメニューに追加</span></div><div class="wrap">${sugg.map(({ sp, i }) => `
+    <div class="card prog sample-card" data-act="add-sample" data-id="${i}">
+      <div class="prog-ic ${homeFilter}">${CAT[homeFilter].emoji}</div>
+      <div class="prog-body"><div class="prog-name">${esc(sp.name)}</div>
+        <div class="prog-meta">${sp.items.length}種目・約${fmt(totalSec(sp))}</div></div>
+      <div class="add-pill">＋追加</div></div>`).join('')}</div>` : '';
 
   app.innerHTML = `
     <div class="top"><h1 class="brand"><img src="icon-192.png" alt="" width="34" height="34">KOSO REN <span>TRAINING</span></h1>
@@ -344,6 +367,7 @@ function renderHome() {
         `<button class="tab ${homeFilter === k ? 'on' : ''}" data-act="filter" data-id="${k}">${l}</button>`).join('')}
     </div>
     <div class="wrap">${progs}</div>
+    ${suggHtml}
     <button class="fab" data-act="new" aria-label="新規作成">＋</button>
     ${nav('home')}`;
 }
@@ -1165,7 +1189,7 @@ app.addEventListener('click', e => {
       (online() ? syncNow() : Promise.resolve()).then(() => { setSession({ local: true }); db = load(); view = 'home'; render(); });
       break;
     case 'filter': homeFilter = id; render(); break;
-    case 'add-sample': { const sp = seed().programs.find(p => progCat(p) === id); if (sp) { db.programs.push(sp); save(); render(); toast(`「${sp.name}」を追加しました`); } break; }
+    case 'add-sample': { const sp = samples()[+id]; if (sp) { db.programs.push(sp); save(); render(); toast(`「${sp.name}」を追加しました`); } break; }
     case 'start': startProgram(id); break;
     case 'edit': openEditor(id); break;
     case 'more': programMenu(id); break;
