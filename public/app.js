@@ -54,6 +54,32 @@ function ogatoreMorningItems() {
     it('背骨（前後屈）', 30), it('背骨（側屈）', 20), ...lr('広背筋ストレッチ', 30), it('首まわり', 35),
     it('深呼吸＋Wエクササイズ（5回）', 30, 0)];
 }
+// オガトレ「股関節が『超』硬い人向け」：どの種目も動画で「30秒キープ」と言っている。腸腰筋だけ左から
+function ogatoreHipItems() {
+  const it = (name, sec, interval = 5) => ({ id: uid(), category: 'stretch', name, sec, interval });
+  const lr = (name, sec) => [it(`${name}(右)`, sec), it(`${name}(左)`, sec)];
+  return [...lr('大臀筋①（足を組む）', 30), ...lr('大臀筋②（膝を抱える）', 30), ...lr('大臀筋③（前脚を横に）', 30),
+    ...lr('ハムストリングス（片脚）', 30), ...lr('外側ハムストリングス', 30), ...lr('長内転筋', 30),
+    it('短内転筋（合せき）', 30), it('腸腰筋(左)', 30), it('腸腰筋(右)', 30, 0)];
+}
+// オガトレ「じっくりカラダが変わる骨盤矯正」：どの動きも「30秒でスタート」。左右の順は動画で言っていないので片側／反対側
+function ogatorePelvisItems() {
+  const it = (name, sec, interval = 5) => ({ id: uid(), category: 'stretch', name, sec, interval });
+  const both = (name, sec) => [it(`${name}（片側）`, sec), it(`${name}（反対側）`, sec)];
+  return [...both('仰向け片膝倒し', 30), it('仰向け両膝交互倒し', 30), ...both('うつ伏せ片膝ゆらし', 30), it('うつ伏せ両膝ゆらし', 30),
+    ...both('大転子ほぐし', 30),
+    it('横向き骨盤下制（片側）', 30), it('横向き体幹回旋（片側）', 30), it('横向き骨盤下制（反対側）', 30), it('横向き体幹回旋（反対側）', 30),
+    it('クラムシェル（片側）', 30), it('かかと上げ（片側）', 30), it('クラムシェル（反対側）', 30), it('かかと上げ（反対側）', 30),
+    it('合せき膝パタパタ', 30, 0)];
+}
+// オガトレ「肩甲骨が『超超』硬い人向け」：どの種目も「30秒」
+function ogatoreShoulder2Items() {
+  const it = (name, sec, interval = 5) => ({ id: uid(), category: 'stretch', name, sec, interval });
+  const both = (name, sec) => [it(`${name}（片側）`, sec), it(`${name}（反対側）`, sec)];
+  return [...both('三角筋ほぐし', 30), ...both('三角筋後部ストレッチ', 30), it('四つ這いで肩甲骨を感じる', 30),
+    it('背骨（丸める・反らす）', 30), it('背骨（左右に曲げる）', 30), ...both('大胸筋ストレッチ', 30), ...both('菱形筋ストレッチ', 30),
+    ...both('広背筋（片手）', 30), it('広背筋（両手）', 30, 0)];
+}
 function samples() {
   const it = (category, name, sec, interval) => ({ id: uid(), category, name, sec, interval });
   const lr = (name, sec, interval = 5) => [it('stretch', `${name}(右)`, sec, interval), it('stretch', `${name}(左)`, sec, interval)];
@@ -62,6 +88,9 @@ function samples() {
     { id: uid(), name: '開脚ストレッチ（OGATORE）', video: 'https://youtu.be/Re5FPU5_37g', tpl: 'og-split@3', items: ogatoreItems() },
     { id: uid(), name: '肩甲骨ストレッチ（OGATORE）', video: 'https://youtu.be/ZYTlwh_FhoU', tpl: 'og-shoulder@2', items: ogatoreShoulderItems() },
     { id: uid(), name: '朝ストレッチ（OGATORE）', video: 'https://youtu.be/2EfFlQev4rg', tpl: 'og-morning@2', items: ogatoreMorningItems() },
+    { id: uid(), name: '股関節ストレッチ（OGATORE）', video: 'https://youtu.be/0jhnX8BPzes', tpl: 'og-hip@1', items: ogatoreHipItems() },
+    { id: uid(), name: '骨盤矯正（OGATORE）', video: 'https://youtu.be/QAXrsiUVDNk', tpl: 'og-pelvis@1', items: ogatorePelvisItems() },
+    { id: uid(), name: '肩甲骨・超超硬い人向け（OGATORE）', video: 'https://youtu.be/Qxqcjj_k0WE', tpl: 'og-shoulder2@1', items: ogatoreShoulder2Items() },
   ];
 }
 
@@ -368,7 +397,8 @@ function renderHome() {
   let filled = false;
   samples().forEach(sp => { if (sp.video) db.programs.forEach(q => { if (q.name === sp.name && !q.video) { q.video = sp.video; filled = true; } }); });
   // おすすめのオガトレメニューを最新の秒数に更新（自分で編集したものは tpl が外れるので触らない）
-  const TPL = { '開脚ストレッチ（OGATORE）': ['og-split', 3, ogatoreItems], '肩甲骨ストレッチ（OGATORE）': ['og-shoulder', 2, ogatoreShoulderItems], '朝ストレッチ（OGATORE）': ['og-morning', 2, ogatoreMorningItems] };
+  const TPL = { '開脚ストレッチ（OGATORE）': ['og-split', 3, ogatoreItems], '肩甲骨ストレッチ（OGATORE）': ['og-shoulder', 2, ogatoreShoulderItems], '朝ストレッチ（OGATORE）': ['og-morning', 2, ogatoreMorningItems],
+    '股関節ストレッチ（OGATORE）': ['og-hip', 1, ogatoreHipItems], '骨盤矯正（OGATORE）': ['og-pelvis', 1, ogatorePelvisItems], '肩甲骨・超超硬い人向け（OGATORE）': ['og-shoulder2', 1, ogatoreShoulder2Items] };
   db.programs.forEach(q => {
     const t = TPL[q.name]; if (!t) return;
     const [key, ver, make] = t;
