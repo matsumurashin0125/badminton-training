@@ -36,7 +36,7 @@ function ogatoreItems() {
     ...lr('内もも①（内転筋）', 30), ...lr('内もも②（内転筋）', 30),
     it('内もも③（合せき）', 30), it('股関節ひねり', 30),
     it('開脚①', 30), it('開脚②', 30), it('開脚③', 30, 0),
-  ].map((x, i, a) => withAt([x], [[26, 71, 115, 155, 209, 244, 290, 333, 373, 419, 460, 508, 547, 600, 652, 689, 738, 789][i]])[0]);
+  ].map((x, i, a) => withAt([x], [[27, 69, 115, 154, 207, 244, 290, 332, 373, 419, 460, 508, 547, 600, 652, 689, 738, 789][i]])[0]);
 }
 // オガトレ「肩甲骨が『超』硬い人向け（基本版12分）」：①〜⑥は動画の「30秒キープ」を左右、W・Tは10回、仕上げは肩すくめ10秒→脱力
 function ogatoreShoulderItems() {
@@ -45,7 +45,7 @@ function ogatoreShoulderItems() {
   return [...lr('①僧帽筋上部', 30), ...lr('②肩甲挙筋', 30), ...lr('③僧帽筋中部', 30), ...lr('④頭板状筋', 30),
     ...lr('⑤広頸筋', 30), ...lr('⑥胸鎖乳突筋', 30),
     it('⑦Wエクササイズ（10回）', 80), it('⑧Tエクササイズ（10回）', 55), it('⑨仕上げ（肩すくめ10秒→脱力）', 40, 0)]
-    .map((x, i) => withAt([x], [[21, 58, 105, 143, 190, 224, 268, 306, 353, 389, 434, 472, 515, 611, 680][i]])[0]);
+    .map((x, i) => withAt([x], [[26, 66, 111, 151, 193, 232, 274, 306, 353, 389, 434, 479, 515, 611, 680][i]])[0]);
 }
 // オガトレ「朝専用 疲れないカラダを作る10分ストレッチ」：動画のセリフの秒数（言っていない種目は動いている時間）
 function ogatoreMorningItems() {
@@ -92,8 +92,8 @@ function samples() {
   const lr = (name, sec, interval = 5) => [it('stretch', `${name}(右)`, sec, interval), it('stretch', `${name}(左)`, sec, interval)];
   return [
     ...seed().programs,
-    { id: uid(), name: '開脚ストレッチ（OGATORE）', video: 'https://youtu.be/Re5FPU5_37g', tpl: 'og-split@5', items: ogatoreItems() },
-    { id: uid(), name: '肩甲骨ストレッチ（OGATORE）', video: 'https://youtu.be/ZYTlwh_FhoU', tpl: 'og-shoulder@4', items: ogatoreShoulderItems() },
+    { id: uid(), name: '開脚ストレッチ（OGATORE）', video: 'https://youtu.be/Re5FPU5_37g', tpl: 'og-split@6', items: ogatoreItems() },
+    { id: uid(), name: '肩甲骨ストレッチ（OGATORE）', video: 'https://youtu.be/ZYTlwh_FhoU', tpl: 'og-shoulder@5', items: ogatoreShoulderItems() },
     { id: uid(), name: '朝ストレッチ（OGATORE）', video: 'https://youtu.be/2EfFlQev4rg', tpl: 'og-morning@4', items: ogatoreMorningItems() },
     { id: uid(), name: '股関節ストレッチ（OGATORE）', video: 'https://youtu.be/0jhnX8BPzes', tpl: 'og-hip@3', items: ogatoreHipItems() },
     { id: uid(), name: '骨盤矯正（OGATORE）', video: 'https://youtu.be/QAXrsiUVDNk', tpl: 'og-pelvis@3', items: ogatorePelvisItems() },
@@ -404,7 +404,7 @@ function renderHome() {
   let filled = false;
   samples().forEach(sp => { if (sp.video) db.programs.forEach(q => { if (q.name === sp.name && !q.video) { q.video = sp.video; filled = true; } }); });
   // おすすめのオガトレメニューを最新の秒数に更新（自分で編集したものは tpl が外れるので触らない）
-  const TPL = { '開脚ストレッチ（OGATORE）': ['og-split', 5, ogatoreItems], '肩甲骨ストレッチ（OGATORE）': ['og-shoulder', 4, ogatoreShoulderItems], '朝ストレッチ（OGATORE）': ['og-morning', 4, ogatoreMorningItems],
+  const TPL = { '開脚ストレッチ（OGATORE）': ['og-split', 6, ogatoreItems], '肩甲骨ストレッチ（OGATORE）': ['og-shoulder', 5, ogatoreShoulderItems], '朝ストレッチ（OGATORE）': ['og-morning', 4, ogatoreMorningItems],
     '股関節ストレッチ（OGATORE）': ['og-hip', 3, ogatoreHipItems], '骨盤矯正（OGATORE）': ['og-pelvis', 3, ogatorePelvisItems], '肩甲骨・超超硬い人向け（OGATORE）': ['og-shoulder2', 3, ogatoreShoulder2Items] };
   db.programs.forEach(q => {
     const t = TPL[q.name]; if (!t) return;
@@ -461,6 +461,7 @@ function openEditor(id) {
     id: p ? p.id : null,
     name: p ? p.name : '',
     video: p && p.video ? p.video : '',
+    synced: !!(p && p.synced),
     items: p ? p.items.map(i => ({ ...i })) : [],
     form: blankForm(p && p.items.length ? p.items[p.items.length - 1].category : 'core'),
     editIndex: null,   // 種目を編集中ならその番号
@@ -517,7 +518,8 @@ function renderEditor() {
         <input id="p-name" class="input" placeholder="例：朝の体幹セット" value="${esc(E.name)}"></div>
       <div class="field"><label>📺 動画（YouTube の URL・任意）</label>
         <input id="p-video" class="input" inputmode="url" autocomplete="off" placeholder="https://youtu.be/…" value="${esc(E.video)}">
-        <div class="muted" style="margin-top:6px">入れておくと、動画を見ながらやって記録できます。動画だけならメニューの追加は不要です</div></div>
+        <div class="muted" style="margin-top:6px">入れておくと、動画を見ながらやって記録できます。動画だけならメニューの追加は不要です</div>
+        ${E.synced ? `<label class="muted" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="p-resync"> 動画とカウントのタイミングを調整し直す</label>` : ''}</div>
 
       ${E.items.length ? `<div class="sec-title">追加済み（${E.items.length}種目）<span class="muted">タップで編集</span></div><div class="items">${items}</div>` : ''}
 
@@ -658,6 +660,7 @@ function finishEdit() {
   if (p.tpl && JSON.stringify(p.items.map(i => [i.name, i.sec, i.interval])) !== JSON.stringify(E.items.map(i => [i.name, i.sec, i.interval]))) delete p.tpl;
   p.name = name; p.items = E.items;
   if (E.video) p.video = E.video; else delete p.video;
+  if (document.getElementById('p-resync')?.checked) delete p.synced;
   if (!E.items.length) p.cat = E.form.category; else delete p.cat;
   save(); E = null; view = 'home'; render();
 }
@@ -859,8 +862,25 @@ function renderPlFig(item) {
   stopClip();
   const toggle = clip && pict ? `<div class="fig-tabs"><button class="${mode === 'video' ? 'on' : ''}" data-act="fig-mode" data-mode="video">🎬 動画</button><button class="${mode === 'pict' ? 'on' : ''}" data-act="fig-mode" data-mode="pict">🧍 図</button></div>` : '';
   const body = !item ? '' : mode === 'video' ? `<div class="fig-video"><div id="pl-clip"></div></div>` : pict;
-  box.innerHTML = body ? toggle + body : '';
+  const adj = mode === 'video' && body && !P.p.synced
+    ? `<div class="clip-adj"><div class="clip-adj-row"><button data-act="clip-adj" data-d="-1">−1</button><button data-act="clip-adj" data-d="-0.1">−0.1</button><span id="pl-adj-val"></span><button data-act="clip-adj" data-d="0.1">＋0.1</button><button data-act="clip-adj" data-d="1">＋1</button></div><button class="clip-ok" data-act="clip-ok">✓ このメニューのタイミングを確定</button></div>` : '';
+  box.innerHTML = body ? toggle + body + adj : '';
   if (mode === 'video' && body) startClip(item, clip);
+  updAdj();
+}
+// 動画とアプリのカウントのずれを0.1秒単位で直す（確定するまで表示）。＋でアプリの数字が増える
+function updAdj() {
+  const el = document.getElementById('pl-adj-val'), c = P && P.clip;
+  if (el && c) el.textContent = `アプリの秒数 ${c.at.toFixed(1)}s`;
+}
+function adjustClip(d) {
+  const c = P && P.clip;
+  if (!c) return;
+  const it = P.p.items.find(x => x.id === c.item.id);
+  c.at = Math.max(0, Math.round((c.at + d) * 10) / 10);
+  if (it) it.at = c.at;
+  delete P.p.tpl;          // 自分で合わせたので、おすすめの更新で上書きしない
+  save(); updAdj();
 }
 // 動画の切り抜き：本番の開始にちょうど動画のカウントが始まるよう、準備・インターバルの分だけ手前から流す。
 // 再生中は動画の再生位置に合わせてアプリのカウントを補正する（読み込み待ちで動画が止まってもずれない）
@@ -908,7 +928,7 @@ function syncClip(ph) {
   if (st === 3) { P.end = now + Math.max(0.2, P.end - now) + 100; return; }   // 読み込み中は止めて待つ（0.1秒ずつ延ばす）
   if (st !== 1) return;
   if (want > ph.sec + 5 || want < -2) return;            // 想定外の位置（シーク前など）は無視
-  if (Math.abs((P.end - now) / 1000 - want) > 0.3) P.end = now + Math.max(0, want) * 1000;
+  if (Math.abs((P.end - now) / 1000 - want) > 0.08) P.end = now + Math.max(0, want) * 1000;
 }
 function nextPhase() {
   if (P.i + 1 >= P.phases.length) { finishProgram(); return; }
@@ -1512,6 +1532,12 @@ app.addEventListener('click', e => {
       break;
     // player
     case 'pause': togglePause(); break;
+    case 'clip-adj': adjustClip(Number(t.dataset.d)); break;
+    case 'clip-ok': {
+      dialog({ title: 'タイミングを確定', msg: 'このメニューの動画タイミングを確定して、調整ボタンを消しますか？（メニューの編集画面から調整し直せます）', buttons: [{ label: '確定する', value: true }, { label: 'まだ調整する', value: null, style: 'ghost' }] })
+        .then(ok => { if (!ok || !P) return; P.p.synced = true; save(); document.querySelector('#pl-fig .clip-adj')?.remove(); });
+      break;
+    }
     case 'fig-mode': {
       db.settings.fig = t.dataset.mode; save();
       const ph = P && P.phases[P.i];

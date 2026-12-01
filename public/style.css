@@ -313,3 +313,11 @@ input{font:inherit}
 .fig-preview{margin-top:10px}
 .fig-preview .fig{width:100%;box-shadow:none;border:2px solid var(--line)}
 .item .fig-thumb{width:34px;height:29px;margin:0 0 0 6px}
+
+/* 動画タイミングの微調整 */
+.clip-adj{display:flex;flex-direction:column;align-items:center;gap:4px;width:min(92vw,420px)}
+.clip-adj-row{display:flex;align-items:center;gap:4px;width:100%}
+.clip-adj-row button{flex:1;border:0;border-radius:10px;padding:6px 0;background:rgba(255,255,255,.9);color:var(--ink);font-weight:900;font-size:14px}
+.clip-adj-row span{flex:1.6;text-align:center;font-size:12px;font-weight:800;white-space:nowrap}
+.clip-ok{border:0;background:transparent;color:#fff;font-size:12px;font-weight:800;text-decoration:underline;padding:2px}
+.player.has-video .fig-video{width:min(88vw,420px,calc((100dvh - 500px) * 16 / 9))}
