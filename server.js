@@ -136,7 +136,7 @@ const num = (v, min, max) => Math.min(max, Math.max(min, Math.round(Number(v) ||
 // クライアントから来たデータを整形（想定外の値を捨てる）
 function cleanItem(i) {
   const out = { id: str(i.id, 20), category: ['foot', 'stretch'].includes(i.category) ? i.category : 'core', name: str(i.name, 40), sec: num(i.sec, 1, 3600), interval: num(i.interval, 0, 3600) };
-  if (i.at != null && Number.isFinite(Number(i.at))) out.at = num(i.at, 0, 36000);   // 動画の中の場面（秒）
+  if (i.at != null && Number.isFinite(Number(i.at))) out.at = Math.round(Math.min(36000, Math.max(0, Number(i.at))) * 10) / 10;   // 動画の中の場面（秒）
   if (i.type === 'random6') {           // ランダム6点
     const pts = [...new Set((Array.isArray(i.points) ? i.points : []).map(Number).filter(n => n >= 1 && n <= 6))].sort();
     Object.assign(out, {
@@ -152,6 +152,7 @@ function cleanProgram(p) {
   if (p.from) out.from = { id: str(p.from.id, 20), name: str(p.from.name, 30) };
   if (typeof p.video === 'string' && /^https:\/\/([\w-]+\.)?(youtube\.com|youtu\.be)\//.test(p.video)) out.video = str(p.video, 200);
   if (!out.items.length && ['core', 'foot', 'stretch'].includes(p.cat)) out.cat = p.cat;
+  if (p.synced === true) out.synced = true;   // 動画タイミングを確定済み
   if (typeof p.tpl === 'string' && /^[\w-]{1,20}@\d{1,3}$/.test(p.tpl)) out.tpl = p.tpl;
   return out;
 }
