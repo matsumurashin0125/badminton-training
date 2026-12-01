@@ -413,6 +413,18 @@ function renderHome() {
     if (q.tpl && !q.tpl.startsWith(key + '@')) return;
     q.items = make(); q.tpl = `${key}@${ver}`; filled = true;
   });
+  // 一度だけ：インターバル中も動画を流していた頃に合わせた値は、ちょうど5秒ずれているので戻す
+  db.programs.forEach(q => {
+    if (q.fix5 || !q.video) return;
+    const sp = samples().find(x => x.video === q.video); if (!sp) return;
+    q.items.forEach(i => {
+      const b = sp.items.find(x => x.name === i.name);
+      if (!b || b.at == null || i.at == null) return;
+      const d = i.at - b.at;
+      if (Math.abs(Math.abs(d) - 5) <= 1) i.at = Math.round((i.at - Math.sign(d) * 5) * 10) / 10;
+    });
+    q.fix5 = true; filled = true;
+  });
   if (filled) save();
   const list = db.programs.filter(p => homeFilter === 'all' || progCat(p) === homeFilter);
   const progs = list.length ? list.map(p => {
@@ -851,8 +863,9 @@ function renderPlFig(item) {
   const box = document.getElementById('pl-fig');
   const pl = document.getElementById('pl');
   const pict = item && window.figHtml ? figHtml(item.name) : '';
+  const working = P.phases[P.i] && P.phases[P.i].type === 'work';   // 動画は本番中だけ（準備・インターバルは図）
   const clip = clipFor(item);
-  const mode = clip && (db.settings.fig !== 'pict' || !pict) ? 'video' : 'pict';
+  const mode = clip && working && (db.settings.fig !== 'pict' || !pict) ? 'video' : 'pict';
   const key = item ? `${mode}:${item.id}` : '';
   const has = !!item && (mode === 'video' || !!pict);
   pl.classList.toggle('has-fig', has);               // enterPhase がクラスを付け直すので毎回つける
@@ -860,7 +873,7 @@ function renderPlFig(item) {
   if (box.dataset.key === key) return;   // 準備→本番で同じ種目なら作り直さない（動画が頭から戻らないように）
   box.dataset.key = key;
   stopClip();
-  const toggle = clip && pict ? `<div class="fig-tabs"><button class="${mode === 'video' ? 'on' : ''}" data-act="fig-mode" data-mode="video">🎬 動画</button><button class="${mode === 'pict' ? 'on' : ''}" data-act="fig-mode" data-mode="pict">🧍 図</button></div>` : '';
+  const toggle = clip && pict && working ? `<div class="fig-tabs"><button class="${mode === 'video' ? 'on' : ''}" data-act="fig-mode" data-mode="video">🎬 動画</button><button class="${mode === 'pict' ? 'on' : ''}" data-act="fig-mode" data-mode="pict">🧍 図</button></div>` : '';
   const body = !item ? '' : mode === 'video' ? `<div class="fig-video"><div id="pl-clip"></div></div>` : pict;
   const adj = mode === 'video' && body && !P.p.synced
     ? `<div class="clip-adj"><div class="clip-adj-row"><button data-act="clip-adj" data-d="-1">−1</button><button data-act="clip-adj" data-d="-0.1">−0.1</button><span id="pl-adj-val"></span><button data-act="clip-adj" data-d="0.1">＋0.1</button><button data-act="clip-adj" data-d="1">＋1</button></div><button class="clip-ok" data-act="clip-ok">✓ このメニューのタイミングを確定</button></div>` : '';
