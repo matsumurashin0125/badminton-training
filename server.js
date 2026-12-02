@@ -165,7 +165,8 @@ function cleanData(d) {
       name: str(h.name, 40), sec: num(h.sec, 0, 86400), items: num(h.items, 0, 100),
       ...(h.signals ? { signals: num(h.signals, 0, 100000) } : {}),
       ...(h.video ? { video: true } : {}),
-    })).filter(h => /^\d{4}-\d{2}-\d{2}$/.test(h.day)),
+    })).map(h => (h.at ? { ...h, day: tzNow(new Date(h.at)).day } : h))   // 練習時刻から日付を付け直す（夜中1時までは前日）
+      .filter(h => /^\d{4}-\d{2}-\d{2}$/.test(h.day)),
     settings: { voice: !(d.settings && d.settings.voice === false), fig: d.settings && d.settings.fig === 'pict' ? 'pict' : 'video' },
   };
 }
@@ -205,11 +206,13 @@ async function initPush() {
   webpush.setVapidDetails(VAPID_SUBJECT, keys.publicKey, keys.privateKey);
   return (vapidPublic = keys.publicKey);
 }
-// 日本時間の「今日」と「今の時」
+// 日本時間の「練習日」と「今の時」。夜中の1時までは前日として数える（アプリと同じ区切り）
+const DAY_START_MS = 3600 * 1000;
 function tzNow(d = new Date()) {
-  const f = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: APP_TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' })
-    .formatToParts(d).map(x => [x.type, x.value]));
-  return { day: `${f.year}-${f.month}-${f.day}`, hour: Number(f.hour) };
+  const parts = x => Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: APP_TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' })
+    .formatToParts(x).map(y => [y.type, y.value]));
+  const f = parts(new Date(d.getTime() - DAY_START_MS)), h = parts(d);
+  return { day: `${f.year}-${f.month}-${f.day}`, hour: Number(h.hour) };
 }
 function prevDay(key) { const d = new Date(key + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); }
 function streakOf(days, today) {

@@ -133,9 +133,15 @@ const online = () => !!(session && session.id);
 const cacheKey = (id = session && session.id) => id ? `badtore.u.${id}` : KEY;
 const dirtyKey = (id = session && session.id) => `badtore.dirty.${id}`;
 
+function practiceDayOf(ms) {   // normalize は起動直後に呼ばれるので pad/dayKey に頼らない
+  const d = new Date(ms - 3600 * 1000), z = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`;
+}
 function normalize(d) {
   if (!d || !Array.isArray(d.programs)) return null;
-  return { programs: d.programs, history: Array.isArray(d.history) ? d.history : [], settings: Object.assign({ voice: true }, d.settings) };
+  // 過去の記録も練習時刻から日付を付け直す（夜中1時までは前日）
+  const history = (Array.isArray(d.history) ? d.history : []).map(h => h.at ? { ...h, day: practiceDayOf(h.at) } : h);
+  return { programs: d.programs, history, settings: Object.assign({ voice: true }, d.settings) };
 }
 function load() { return normalize(lsGet(cacheKey())) || seed(); }
 function save() {
@@ -217,11 +223,13 @@ function accountGone() {
 
 /* ---------------- dates / streak ---------------- */
 const pad = n => String(n).padStart(2, '0');
-const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+// 練習日は夜中の1時で切り替わる（0:00〜0:59 の練習は前日に数える）
+const practiceNow = () => new Date(Date.now() - 3600 * 1000);
+const dayKey = (d = practiceNow()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const doneDays = () => new Set(db.history.map(h => h.day));
 function streak(s = doneDays()) {
-  let d = new Date();
+  let d = practiceNow();
   if (!s.has(dayKey(d))) d = addDays(d, -1);   // 今日まだでも昨日までの連続は維持
   let n = 0;
   while (s.has(dayKey(d))) { n++; d = addDays(d, -1); }
@@ -391,7 +399,7 @@ function nav(active) {
 
 /* ---------------- home ---------------- */
 function renderHome() {
-  const st = streak(), days = doneDays(), today = new Date(), doneToday = days.has(dayKey());
+  const st = streak(), days = doneDays(), today = practiceNow(), doneToday = days.has(dayKey());
   const W = '日月火水木金土';
   let week = '';
   for (let i = 6; i >= 0; i--) {
@@ -1313,7 +1321,7 @@ function renderMember() {
     return;
   }
   const u = member.user, days = new Set(u.summary.days), me = u.id === session.id;
-  const W = '日月火水木金土', today = new Date();
+  const W = '日月火水木金土', today = practiceNow();
   let week = '';
   for (let i = 6; i >= 0; i--) {
     const d = addDays(today, -i), on = days.has(dayKey(d));
