@@ -133,9 +133,15 @@ const online = () => !!(session && session.id);
 const cacheKey = (id = session && session.id) => id ? `badtore.u.${id}` : KEY;
 const dirtyKey = (id = session && session.id) => `badtore.dirty.${id}`;
 
+function practiceDayOf(ms) {   // normalize は起動直後に呼ばれるので pad/dayKey に頼らない
+  const d = new Date(ms - 3600 * 1000), z = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`;
+}
 function normalize(d) {
   if (!d || !Array.isArray(d.programs)) return null;
-  return { programs: d.programs, history: Array.isArray(d.history) ? d.history : [], settings: Object.assign({ voice: true }, d.settings) };
+  // 過去の記録も練習時刻から日付を付け直す（夜中1時までは前日）
+  const history = (Array.isArray(d.history) ? d.history : []).map(h => h.at ? { ...h, day: practiceDayOf(h.at) } : h);
+  return { programs: d.programs, history, settings: Object.assign({ voice: true }, d.settings) };
 }
 function load() { return normalize(lsGet(cacheKey())) || seed(); }
 function save() {

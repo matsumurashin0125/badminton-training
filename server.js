@@ -165,7 +165,8 @@ function cleanData(d) {
       name: str(h.name, 40), sec: num(h.sec, 0, 86400), items: num(h.items, 0, 100),
       ...(h.signals ? { signals: num(h.signals, 0, 100000) } : {}),
       ...(h.video ? { video: true } : {}),
-    })).filter(h => /^\d{4}-\d{2}-\d{2}$/.test(h.day)),
+    })).map(h => (h.at ? { ...h, day: tzNow(new Date(h.at)).day } : h))   // 練習時刻から日付を付け直す（夜中1時までは前日）
+      .filter(h => /^\d{4}-\d{2}-\d{2}$/.test(h.day)),
     settings: { voice: !(d.settings && d.settings.voice === false), fig: d.settings && d.settings.fig === 'pict' ? 'pict' : 'video' },
   };
 }
