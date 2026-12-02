@@ -445,4 +445,20 @@ http.createServer(async (req, res) => {
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
   serveStatic(req, res, url);
-}).listen(PORT, () => console.log(`listening on :${PORT}`));
+}).listen(PORT, () => { console.log(`listening on :${PORT}`); redateAll().catch(e => console.error('redate', e)); });
+
+// 起動時に一度だけ：全員の記録を「夜中1時までは前日」の区切りで付け直し、メンバー一覧の集計も作り直す
+// （本人がアプリを開いて保存するまで古い日付のままだった人の分も直す）
+async function redateAll() {
+  if (!store || !(await store.createDoc('migrations/day1am', { at: Date.now() }))) return;
+  let n = 0;
+  for (const u of await store.listUsers()) {
+    const old = await store.getData(u.id);
+    if (!old) continue;
+    const data = cleanData(old);
+    await store.setData(u.id, { ...data, updatedAt: old.updatedAt || Date.now() });
+    await store.updateUser(u.id, { summary: summarize(data) });
+    n++;
+  }
+  console.log(`redated history for ${n} users`);
+}
