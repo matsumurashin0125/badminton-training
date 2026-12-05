@@ -92,8 +92,15 @@ if (fam === 'large' && data && data.others && data.others.length) {
   for (const o of data.others.slice(0, data.menus && data.menus.length ? 3 : 4)) {
     const r = w.addStack(); r.centerAlignContent();
     txt(r, o.name, 15, WHITE); r.addSpacer();
-    txt(r, o.today ? '✓今日済' : '—', 13, o.today ? GOLD : SOFT, 'semi'); r.addSpacer(10);
-    txt(r, `🔥${o.streak}`, 14, GOLD); w.addSpacer(4);
+    txt(r, `🔥${o.streak}`, 14, GOLD); r.addSpacer(10);
+    if (o.today) { const d = r.addStack(); d.size = new Size(78, 26); d.centerAlignContent(); txt(d, '✓今日済', 13, GOLD, 'semi'); }
+    else if (o.id) {   // まだの人は「👉 つつく」：タップするとアプリが開いてそのままつつく
+      const b = r.addStack(); b.size = new Size(78, 26); b.cornerRadius = 13; b.centerAlignContent();
+      b.backgroundColor = new Color('#ffffff', 0.25);
+      b.url = `${BASE}/?as=${encodeURIComponent(ID)}&nudge=${encodeURIComponent(o.id)}`;
+      txt(b, '👉 つつく', 13, WHITE);
+    } else { const d = r.addStack(); d.size = new Size(78, 26); d.centerAlignContent(); txt(d, '—', 13, SOFT, 'semi'); }
+    w.addSpacer(4);
   }
 }
 w.addSpacer();

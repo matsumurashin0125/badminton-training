@@ -348,7 +348,7 @@ async function widgetInfo(id) {
     const days = new Set((u.summary && u.summary.days) || []);
     let k = days.has(day) ? day : shift(day, -1), n = 0;
     while (days.has(k)) { n++; k = shift(k, -1); }
-    return { name: u.name, streak: n, today: days.has(day) };
+    return { id: u.id, name: u.name, streak: n, today: days.has(day) };
   };
   const week = [...Array(7)].map((_, i) => { const k = shift(day, i - 6); return { d: '日月火水木金土'[new Date(k + 'T00:00:00Z').getUTCDay()], done: new Set((me.summary && me.summary.days) || []).has(k) }; });
   const others = users.filter(u => u.id !== me.id).sort((a, b) => ((b.summary && b.summary.lastAt) || 0) - ((a.summary && a.summary.lastAt) || 0)).slice(0, 4).map(info);
