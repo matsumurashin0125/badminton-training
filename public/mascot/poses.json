@@ -94,5 +94,309 @@
 "surprise": {
 "label": "びっくり",
 "group": "pending"
+},
+"peace": {
+"label": "ピース",
+"group": "done"
+},
+"flex": {
+"label": "ムキッ",
+"group": "done"
+},
+"hips": {
+"label": "えっへん",
+"group": "done"
+},
+"medal": {
+"label": "メダル",
+"group": "done"
+},
+"banzai": {
+"label": "ばんざい",
+"group": "done"
+},
+"hachimaki": {
+"label": "ねじりはちまき",
+"group": "done"
+},
+"cap": {
+"label": "キャップ",
+"group": "done"
+},
+"cake": {
+"label": "おいわい",
+"group": "done"
+},
+"shy": {
+"label": "てれてれ",
+"group": "done"
+},
+"flagwin": {
+"label": "ゴール！",
+"group": "done"
+},
+"sparkle": {
+"label": "キラキラ",
+"group": "done"
+},
+"loveheart": {
+"label": "ハート",
+"group": "done"
+},
+"trophyhug": {
+"label": "ゆうしょう",
+"group": "done"
+},
+"raceflag": {
+"label": "ガッツ",
+"group": "done"
+},
+"nicewink": {
+"label": "ナイス",
+"group": "done"
+},
+"best": {
+"label": "さいこう",
+"group": "done"
+},
+"kiss": {
+"label": "チュッ",
+"group": "done"
+},
+"genki": {
+"label": "げんき100%",
+"group": "done"
+},
+"crown": {
+"label": "おうさま",
+"group": "done"
+},
+"gutspose": {
+"label": "よっしゃ",
+"group": "done"
+},
+"hello2": {
+"label": "おはよう",
+"group": "hello"
+},
+"night": {
+"label": "こんばんは",
+"group": "hello"
+},
+"salute": {
+"label": "りょうかい",
+"group": "hello"
+},
+"point": {
+"label": "いくぞ",
+"group": "hello"
+},
+"ready": {
+"label": "じゅんび",
+"group": "hello"
+},
+"shuttlehold": {
+"label": "シャトル",
+"group": "hello"
+},
+"racketback": {
+"label": "かまえ",
+"group": "hello"
+},
+"jumprope": {
+"label": "なわとび",
+"group": "hello"
+},
+"onigiri": {
+"label": "もぐもぐ",
+"group": "hello"
+},
+"megaphone": {
+"label": "おうえん",
+"group": "hello"
+},
+"idea": {
+"label": "ひらめいた",
+"group": "hello"
+},
+"read": {
+"label": "けんきゅう",
+"group": "hello"
+},
+"clockcheck": {
+"label": "じかんだよ",
+"group": "hello"
+},
+"warmup": {
+"label": "ウォームアップ",
+"group": "hello"
+},
+"cool": {
+"label": "クールダウン",
+"group": "hello"
+},
+"sunny": {
+"label": "いいてんき",
+"group": "hello"
+},
+"rainy": {
+"label": "あめのひ",
+"group": "hello"
+},
+"autumn": {
+"label": "あき",
+"group": "hello"
+},
+"winter": {
+"label": "さむい",
+"group": "hello"
+},
+"spring": {
+"label": "はる",
+"group": "hello"
+},
+"summer": {
+"label": "なつ",
+"group": "hello"
+},
+"bow": {
+"label": "おねがいします",
+"group": "hello"
+},
+"thanks": {
+"label": "ありがとう",
+"group": "hello"
+},
+"sorry": {
+"label": "ごめんね",
+"group": "pending"
+},
+"cmon": {
+"label": "いっしょにやろ",
+"group": "pending"
+},
+"waiting": {
+"label": "まってるよ",
+"group": "pending"
+},
+"peek": {
+"label": "じーっ",
+"group": "pending"
+},
+"lonely": {
+"label": "さみしい",
+"group": "pending"
+},
+"angrypoint": {
+"label": "こらっ",
+"group": "pending"
+},
+"tap": {
+"label": "トントン",
+"group": "pending"
+},
+"nervous": {
+"label": "ドキドキ",
+"group": "pending"
+},
+"shock": {
+"label": "ガーン",
+"group": "pending"
+},
+"please": {
+"label": "たのむ〜",
+"group": "pending"
+},
+"alarm": {
+"label": "おしらせ",
+"group": "pending"
+},
+"doubt": {
+"label": "あれ？",
+"group": "pending"
+},
+"sweaty": {
+"label": "あせあせ",
+"group": "pending"
+},
+"remindclock": {
+"label": "もうすぐ1時",
+"group": "pending"
+},
+"pleading": {
+"label": "うるうる",
+"group": "pending"
+},
+"stomp": {
+"label": "じたばた",
+"group": "pending"
+},
+"yawn": {
+"label": "ふあ〜",
+"group": "rest"
+},
+"nap": {
+"label": "うとうと",
+"group": "rest"
+},
+"bath": {
+"label": "おふろ",
+"group": "rest"
+},
+"stargaze": {
+"label": "ほしぞら",
+"group": "rest"
+},
+"rainyday": {
+"label": "おやすみの日",
+"group": "rest"
+},
+"exhausted": {
+"label": "ばたんきゅー",
+"group": "rest"
+},
+"cryrain": {
+"label": "ぐすん",
+"group": "rest"
+},
+"blanket": {
+"label": "ぬくぬく",
+"group": "rest"
+},
+"restday": {
+"label": "きゅうけい",
+"group": "rest"
+},
+"dream": {
+"label": "ゆめのなか",
+"group": "rest"
+},
+"melt": {
+"label": "とろ〜ん",
+"group": "rest"
+},
+"ache": {
+"label": "きんにくつう",
+"group": "rest"
+},
+"coldrest": {
+"label": "かぜぎみ",
+"group": "rest"
+},
+"thinkrest": {
+"label": "あしたこそ",
+"group": "rest"
+},
+"stretchlazy": {
+"label": "ごろーん",
+"group": "rest"
+},
+"teabreak": {
+"label": "ひとやすみ",
+"group": "rest"
+},
+"hellowave": {
+"label": "やっほー",
+"group": "hello"
 }
 }

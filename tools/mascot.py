@@ -204,6 +204,156 @@ def _(): return f'<rect x="20" y="134" width="160" height="14" rx="7" fill="{G}"
 @pose('surprise', 'びっくり', 'pending')
 def _(): return exmark(36, 52) + exmark(156, 44) + std().limb(78, 140, 52, 132, 38, 116).limb(122, 140, 148, 132, 162, 116).svg() + head(eyes=('surprise', 'surprise'), m='o')
 
+# ===== ここから組み合わせで増やすパーツ =====
+def headband(cy=80, c='#e03131'):
+    return f'<path d="M58 {cy-18} q42 -16 84 0" fill="none" stroke="{c}" stroke-width="9" stroke-linecap="round"/><circle cx="100" cy="{cy-25}" r="5" fill="#fff" stroke="{c}" stroke-width="2.5"/><path d="M142 {cy-18} l16 6 l-4 8 M142 {cy-18} l18 -2 l0 9" fill="none" stroke="{c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'
+def cap(cy=80, c='#1971c2'):
+    return f'<path d="M64 {cy-24} q36 -40 72 0 z" fill="{c}" stroke="#0b4f8a" stroke-width="3" stroke-linejoin="round"/><path d="M128 {cy-24} q22 -2 30 6 q-14 4 -30 2z" fill="{c}" stroke="#0b4f8a" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="{cy-44}" r="4" fill="#0b4f8a"/>'
+def medal(cx=100, cy=126):
+    return f'<path d="M{cx-12} {cy-26} l12 22 l12 -22" fill="none" stroke="#e03131" stroke-width="6"/><circle cx="{cx}" cy="{cy}" r="10" fill="{Y}" stroke="#b8860b" stroke-width="2.5"/>' + star(cx, cy, 5, '#fff')
+def scarf(cy=118):
+    return f'<path d="M72 {cy} q28 12 56 0 l2 10 q-30 12 -60 0z" fill="#e03131" stroke="#a61e1e" stroke-width="2.5" stroke-linejoin="round"/><path d="M118 {cy+10} l4 24 l12 -4 l-6 -22z" fill="#e03131" stroke="#a61e1e" stroke-width="2.5" stroke-linejoin="round"/>'
+def sun(x, y): return f'<g transform="translate({x} {y})"><circle r="11" fill="#ffd43b" stroke="#f08c00" stroke-width="2.5"/>' + ''.join(f'<path d="M0 -16 v-6" stroke="#f08c00" stroke-width="3" stroke-linecap="round" transform="rotate({a})"/>' for a in range(0, 360, 45)) + '</g>'
+def moon(x, y): return f'<path transform="translate({x} {y})" d="M6 -14 a14 14 0 1 0 8 22 a11 11 0 1 1 -8 -22z" fill="#ffd43b" stroke="#f08c00" stroke-width="2"/>'
+def snow(x, y, s=1): return f'<g transform="translate({x} {y}) scale({s})" stroke="#74c0fc" stroke-width="3" stroke-linecap="round">' + ''.join(f'<path d="M0 -10 v20" transform="rotate({a})"/>' for a in (0, 60, 120)) + '</g>'
+def onigiri(x, y): return f'<g transform="translate({x} {y})"><path d="M0 -14 q14 12 14 22 q0 6 -14 6 q-14 0 -14 -6 q0 -10 14 -22z" fill="#fff" stroke="{INK}" stroke-width="2.5" stroke-linejoin="round"/><rect x="-8" y="4" width="16" height="10" rx="2" fill="#2b2b2b"/></g>'
+def clock(x, y): return f'<g transform="translate({x} {y})"><circle r="13" fill="#fff" stroke="{GD}" stroke-width="3"/><path d="M0 -8 v8 l6 4" fill="none" stroke="{INK}" stroke-width="2.5" stroke-linecap="round"/><path d="M-9 -15 l-4 -4 M9 -15 l4 -4" stroke="{GD}" stroke-width="3" stroke-linecap="round"/></g>'
+def flag(x, y, c='#e03131'): return f'<g transform="translate({x} {y})"><rect x="-1.5" y="-30" width="3" height="40" fill="{INK}"/><path d="M1.5 -30 q12 4 24 0 v16 q-12 4 -24 0z" fill="{c}" stroke="{INK}" stroke-width="1.5"/></g>'
+def bubble(x, y, t, c=GD):
+    w = max(44, 12 * len(t) + 14)
+    return f'<g transform="translate({x} {y})"><rect x="{-w/2}" y="-14" width="{w}" height="24" rx="12" fill="#fff" stroke="{c}" stroke-width="2.5"/><path d="M-6 10 l-6 8 l12 -8" fill="#fff" stroke="{c}" stroke-width="2.5" stroke-linejoin="round"/><text x="0" y="3" text-anchor="middle" font-size="12" font-weight="900" fill="{c}" font-family="Hiragino Maru Gothic ProN,Arial Rounded MT Bold,sans-serif">{t}</text></g>'
+def cloud(x, y): return f'<path transform="translate({x} {y})" d="M-16 6 q-8 0 -8 -8 q0 -8 9 -8 q2 -10 13 -9 q9 1 10 9 q9 0 9 8 q0 8 -9 8z" fill="#fff" stroke="#adb5bd" stroke-width="2.5"/>'
+def rain(x, y): return cloud(x, y) + ''.join(f'<path d="M{x+dx} {y+12} l-3 8" stroke="#4dabf7" stroke-width="2.5" stroke-linecap="round"/>' for dx in (-10, 0, 10))
+def leaf(x, y, c='#f76707'): return f'<path transform="translate({x} {y}) rotate(30)" d="M0 -10 q10 10 0 20 q-10 -10 0 -20z M0 -10 v22" fill="{c}" stroke="#c2410c" stroke-width="1.5"/>'
+def cake(x, y): return f'<g transform="translate({x} {y})"><rect x="-16" y="-6" width="32" height="18" rx="3" fill="#ffe3e3" stroke="#e64980" stroke-width="2.5"/><path d="M-16 0 q8 6 16 0 q8 6 16 0" fill="none" stroke="#e64980" stroke-width="2"/><rect x="-1.5" y="-16" width="3" height="10" fill="#4dabf7"/><path d="M0 -22 q3 3 0 6 q-3 -3 0 -6z" fill="#ff922b"/></g>'
+def jumprope(): return f'<path d="M48 120 Q100 210 152 120" fill="none" stroke="#e64980" stroke-width="3"/>'
+def megaphone(x, y, ang=0): return f'<g transform="translate({x} {y}) rotate({ang})"><path d="M0 -6 l22 -12 v36 l-22 -12z" fill="#ff922b" stroke="#c2410c" stroke-width="2.5" stroke-linejoin="round"/><rect x="-8" y="-6" width="10" height="12" rx="2" fill="#c2410c"/></g>'
+def lightbulb(x, y): return f'<g transform="translate({x} {y})"><path d="M0 -14 a10 10 0 0 1 6 18 v4 h-12 v-4 a10 10 0 0 1 6 -18z" fill="#ffe066" stroke="#f08c00" stroke-width="2.5"/><path d="M-5 10 h10" stroke="#868e96" stroke-width="3"/></g>' + f'<path d="M{x-18} {y-14} l-6 -4 M{x+18} {y-14} l6 -4 M{x} {y-30} v-6" stroke="{Y}" stroke-width="3" stroke-linecap="round"/>'
+def sweat(x, y): return drop(x, y)
+
+# 腕の型（左右の肩から）
+ARMS = {
+  'up':     lambda b: b.limb(78, 138, 58, 124, 44, 96).limb(122, 138, 144, 124, 156, 96),
+  'high':   lambda b: b.limb(80, 134, 54, 88, 44, 28).limb(120, 134, 146, 88, 156, 28),
+  'down':   lambda b: b.limb(78, 140, 70, 158, 70, 166).limb(122, 140, 130, 158, 130, 166),
+  'hips':   lambda b: b.limb(78, 138, 50, 140, 70, 160).limb(122, 138, 150, 140, 130, 160),
+  'wave':   lambda b: b.limb(78, 140, 70, 158, 70, 166).limb(122, 138, 150, 124, 156, 88),
+  'waveL':  lambda b: b.limb(78, 138, 50, 124, 44, 88).limb(122, 140, 130, 158, 130, 166),
+  'flex':   lambda b: b.limb(78, 138, 40, 140, 52, 104).limb(122, 138, 160, 140, 148, 104),
+  'point':  lambda b: b.limb(78, 140, 70, 158, 70, 166).limb(122, 140, 150, 136, 172, 128),
+  'open':   lambda b: b.limb(78, 140, 52, 132, 38, 116).limb(122, 140, 148, 132, 162, 116),
+  'side':   lambda b: b.limb(78, 140, 52, 146, 36, 140).limb(122, 140, 148, 146, 164, 140),
+}
+FRONT = {   # 顔の前に来る手（頭のあとに描く）
+  'chest':  lambda: Body().limb(74, 144, 78, 130, 93, 128).limb(126, 144, 122, 130, 107, 128),
+  'clap':   lambda: Body().limb(74, 140, 70, 118, 92, 118).limb(126, 140, 130, 118, 108, 118),
+  'cheeks': lambda: Body().limb(74, 142, 58, 120, 70, 100).limb(126, 142, 142, 120, 130, 100),
+  'mouth':  lambda: Body().limb(74, 142, 84, 130, 92, 112).limb(126, 142, 116, 130, 108, 112),
+  'chin':   lambda: Body().limb(124, 142, 146, 130, 120, 116),
+  'eyes':   lambda: Body().limb(74, 142, 60, 110, 82, 80).limb(126, 142, 140, 110, 118, 80),
+  'arms':   lambda: Body().limb(74, 142, 94, 158, 110, 150).limb(126, 142, 106, 158, 90, 150),
+  'salute': lambda: Body().limb(124, 140, 150, 112, 128, 66),
+  'peace':  lambda: Body().limb(124, 140, 152, 122, 150, 96),
+}
+FACE = {   # (目, 口, おまけ)
+  'smile': (('open', 'open'), 'smile', {}), 'wink': (('open', 'wink'), 'tongue', {}), 'joy': (('happy', 'happy'), 'open', {}),
+  'grin': (('determined', 'determined'), 'grin', {}), 'fierce': (('fierce', 'fierce'), 'open', {}), 'calm': (('closed', 'closed'), 'smile', {'blush': .5}),
+  'teary': (('teary', 'teary'), 'frown', {}), 'cry': (('cry', 'cry'), 'frown', {'blush': .3}), 'wow': (('surprise', 'surprise'), 'o', {}),
+  'angry': (('angry', 'angry'), 'puff', {'puff': True, 'blush': 1}), 'sleepy': (('sleepy', 'sleepy'), 'wavy', {}), 'star': (('star', 'star'), 'open', {}),
+  'love': (('heart', 'heart'), 'tongue', {'blush': 1}), 'dizzy': (('dizzy', 'dizzy'), 'huff', {}), 'hmm': (('look', 'look'), 'pout', {}),
+  'shy': (('closed', 'closed'), 'wavy', {'blush': 1}), 'big': (('big', 'big'), 'smile', {}), 'snooze': (('closed', 'closed'), 'sleep', {}),
+}
+def combo(arms=None, front=None, face='smile', back='', fore='', acc='', tilt=0, cy=80, lean=0, tail=True):
+    e, m, kw = FACE[face]
+    b = std(lean=lean, tail=tail)
+    if arms: ARMS[arms](b)
+    out = back + b.svg() + head(cy=cy, eyes=e, m=m, tilt=tilt, **kw) + acc
+    if front: out += FRONT[front]().svg()
+    if front == 'peace': out += f'<path d="M146 92 l-6 -16 M152 92 l4 -16" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M146 92 l-6 -16 M152 92 l4 -16" fill="none" stroke="{GD}" stroke-width="2" stroke-linecap="round" opacity=".0"/><path d="M140 76 a3.5 3.5 0 1 0 0.1 0 M156 76 a3.5 3.5 0 1 0 0.1 0" fill="#fff" stroke="{GD}" stroke-width="2.5"/>'
+    return out + fore
+
+COMBOS = [
+  # name, label, group, kwargs
+  ('peace', 'ピース', 'done', dict(arms='down', front='peace', face='wink', back=spark(40, 60))),
+  ('flex', 'ムキッ', 'done', dict(arms='flex', face='grin', back=star(30, 70, 6) + star(170, 70, 6))),
+  ('hips', 'えっへん', 'done', dict(arms='hips', face='joy', back=spark(170, 60, .8))),
+  ('medal', 'メダル', 'done', dict(arms='hips', face='star', acc=medal())),
+  ('banzai', 'ばんざい', 'done', dict(arms='high', face='joy', cy=92, back=star(40, 40) + star(160, 40))),
+  ('hachimaki', 'ねじりはちまき', 'done', dict(arms='flex', face='fierce', acc=headband())),
+  ('cap', 'キャップ', 'done', dict(arms='wave', face='smile', acc=cap())),
+  ('cake', 'おいわい', 'done', dict(arms='open', face='joy', fore=cake(100, 188), back=star(36, 50) + heart(164, 48))),
+  ('shy', 'てれてれ', 'done', dict(arms='down', front='cheeks', face='shy', back=heart(160, 46, .8))),
+  ('flagwin', 'ゴール！', 'done', dict(arms='waveL', face='joy', back=flag(164, 70, '#2f9e44'))),
+  ('sparkle', 'キラキラ', 'done', dict(arms='open', face='star', back=star(30, 40) + star(170, 50, 8) + star(40, 110, 5) + star(164, 120, 5))),
+  ('loveheart', 'ハート', 'done', dict(arms='down', front='clap', face='love', back=heart(100, 26, 1.6))),
+  ('trophyhug', 'ゆうしょう', 'done', dict(arms='down', front='chest', face='joy', fore=trophy(100, 132, .8), back=star(40, 40) + star(160, 44))),
+  ('raceflag', 'ガッツ', 'done', dict(arms='flex', face='grin', acc=headband(c='#1971c2'))),
+  ('nicewink', 'ナイス', 'done', dict(arms='point', face='wink', fore=bubble(156, 56, 'ナイス'))),
+  ('best', 'さいこう', 'done', dict(arms='up', face='star', fore=bubble(156, 40, '最高！'))),
+  ('kiss', 'チュッ', 'done', dict(arms='down', front='mouth', face='shy', back=heart(156, 70, .9) + heart(170, 50, .6))),
+  ('genki', 'げんき100%', 'done', dict(arms='up', face='joy', back=sun(100, 22))),
+  ('crown', 'おうさま', 'done', dict(arms='hips', face='smile', acc=f'<path d="M74 34 l10 18 l16 -16 l16 16 l10 -18 l-6 30 h-40z" fill="{Y}" stroke="#b8860b" stroke-width="2.5" stroke-linejoin="round"/>')),
+  ('gutspose', 'よっしゃ', 'done', dict(arms='flex', face='joy', back=speedlines(40, 80) + speedlines(160, 80, -1))),
+  ('hello2', 'おはよう', 'hello', dict(arms='wave', face='smile', back=sun(36, 40))),
+  ('night', 'こんばんは', 'hello', dict(arms='wave', face='calm', back=moon(36, 40) + star(160, 30, 5) + star(170, 60, 4))),
+  ('salute', 'りょうかい', 'hello', dict(arms='down', front='salute', face='grin')),
+  ('point', 'いくぞ', 'hello', dict(arms='point', face='fierce', back=speedlines(176, 110, -1))),
+  ('ready', 'じゅんび', 'hello', dict(arms='side', face='grin', fore=racket(176, 156, 70))),
+  ('shuttlehold', 'シャトル', 'hello', dict(arms='down', front='chest', face='big', fore=shuttle(100, 120, 0, .9))),
+  ('racketback', 'かまえ', 'hello', dict(arms='open', face='fierce', back=racket(40, 110, -60))),
+  ('jumprope', 'なわとび', 'hello', dict(arms='side', face='joy', back=jumprope())),
+  ('onigiri', 'もぐもぐ', 'hello', dict(arms='down', front='mouth', face='calm', fore=onigiri(100, 118))),
+  ('megaphone', 'おうえん', 'hello', dict(arms='down', front='mouth', face='joy', fore=megaphone(116, 110, -20) + f'<path d="M146 90 l10 -6 M148 102 l12 0 M146 114 l10 6" stroke="{Y}" stroke-width="3" stroke-linecap="round"/>')),
+  ('idea', 'ひらめいた', 'hello', dict(arms='waveL', face='big', back=lightbulb(150, 40))),
+  ('read', 'けんきゅう', 'hello', dict(arms='down', front='chest', face='hmm', fore=f'<path d="M78 112 q22 -8 22 2 q0 -10 22 -2 v26 q-22 -8 -22 2 q0 -10 -22 -2z" fill="#fff" stroke="{GD}" stroke-width="2.5" stroke-linejoin="round"/><path d="M100 114 v26" stroke="{GD}" stroke-width="2"/>')),
+  ('clockcheck', 'じかんだよ', 'hello', dict(arms='point', face='big', back=clock(164, 56))),
+  ('warmup', 'ウォームアップ', 'hello', dict(arms='side', face='smile', back=f'<path d="M26 120 q-6 -10 2 -16 M174 120 q6 -10 -2 -16" fill="none" stroke="{Y}" stroke-width="3" stroke-linecap="round"/>')),
+  ('cool', 'クールダウン', 'hello', dict(arms='down', face='calm', acc=scarf(), back=snow(36, 50) + snow(166, 40, .8))),
+  ('sunny', 'いいてんき', 'hello', dict(arms='open', face='joy', back=sun(160, 36))),
+  ('rainy', 'あめのひ', 'hello', dict(arms='down', front='chest', face='hmm', back=rain(150, 36))),
+  ('autumn', 'あき', 'hello', dict(arms='open', face='smile', back=leaf(36, 50) + leaf(160, 40, '#fab005') + leaf(170, 110))),
+  ('winter', 'さむい', 'hello', dict(arms='down', front='arms', face='shy', acc=scarf(), back=snow(40, 40) + snow(160, 36) + snow(170, 100, .7))),
+  ('spring', 'はる', 'hello', dict(arms='wave', face='joy', back=''.join(f'<g transform="translate({x} {y})">' + ''.join(f'<ellipse cx="0" cy="-5" rx="3.5" ry="5" fill="#ffc9de" transform="rotate({a})"/>' for a in range(0, 360, 72)) + '<circle r="2.5" fill="#f783ac"/></g>' for x, y in ((36, 46), (160, 30), (170, 96))))),
+  ('summer', 'なつ', 'hello', dict(arms='hips', face='grin', acc=cap(c='#f76707'), back=sun(36, 36))),
+  ('bow', 'おねがいします', 'hello', dict(arms='down', face='calm', tilt=0, cy=90, fore=bubble(156, 44, 'よろしく'))),
+  ('thanks', 'ありがとう', 'hello', dict(arms='down', front='chest', face='calm', back=heart(160, 50) + heart(40, 60, .7))),
+  ('sorry', 'ごめんね', 'pending', dict(arms='down', front='chest', face='teary', tilt=-8, back=drop(150, 44))),
+  ('cmon', 'いっしょにやろ', 'pending', dict(arms='point', face='big', fore=bubble(52, 44, 'やろ？'))),
+  ('waiting', 'まってるよ', 'pending', dict(arms='down', front='chest', face='big', back=clock(160, 46))),
+  ('peek', 'じーっ', 'pending', dict(arms='down', front='eyes', face='big')),
+  ('lonely', 'さみしい', 'pending', dict(arms='down', front='arms', face='teary', back=rain(150, 34))),
+  ('angrypoint', 'こらっ', 'pending', dict(arms='point', face='angry', back=anger(46, 44))),
+  ('tap', 'トントン', 'pending', dict(arms='hips', face='hmm', back=f'<path d="M150 186 l8 -4 M156 192 l10 0" stroke="{GD}" stroke-width="3" stroke-linecap="round"/>' + clock(40, 46))),
+  ('nervous', 'ドキドキ', 'pending', dict(arms='down', front='chest', face='wow', back=heart(156, 54, .8) + drop(46, 56))),
+  ('shock', 'ガーン', 'pending', dict(arms='open', face='wow', back=f'<path d="M58 22 v26 M76 16 v30 M94 12 v32 M112 14 v30 M130 20 v26" stroke="#5c7cfa" stroke-width="4" stroke-linecap="round" opacity=".7"/>')),
+  ('please', 'たのむ〜', 'pending', dict(arms='down', front='clap', face='teary')),
+  ('alarm', 'おしらせ', 'pending', dict(arms='down', front='mouth', face='big', fore=megaphone(116, 110, -20), back=exmark(160, 50))),
+  ('doubt', 'あれ？', 'pending', dict(arms='down', front='chin', face='hmm', tilt=10, back=qmark(44, 56) + qmark(150, 40))),
+  ('sweaty', 'あせあせ', 'pending', dict(arms='open', face='wow', back=drop(40, 60) + drop(160, 56) + drop(150, 100, .8))),
+  ('remindclock', 'もうすぐ1時', 'pending', dict(arms='point', face='wow', back=clock(40, 46), fore=bubble(156, 44, 'いそいで'))),
+  ('pleading', 'うるうる', 'pending', dict(arms='down', front='cheeks', face='teary')),
+  ('stomp', 'じたばた', 'pending', dict(arms='up', face='angry', back=anger(160, 40) + f'<path d="M58 192 l-8 4 M142 192 l8 4" stroke="{GD}" stroke-width="3" stroke-linecap="round"/>')),
+  ('yawn', 'ふあ〜', 'rest', dict(arms='high', face='sleepy', cy=92)),
+  ('nap', 'うとうと', 'rest', dict(arms='down', front='arms', face='snooze', tilt=14, back=zzz(146, 52))),
+  ('bath', 'おふろ', 'rest', dict(arms='down', face='calm', fore=f'<path d="M34 150 h132 v18 q0 20 -20 20 h-92 q-20 0 -20 -20z" fill="#d0ebff" stroke="#1971c2" stroke-width="3"/>' + ''.join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#fff" stroke="#74c0fc" stroke-width="2"/>' for x, y, r in ((50, 146, 7), (66, 140, 5), (140, 144, 8), (156, 138, 5))))),
+  ('stargaze', 'ほしぞら', 'rest', dict(arms='down', front='chest', face='big', back=moon(160, 34) + star(40, 30, 6) + star(66, 50, 4) + star(130, 26, 4))),
+  ('rainyday', 'おやすみの日', 'rest', dict(arms='down', front='arms', face='calm', back=rain(46, 36) + rain(150, 40))),
+  ('exhausted', 'ばたんきゅー', 'rest', dict(arms='side', face='dizzy', tilt=20, back=star(60, 40, 5) + star(140, 36, 5) + star(100, 26, 5))),
+  ('cryrain', 'ぐすん', 'rest', dict(arms='down', front='eyes', face='cry', back=rain(150, 34))),
+  ('blanket', 'ぬくぬく', 'rest', dict(arms='down', face='snooze', fore=f'<path d="M40 140 q60 -20 120 0 v46 q-60 14 -120 0z" fill="#ffd8a8" stroke="#e8590c" stroke-width="3"/><path d="M40 158 q60 -16 120 0 M40 174 q60 -14 120 0" stroke="#fff" stroke-width="3" fill="none"/>', back=zzz(150, 50))),
+  ('restday', 'きゅうけい', 'rest', dict(arms='down', front='mouth', face='calm', fore=bottle(110, 116, -30))),
+  ('dream', 'ゆめのなか', 'rest', dict(arms='down', front='arms', face='snooze', back=f'<circle cx="150" cy="50" r="22" fill="#fff" stroke="#adb5bd" stroke-width="2.5"/><circle cx="128" cy="78" r="5" fill="#fff" stroke="#adb5bd" stroke-width="2"/>' + trophy(150, 52, .55))),
+  ('melt', 'とろ〜ん', 'rest', dict(arms='side', face='sleepy', tilt=-14, cy=86)),
+  ('ache', 'きんにくつう', 'rest', dict(arms='hips', face='teary', back=anger(152, 140) + drop(50, 50))),
+  ('coldrest', 'かぜぎみ', 'rest', dict(arms='down', front='arms', face='sleepy', acc=scarf(), back=f'<path d="M150 56 h14 v-14 h10 v14 h14 v10 h-14 v14 h-10 v-14 h-14z" fill="#ff6b6b" transform="scale(.7) translate(70 0)"/>')),
+  ('thinkrest', 'あしたこそ', 'rest', dict(arms='down', front='chin', face='hmm', fore=bubble(52, 44, 'あした！'))),
+  ('stretchlazy', 'ごろーん', 'rest', dict(arms='high', face='calm', cy=92, tilt=-10)),
+  ('teabreak', 'ひとやすみ', 'rest', dict(arms='down', front='chest', face='calm', fore=f'<g transform="translate(100 124)"><path d="M-12 -8 h24 v14 q0 10 -12 10 q-12 0 -12 -10z" fill="#fff" stroke="{GD}" stroke-width="2.5"/><path d="M12 -2 q8 0 6 8 q-2 4 -6 2" fill="none" stroke="{GD}" stroke-width="2.5"/><path d="M-4 -14 q-3 -5 0 -10 M4 -14 q-3 -5 0 -10" fill="none" stroke="#adb5bd" stroke-width="2" stroke-linecap="round"/></g>')),
+  ('hellowave', 'やっほー', 'hello', dict(arms='waveL', face='wink', back=heart(160, 50, .8))),
+]
+for _n, _l, _g, _kw in COMBOS:
+    P[_n] = (_l, _g, (lambda kw: (lambda: combo(**kw)))(_kw))
+
 if __name__ == '__main__':
     meta = {}
     for k, (label, group, f) in P.items():
