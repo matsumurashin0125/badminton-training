@@ -262,6 +262,25 @@ async function api(req, res, url) {
   const p = url.pathname, M = req.method;
   if (!store) throw new HttpError(503, '保存先が設定されていません。Cloud Run の環境変数 BUCKET に Cloud Storage のバケット名を設定してください');
 
+  // ホーム画面ウィジェット（Scriptable）用：自分の連続日数・今日済み・今週と、ほかのメンバーの状況
+  const wm = p.match(/^\/api\/widget\/([\w-]{1,40})$/);
+  if (wm && M === 'GET') {
+    const users = await store.listUsers();
+    const me = users.find(u => u.id === wm[1]);
+    if (!me) throw new HttpError(404, 'アカウントが見つかりません');
+    const { day } = tzNow();
+    const shift = (k, n) => { const d = new Date(k + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+    const info = u => {
+      const days = new Set((u.summary && u.summary.days) || []);
+      let k = days.has(day) ? day : shift(day, -1), n = 0;
+      while (days.has(k)) { n++; k = shift(k, -1); }
+      return { name: u.name, streak: n, today: days.has(day) };
+    };
+    const week = [...Array(7)].map((_, i) => { const k = shift(day, i - 6); return { d: '日月火水木金土'[new Date(k + 'T00:00:00Z').getUTCDay()], done: new Set((me.summary && me.summary.days) || []).has(k) }; });
+    const others = users.filter(u => u.id !== me.id).sort((a, b) => ((b.summary && b.summary.lastAt) || 0) - ((a.summary && a.summary.lastAt) || 0)).slice(0, 4).map(info);
+    return send(res, 200, { me: { ...info(me), week }, others, day });
+  }
+
   // アカウント一覧
   if (p === '/api/users' && M === 'GET') {
     const [users, pushes] = await Promise.all([store.listUsers(), store.listDocs('push/').catch(() => [])]);
