@@ -1,0 +1,77 @@
+// KOSO REN TRAINING ホーム画面ウィジェット本体（Scriptable）。
+// 貼り付けたスクリプトが毎回これを読み込むので、ここを直せば全員のウィジェットが更新される。ID / BASE は呼び出し側から渡る
+const fm = FileManager.local(), dir = fm.joinPath(fm.cacheDirectory(), 'kosoren');
+if (!fm.fileExists(dir)) fm.createDirectory(dir);
+async function cached(name, load, save, read) {   // 取れなければ前回の分を使う
+  const f = fm.joinPath(dir, name);
+  try { const v = await load(); save(f, v); return v; } catch (e) { return fm.fileExists(f) ? read(f) : null; }
+}
+const data = await cached(`data-${ID}.json`, () => new Request(`${BASE}/api/widget/${ID}`).loadJSON(),
+  (f, v) => fm.writeString(f, JSON.stringify(v)), f => JSON.parse(fm.readString(f)));
+const fam = config.widgetFamily || 'medium';
+const me = data && data.me;
+const st = me ? me.streak : 0, done = !!(me && me.today);
+const pose = !me ? 'sleep' : done ? (st > 0 && st % 7 === 0 ? 'smash' : 'cheer') : st > 0 ? 'worried' : 'sleep';
+const img = await cached(`${pose}.png`, () => new Request(`${BASE}/mascot/${pose}.png`).loadImage(),
+  (f, v) => fm.writeImage(f, v), f => fm.readImage(f));
+
+const THEME = {
+  cheer: ['#58cc02', '#2f9e44'], smash: ['#ff9600', '#e03131'],
+  worried: ['#6a2bb5', '#e0825a'], sleep: ['#0b1a5c', '#2643c8'],
+}[pose];
+const w = new ListWidget();
+const g = new LinearGradient(); g.colors = THEME.map(c => new Color(c)); g.locations = [0, 1];
+g.startPoint = new Point(0, 0); g.endPoint = new Point(1, 1); w.backgroundGradient = g;
+w.url = `${BASE}/?as=${encodeURIComponent(ID)}`;           // 開いても自分のアカウントのまま
+w.setPadding(14, 16, 12, 10);
+w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
+const WHITE = Color.white(), SOFT = new Color('#ffffff', 0.82), GOLD = new Color('#ffd43b');
+const txt = (st_, s, size, color, weight = 'heavy') => {
+  const t = st_.addText(s); t.font = weight === 'heavy' ? Font.heavyRoundedSystemFont(size) : Font.semiboldRoundedSystemFont(size);
+  t.textColor = color; t.lineLimit = 1; t.minimumScaleFactor = 0.5; return t;
+};
+const msg = !me ? '読み込めませんでした'
+  : done ? (pose === 'smash' ? `${st}日達成！すごい！` : '今日もナイス！')
+  : st > 0 ? `今日やれば ${st + 1}日！` : '今日から始めよう';
+
+const row = w.addStack(); row.layoutHorizontally();
+const L = row.addStack(); L.layoutVertically();
+const head = L.addStack(); head.centerAlignContent();
+txt(head, '🔥', fam === 'small' ? 22 : 28, GOLD); head.addSpacer(4);
+txt(head, `${st}日`, fam === 'small' ? 28 : 36, done ? GOLD : WHITE);
+L.addSpacer(2);
+txt(L, msg, fam === 'small' ? 12 : 15, SOFT, 'semi');
+L.addSpacer(8);
+if (me && me.week) {
+  const days = fam === 'small' ? me.week.slice(-5) : me.week;
+  const wk = L.addStack(); wk.spacing = fam === 'small' ? 4 : 6;
+  days.forEach((x, i) => {
+    const col = wk.addStack(); col.layoutVertically(); col.centerAlignContent();
+    const lab = col.addStack(); lab.addSpacer(); txt(lab, x.d, 11, WHITE); lab.addSpacer();
+    col.addSpacer(3);
+    const sz = fam === 'small' ? 16 : 24;
+    const dot = col.addStack(); dot.size = new Size(sz, sz); dot.cornerRadius = sz / 2; dot.centerAlignContent();
+    const today = i === days.length - 1;
+    dot.backgroundColor = x.done ? new Color('#ff9600') : new Color('#000000', 0.22);
+    if (today && !x.done) { dot.borderColor = GOLD; dot.borderWidth = 2; }
+    if (x.done) { dot.addSpacer(); txt(dot, '✓', sz * 0.55, WHITE); dot.addSpacer(); }
+  });
+}
+row.addSpacer();
+if (img) {
+  const R = row.addStack(); R.layoutVertically(); R.addSpacer();
+  const im = R.addImage(img); const s = fam === 'small' ? 56 : 118; im.imageSize = new Size(s, s);
+}
+if (fam === 'large' && data && data.others && data.others.length) {
+  w.addSpacer(10);
+  txt(w, 'みんな', 12, SOFT, 'semi'); w.addSpacer(4);
+  for (const o of data.others.slice(0, 4)) {
+    const r = w.addStack(); r.centerAlignContent();
+    txt(r, o.name, 15, WHITE); r.addSpacer();
+    txt(r, o.today ? '✓今日済' : '—', 13, o.today ? GOLD : SOFT, 'semi'); r.addSpacer(10);
+    txt(r, `🔥${o.streak}`, 14, GOLD); w.addSpacer(4);
+  }
+}
+w.addSpacer();
+if (config.runsInWidget) Script.setWidget(w);
+else if (fam === 'small') await w.presentSmall(); else await w.presentMedium();

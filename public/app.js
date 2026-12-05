@@ -459,7 +459,7 @@ function renderHome() {
     <div class="top"><h1 class="brand"><img src="icon-192.png" alt="" width="34" height="34">KOSO REN <span>TRAINING</span></h1>
       ${online() ? `<button class="me-chip" data-act="switch-acct" aria-label="${esc(session.name)}（アカウント切り替え）">${avatar(session, false, true)}<span class="chip-name">${esc(session.name)}</span><span id="sync" class="sync">☁</span></button>` : `<button class="me-chip" data-act="switch-acct">アカウント</button>`}</div>
     <div class="card streak">
-      <div class="flame ${doneToday ? 'on' : ''}">🔥</div>
+      <img class="mascot ${doneToday ? 'on' : ''}" src="mascot/${doneToday ? 'cheer' : st > 0 ? 'worried' : 'sleep'}.svg" alt="">
       <div><div class="streak-num">${st}<small>日連続</small></div><div class="streak-msg">${msg}</div></div>
     </div>
     <div class="card week">${week}</div>
@@ -1090,7 +1090,7 @@ function renderDone() {
   const st = streak(), d = lastDone || { name: '', sec: 0, items: 0, newDay: false };
   app.innerHTML = `
     <div class="done">
-      <div class="big">${d.newDay ? '🔥' : '🎉'}</div>
+      <img class="big-mascot" src="mascot/${d.newDay && st % 7 === 0 ? 'smash' : 'cheer'}.svg" alt="">
       <h2>${d.newDay ? `${st}日連続 達成！` : 'トレーニング完了！'}</h2>
       <div class="muted">${d.newDay ? (st === 1 ? '連続記録スタート！明日も続けよう' : '連続記録を更新しました') : `今日も${st}日連続をキープ中`}</div>
       <div class="stats">
@@ -1239,50 +1239,18 @@ async function deleteAccount(id) {
     render(); toast('削除しました');
   } catch (e) { toast(e.message); }
 }
-// iPhone のホーム画面ウィジェット：無料アプリ Scriptable に貼るスクリプトを、このアカウント用に作る
+// iPhone のホーム画面ウィジェット：無料アプリ Scriptable に貼る短いスクリプト。
+// 本体（/widget.js）は毎回サーバーから読むので、見た目を直しても貼り直し不要
 function widgetScript() {
   return `// KOSO REN TRAINING ウィジェット（@${session.id}）
-const API = ${JSON.stringify(location.origin + '/api/widget/' + session.id)};
-const APP = ${JSON.stringify(location.origin + '/')};
-const C = { bg: new Color('#ffffff'), ink: new Color('#3c3c3c'), sub: new Color('#8a8a8a'), fire: new Color('#ff9600'), ok: new Color('#58a700'), off: new Color('#e5e5e5') };
-let data;
-try { data = await new Request(API).loadJSON(); } catch (e) { data = null; }
-const w = new ListWidget();
-w.backgroundColor = C.bg; w.url = APP; w.setPadding(12, 14, 12, 14);
-w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
-const fam = config.widgetFamily || 'medium';
-const txt = (st, s, size, color, bold = true) => { const t = st.addText(s); t.font = bold ? Font.heavySystemFont(size) : Font.mediumSystemFont(size); t.textColor = color; t.lineLimit = 1; t.minimumScaleFactor = 0.6; return t; };
-if (!data || !data.me) {
-  txt(w, 'KOSO REN', 14, C.ink); txt(w, '読み込めませんでした', 11, C.sub, false);
-} else {
-  const me = data.me;
-  const row = w.addStack(); row.layoutHorizontally(); row.centerAlignContent();
-  const left = row.addStack(); left.layoutVertically();
-  const top = left.addStack(); top.centerAlignContent();
-  txt(top, '🔥', fam === 'small' ? 22 : 26, C.fire); top.addSpacer(4);
-  txt(top, String(me.streak), fam === 'small' ? 30 : 34, me.today ? C.fire : C.sub);
-  txt(left, '日連続', 11, C.sub);
-  left.addSpacer(4);
-  txt(left, me.today ? '✓ 今日済' : 'まだやってない', 13, me.today ? C.ok : C.fire);
-  left.addSpacer(6);
-  const wk = left.addStack(); wk.spacing = 3;
-  for (const x of me.week) {
-    const col = wk.addStack(); col.layoutVertically(); col.centerAlignContent();
-    const dot = col.addStack(); dot.size = new Size(fam === 'small' ? 14 : 16, fam === 'small' ? 14 : 16); dot.cornerRadius = 8; dot.backgroundColor = x.done ? C.fire : C.off;
-  }
-  if (fam !== 'small' && data.others.length) {
-    row.addSpacer(14);
-    const right = row.addStack(); right.layoutVertically(); right.spacing = 5;
-    txt(right, 'みんな', 11, C.sub);
-    for (const o of data.others.slice(0, fam === 'large' ? 4 : 3)) {
-      const r = right.addStack(); r.centerAlignContent();
-      txt(r, o.name, 13, C.ink); r.addSpacer();
-      txt(r, o.today ? '✓' : '・', 13, o.today ? C.ok : C.sub); r.addSpacer(6);
-      txt(r, '🔥' + o.streak, 12, C.fire);
-    }
-  }
-}
-if (config.runsInWidget) Script.setWidget(w); else await w.presentMedium();
+const ID = ${JSON.stringify(session.id)};
+const BASE = ${JSON.stringify(location.origin)};
+const fm = FileManager.local(), f = fm.joinPath(fm.cacheDirectory(), 'kosoren-widget.js');
+let code;
+try { code = await new Request(BASE + '/widget.js?t=' + Date.now()).loadString(); fm.writeString(f, code); }
+catch (e) { code = fm.fileExists(f) ? fm.readString(f) : ''; }
+const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+await new AsyncFunction('ID', 'BASE', code)(ID, BASE);
 Script.complete();
 `;
 }
@@ -1655,6 +1623,16 @@ app.addEventListener('change', e => {
   if (t) setReminder(t.value !== 'off', t.value === 'off' ? ((pushState && pushState.reminder && pushState.reminder.hour) || 22) : Number(t.value));
 });
 
+// ウィジェットから開いたとき（?as=ID）は、そのアカウントで開く
+(() => {
+  const asId = new URLSearchParams(location.search).get('as');
+  if (!asId) return;
+  history.replaceState(null, '', location.pathname);
+  if (session && session.id === asId) return;
+  setSession({ id: asId, name: ((lsGet('badtore.accts') || []).find(a => a.id === asId) || {}).name || asId });
+  db = load(); view = 'home';
+  api(`/api/users/${encodeURIComponent(asId)}`).then(r => { if (r && r.user && session && session.id === asId) { setSession({ id: asId, name: r.user.name }); render(); } }).catch(() => {});
+})();
 if (!session) view = 'accounts';
 render();
 if (!session) loadAccounts();
