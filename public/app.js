@@ -1666,6 +1666,7 @@ app.addEventListener('change', e => {
 
 // ウィジェットから開いたとき（?as=ID）は、そのアカウントで開く。?start=メニューID ならそのメニューを始める
 const startFromWidget = new URLSearchParams(location.search).get('start');
+const nudgeFromWidget = new URLSearchParams(location.search).get('nudge');
 (() => {
   const asId = new URLSearchParams(location.search).get('as');
   if (!asId) return;
@@ -1679,6 +1680,13 @@ if (!session) view = 'accounts';
 render();
 if (!session) loadAccounts();
 const pulled = pullFromServer();
+// ウィジェットの「👉」から開いたとき（?nudge=相手ID）は、そのままつついて結果を出す
+if (nudgeFromWidget && session) (async () => {
+  history.replaceState(null, '', location.pathname);
+  if (!members) await loadMembers();
+  view = 'members'; render();
+  nudge(nudgeFromWidget);
+})();
 if (startFromWidget && session) (async () => {
   history.replaceState(null, '', location.pathname);
   const find = () => db.programs.find(x => x.id === startFromWidget);
