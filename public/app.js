@@ -1652,10 +1652,10 @@ if (startFromWidget && session) (async () => {
   if (!find()) await pulled;
   const p = find();
   if (!p) return;
-  // 音声・画面の点灯はタップがないと始められないので、ひと押ししてもらう
-  const go = await dialog({ title: p.name, msg: 'ウィジェットから開きました', buttons: [
-    { label: '▶ はじめる', value: true }, { label: 'やめる', value: null, style: 'ghost' } ] });
-  if (go) startOrChoose(p.id);
+  startOrChoose(p.id);
+  // 音声・画面の点灯はタップがないと有効にならないので、最初に画面に触れたときに有効にする
+  const wake = () => { unlockAudio(); requestWake(); };
+  document.addEventListener('pointerdown', wake, { once: true, capture: true });
 })();
 // 通知を許可済みの端末は、起動のたびに届け先を最新にしておく
 if (online() && lsGet('badtore.pushFor') === session.id && pushSupported() && Notification.permission === 'granted') {
