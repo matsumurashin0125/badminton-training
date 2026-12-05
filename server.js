@@ -278,7 +278,16 @@ async function api(req, res, url) {
     };
     const week = [...Array(7)].map((_, i) => { const k = shift(day, i - 6); return { d: '日月火水木金土'[new Date(k + 'T00:00:00Z').getUTCDay()], done: new Set((me.summary && me.summary.days) || []).has(k) }; });
     const others = users.filter(u => u.id !== me.id).sort((a, b) => ((b.summary && b.summary.lastAt) || 0) - ((a.summary && a.summary.lastAt) || 0)).slice(0, 4).map(info);
-    return send(res, 200, { me: { ...info(me), week }, others, day });
+    // 最近よく使うメニュー（直近40回を新しいほど重く数えて上位3つ。今もあるメニューだけ）
+    const data = (await store.getData(me.id).catch(() => null)) || {};
+    const progs = new Map((Array.isArray(data.programs) ? data.programs : []).map(x => [x.id, x]));
+    const score = new Map();
+    (Array.isArray(data.history) ? data.history : []).slice(-40).reverse().forEach((h, i) => {
+      if (progs.has(h.programId)) score.set(h.programId, (score.get(h.programId) || 0) + 1 / (1 + i * 0.15));
+    });
+    const menus = [...score].sort((a, b) => b[1] - a[1]).slice(0, 3)
+      .map(([id]) => ({ id, name: progs.get(id).name, video: !!progs.get(id).video }));
+    return send(res, 200, { me: { ...info(me), week }, others, day, menus });
   }
 
   // アカウント一覧

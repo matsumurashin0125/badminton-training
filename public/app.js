@@ -1631,7 +1631,8 @@ app.addEventListener('change', e => {
   if (t) setReminder(t.value !== 'off', t.value === 'off' ? ((pushState && pushState.reminder && pushState.reminder.hour) || 22) : Number(t.value));
 });
 
-// ウィジェットから開いたとき（?as=ID）は、そのアカウントで開く
+// ウィジェットから開いたとき（?as=ID）は、そのアカウントで開く。?start=メニューID ならそのメニューを始める
+const startFromWidget = new URLSearchParams(location.search).get('start');
 (() => {
   const asId = new URLSearchParams(location.search).get('as');
   if (!asId) return;
@@ -1644,7 +1645,18 @@ app.addEventListener('change', e => {
 if (!session) view = 'accounts';
 render();
 if (!session) loadAccounts();
-pullFromServer();
+const pulled = pullFromServer();
+if (startFromWidget && session) (async () => {
+  history.replaceState(null, '', location.pathname);
+  const find = () => db.programs.find(x => x.id === startFromWidget);
+  if (!find()) await pulled;
+  const p = find();
+  if (!p) return;
+  // 音声・画面の点灯はタップがないと始められないので、ひと押ししてもらう
+  const go = await dialog({ title: p.name, msg: 'ウィジェットから開きました', buttons: [
+    { label: '▶ はじめる', value: true }, { label: 'やめる', value: null, style: 'ghost' } ] });
+  if (go) startOrChoose(p.id);
+})();
 // 通知を許可済みの端末は、起動のたびに届け先を最新にしておく
 if (online() && lsGet('badtore.pushFor') === session.id && pushSupported() && Notification.permission === 'granted') {
   registerThisDevice(session.id).catch(() => {});

@@ -63,10 +63,25 @@ if (img) {
   const R = row.addStack(); R.layoutVertically(); R.addSpacer();
   const im = R.addImage(img); const s = fam === 'small' ? 56 : 118; im.imageSize = new Size(s, s);
 }
+if (fam === 'large' && data && data.menus && data.menus.length) {   // よく使うメニューをタップですぐ開始
+  w.addSpacer(10);
+  txt(w, 'すぐはじめる', 12, SOFT, 'semi'); w.addSpacer(5);
+  const ms = w.addStack(); ms.spacing = 8;
+  for (const m of data.menus.slice(0, 3)) {
+    const b = ms.addStack(); b.layoutVertically(); b.size = new Size(0, 58);
+    b.backgroundColor = new Color('#ffffff', 0.2); b.cornerRadius = 14; b.setPadding(7, 9, 7, 9);
+    b.url = `${BASE}/?as=${encodeURIComponent(ID)}&start=${encodeURIComponent(m.id)}`;
+    const top = b.addStack(); txt(top, m.video ? '▶︎ 📺' : '▶︎', 13, GOLD); top.addSpacer();
+    b.addSpacer(2);
+    const t = b.addText(m.name); t.font = Font.heavyRoundedSystemFont(13); t.textColor = WHITE; t.lineLimit = 2; t.minimumScaleFactor = 0.6;
+    b.addSpacer();
+  }
+  if (data.menus.length < 3) ms.addSpacer();
+}
 if (fam === 'large' && data && data.others && data.others.length) {
   w.addSpacer(10);
   txt(w, 'みんな', 12, SOFT, 'semi'); w.addSpacer(4);
-  for (const o of data.others.slice(0, 4)) {
+  for (const o of data.others.slice(0, data.menus && data.menus.length ? 3 : 4)) {
     const r = w.addStack(); r.centerAlignContent();
     txt(r, o.name, 15, WHITE); r.addSpacer();
     txt(r, o.today ? '✓今日済' : '—', 13, o.today ? GOLD : SOFT, 'semi'); r.addSpacer(10);
@@ -75,4 +90,4 @@ if (fam === 'large' && data && data.others && data.others.length) {
 }
 w.addSpacer();
 if (config.runsInWidget) Script.setWidget(w);
-else if (fam === 'small') await w.presentSmall(); else await w.presentMedium();
+else if (fam === 'small') await w.presentSmall(); else if (fam === 'large') await w.presentLarge(); else await w.presentMedium();
