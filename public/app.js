@@ -1239,6 +1239,62 @@ async function deleteAccount(id) {
     render(); toast('削除しました');
   } catch (e) { toast(e.message); }
 }
+// iPhone のホーム画面ウィジェット：無料アプリ Scriptable に貼るスクリプトを、このアカウント用に作る
+function widgetScript() {
+  return `// KOSO REN TRAINING ウィジェット（@${session.id}）
+const API = ${JSON.stringify(location.origin + '/api/widget/' + session.id)};
+const APP = ${JSON.stringify(location.origin + '/')};
+const C = { bg: new Color('#ffffff'), ink: new Color('#3c3c3c'), sub: new Color('#8a8a8a'), fire: new Color('#ff9600'), ok: new Color('#58a700'), off: new Color('#e5e5e5') };
+let data;
+try { data = await new Request(API).loadJSON(); } catch (e) { data = null; }
+const w = new ListWidget();
+w.backgroundColor = C.bg; w.url = APP; w.setPadding(12, 14, 12, 14);
+w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
+const fam = config.widgetFamily || 'medium';
+const txt = (st, s, size, color, bold = true) => { const t = st.addText(s); t.font = bold ? Font.heavySystemFont(size) : Font.mediumSystemFont(size); t.textColor = color; t.lineLimit = 1; t.minimumScaleFactor = 0.6; return t; };
+if (!data || !data.me) {
+  txt(w, 'KOSO REN', 14, C.ink); txt(w, '読み込めませんでした', 11, C.sub, false);
+} else {
+  const me = data.me;
+  const row = w.addStack(); row.layoutHorizontally(); row.centerAlignContent();
+  const left = row.addStack(); left.layoutVertically();
+  const top = left.addStack(); top.centerAlignContent();
+  txt(top, '🔥', fam === 'small' ? 22 : 26, C.fire); top.addSpacer(4);
+  txt(top, String(me.streak), fam === 'small' ? 30 : 34, me.today ? C.fire : C.sub);
+  txt(left, '日連続', 11, C.sub);
+  left.addSpacer(4);
+  txt(left, me.today ? '✓ 今日済' : 'まだやってない', 13, me.today ? C.ok : C.fire);
+  left.addSpacer(6);
+  const wk = left.addStack(); wk.spacing = 3;
+  for (const x of me.week) {
+    const col = wk.addStack(); col.layoutVertically(); col.centerAlignContent();
+    const dot = col.addStack(); dot.size = new Size(fam === 'small' ? 14 : 16, fam === 'small' ? 14 : 16); dot.cornerRadius = 8; dot.backgroundColor = x.done ? C.fire : C.off;
+  }
+  if (fam !== 'small' && data.others.length) {
+    row.addSpacer(14);
+    const right = row.addStack(); right.layoutVertically(); right.spacing = 5;
+    txt(right, 'みんな', 11, C.sub);
+    for (const o of data.others.slice(0, fam === 'large' ? 4 : 3)) {
+      const r = right.addStack(); r.centerAlignContent();
+      txt(r, o.name, 13, C.ink); r.addSpacer();
+      txt(r, o.today ? '✓' : '・', 13, o.today ? C.ok : C.sub); r.addSpacer(6);
+      txt(r, '🔥' + o.streak, 12, C.fire);
+    }
+  }
+}
+if (config.runsInWidget) Script.setWidget(w); else await w.presentMedium();
+Script.complete();
+`;
+}
+async function showWidgetHelp() {
+  const code = widgetScript();
+  let copied = false;
+  try { await navigator.clipboard.writeText(code); copied = true; } catch (e) {}
+  await dialog({ title: '📱 ホーム画面ウィジェット',
+    msg: `${copied ? '✓ スクリプトをコピーしました\n\n' : ''}1. App Store で無料アプリ「Scriptable」を入れる\n2. Scriptable を開いて右上の＋ → コピーしたスクリプトを貼り付け（名前は「KOSO REN」など）\n3. ホーム画面を長押し → 左上の＋ → Scriptable の小か中を追加\n4. 置いたウィジェットを長押し → ウィジェットを編集 → Script で 2 のスクリプトを選ぶ\n\nタップするとこのアプリが開きます。更新は15分おきくらい（iPhone任せ）です。`,
+    buttons: [{ label: copied ? 'OK' : 'コピーする', value: 'copy' }, { label: '閉じる', value: null, style: 'ghost' }] })
+    .then(v => { if (v === 'copy' && !copied) navigator.clipboard.writeText(code).then(() => toast('コピーしました')).catch(() => toast('コピーできませんでした')); });
+}
 function accountCard() {
   if (online()) {
     return `<div class="card acct">
@@ -1248,6 +1304,7 @@ function accountCard() {
     <div class="acct-btns">
       <button class="btn blue" data-act="switch-acct">アカウントを切り替え・管理</button>
       <button class="btn white" data-act="rename-acct" data-id="${esc(session.id)}">名前を変更</button>
+      <button class="btn white" data-act="widget">📱 ホーム画面ウィジェット</button>
     </div>`;
   }
   return `<div class="card acct"><div style="flex:1"><b>この端末だけで使っています</b>
@@ -1553,6 +1610,7 @@ app.addEventListener('click', e => {
       break;
     // player
     case 'pause': togglePause(); break;
+    case 'widget': showWidgetHelp(); break;
     case 'clip-adj': adjustClip(Number(t.dataset.d)); break;
     case 'clip-ok': {
       dialog({ title: 'タイミングを確定', msg: 'このメニューの動画タイミングを確定して、調整ボタンを消しますか？（メニューの編集画面から調整し直せます）', buttons: [{ label: '確定する', value: true }, { label: 'まだ調整する', value: null, style: 'ghost' }] })
