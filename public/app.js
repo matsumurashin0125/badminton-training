@@ -1271,14 +1271,38 @@ await new AsyncFunction('ID', 'BASE', code)(ID, BASE);
 Script.complete();
 `;
 }
+async function copyText(t) { try { await navigator.clipboard.writeText(t); return true; } catch (e) { return false; } }
 async function showWidgetHelp() {
+  const os = await dialog({ title: '📱 ホーム画面ウィジェット', msg: 'お使いのスマホは？', buttons: [
+    { label: '🍎 iPhone（Scriptable）', value: 'ios' }, { label: '🤖 Android（KWGT）', value: 'android', style: 'blue' }, { label: '閉じる', value: null, style: 'ghost' } ] });
+  if (os === 'ios') return showIosWidgetHelp();
+  if (os === 'android') return showAndroidWidgetHelp();
+}
+async function showIosWidgetHelp() {
   const code = widgetScript();
-  let copied = false;
-  try { await navigator.clipboard.writeText(code); copied = true; } catch (e) {}
-  await dialog({ title: '📱 ホーム画面ウィジェット',
-    msg: `${copied ? '✓ スクリプトをコピーしました\n\n' : ''}1. App Store で無料アプリ「Scriptable」を入れる\n2. Scriptable を開いて右上の＋ → コピーしたスクリプトを貼り付け（名前は「KOSO REN」など）\n3. ホーム画面を長押し → 左上の＋ → Scriptable の小か中を追加\n4. 置いたウィジェットを長押し → ウィジェットを編集 → Script で 2 のスクリプトを選ぶ\n\nタップするとこのアプリが開きます。更新は15分おきくらい（iPhone任せ）です。`,
+  const copied = await copyText(code);
+  await dialog({ title: '📱 iPhone ウィジェット',
+    msg: `${copied ? '✓ スクリプトをコピーしました\n\n' : ''}1. App Store で無料アプリ「Scriptable」を入れる\n2. Scriptable を開いて右上の＋ → コピーしたスクリプトを貼り付け（名前は「KOSO REN」など）\n3. ホーム画面を長押し → 左上の＋ → Scriptable の小か中か大を追加\n4. 置いたウィジェットを長押し → ウィジェットを編集 → Script で 2 のスクリプトを選ぶ\n\nタップするとこのアプリが開きます。更新は15分おきくらい（iPhone任せ）です。`,
     buttons: [{ label: copied ? 'OK' : 'コピーする', value: 'copy' }, { label: '閉じる', value: null, style: 'ghost' }] })
-    .then(v => { if (v === 'copy' && !copied) navigator.clipboard.writeText(code).then(() => toast('コピーしました')).catch(() => toast('コピーできませんでした')); });
+    .then(v => { if (v === 'copy' && !copied) copyText(code).then(ok => toast(ok ? 'コピーしました' : 'コピーできませんでした')); });
+}
+// KWGT の画像に貼る式（1時間ごとにURLが変わるので、そのたびに最新の画像を取り直す）
+const kwgtImage = size => `$"${location.origin}/api/widget/${encodeURIComponent(session.id)}.png?size=${size}&t=" + df(yyMMddHH)$`;
+const kwgtLink = () => `${location.origin}/?as=${encodeURIComponent(session.id)}`;
+async function showAndroidWidgetHelp() {
+  const size = await dialog({ title: '🤖 Android ウィジェット', msg: 'ウィジェットの大きさは？', buttons: [
+    { label: '小（2×2）', value: 'small' }, { label: '中（4×2）', value: 'medium', style: 'blue' }, { label: '大（4×4）', value: 'large' }, { label: '閉じる', value: null, style: 'ghost' } ] });
+  if (!size) return;
+  const cells = size === 'small' ? '2×2' : size === 'large' ? '4×4' : '4×2';
+  let note = '';
+  for (;;) {   // コピーしてKWGTに貼りに行き、戻ってきたら次をコピーできるよう、閉じるまで出しておく
+    const v = await dialog({ title: '🤖 Android ウィジェット',
+      msg: `${note}1. Google Play で無料アプリ「KWGT Kustom Widget Maker」を入れる\n2. ホーム画面を長押し → ウィジェット → KWGT の ${cells} を置く\n3. 置いたウィジェットをタップ → 編集画面で右上の＋ → 「Image（画像）」\n4. 下の①をコピー → Image の「Bitmap」の横の計算機マークを押して貼り付け → ✓\n5. 同じ Image で「Width（幅）」を大きくしてウィジェットいっぱいに\n6. 下の②をコピー →「Touch（タッチ）」タブ → ＋ → Action を「Open Link」にして貼り付け\n7. 右上の保存マーク\n\n1時間ごとに新しい画像に変わります。`,
+      buttons: [{ label: '① 画像の式をコピー', value: 'img', style: 'blue' }, { label: '② タップのリンクをコピー', value: 'link' }, { label: '閉じる', value: null, style: 'ghost' }] });
+    if (!v) return;
+    const ok = await copyText(v === 'img' ? kwgtImage(size) : kwgtLink());
+    note = ok ? `✓ ${v === 'img' ? '① 画像の式' : '② タップのリンク'}をコピーしました\n\n` : '⚠ コピーできませんでした\n\n';
+  }
 }
 function accountCard() {
   if (online()) {
