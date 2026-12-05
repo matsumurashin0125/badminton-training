@@ -398,5 +398,3605 @@
 "hellowave": {
 "label": "やっほー",
 "group": "hello"
+},
+"x0001": {
+"label": "きりっほっぺ☀",
+"group": "done"
+},
+"x0002": {
+"label": "ニッゆびさし🎂・メダル",
+"group": "done"
+},
+"x0003": {
+"label": "わーいガッツ🏆・キャップ",
+"group": "done"
+},
+"x0004": {
+"label": "キラキラちからこぶ⚑・はちまき",
+"group": "done"
+},
+"x0005": {
+"label": "きりっちからこぶ🏆・キャップ",
+"group": "done"
+},
+"x0006": {
+"label": "キラキラガッツ☀・キャップ",
+"group": "done"
+},
+"x0007": {
+"label": "にこにこちからこぶ🏆・メダル",
+"group": "done"
+},
+"x0008": {
+"label": "きりっはーい🏸・キャップ",
+"group": "done"
+},
+"x0009": {
+"label": "ウインクばいばい✦・メダル",
+"group": "done"
+},
+"x0010": {
+"label": "わーいゆびさし≡・キャップ",
+"group": "done"
+},
+"x0011": {
+"label": "ラブりょうて🏆・キャップ",
+"group": "done"
+},
+"x0012": {
+"label": "てればんざい♪",
+"group": "done"
+},
+"x0013": {
+"label": "てれピース❄・キャップ",
+"group": "done"
+},
+"x0014": {
+"label": "わーいはーい❄・おうかん",
+"group": "done"
+},
+"x0015": {
+"label": "にこにこゆびさし🏆・キャップ",
+"group": "done"
+},
+"x0016": {
+"label": "きりっばいばい🏸・キャップ",
+"group": "done"
+},
+"x0017": {
+"label": "ラブこしに手🏆",
+"group": "done"
+},
+"x0018": {
+"label": "ラブばんざい≡",
+"group": "done"
+},
+"x0019": {
+"label": "きりっむねに手❄",
+"group": "done"
+},
+"x0020": {
+"label": "ニッガッツ≡",
+"group": "done"
+},
+"x0021": {
+"label": "てれゆびさし✿・おうかん",
+"group": "done"
+},
+"x0022": {
+"label": "ニッばんざい🎂",
+"group": "done"
+},
+"x0023": {
+"label": "にこにこはーい❄・はちまき",
+"group": "done"
+},
+"x0024": {
+"label": "ニッほっぺ✦・キャップ",
+"group": "done"
+},
+"x0025": {
+"label": "きりっこしに手🏆・メダル",
+"group": "done"
+},
+"x0026": {
+"label": "ウインクガッツ❄",
+"group": "done"
+},
+"x0027": {
+"label": "キラキラばいばい🏸",
+"group": "done"
+},
+"x0028": {
+"label": "キラキラむねに手❄・メダル",
+"group": "done"
+},
+"x0029": {
+"label": "キラキラほっぺ✦",
+"group": "done"
+},
+"x0030": {
+"label": "にこにこピース❄・おうかん",
+"group": "done"
+},
+"x0031": {
+"label": "きりっばんざい☀",
+"group": "done"
+},
+"x0032": {
+"label": "ウインクゆびさし🏆・おうかん",
+"group": "done"
+},
+"x0033": {
+"label": "きりっゆびさし✦・キャップ",
+"group": "done"
+},
+"x0034": {
+"label": "キラキラゆびさし✿",
+"group": "done"
+},
+"x0035": {
+"label": "にこにこばんざい🏸",
+"group": "done"
+},
+"x0036": {
+"label": "ラブピース🏆",
+"group": "done"
+},
+"x0037": {
+"label": "ニッピース✿・キャップ",
+"group": "done"
+},
+"x0038": {
+"label": "ニッはーい✦",
+"group": "done"
+},
+"x0039": {
+"label": "ウインクむねに手🏆",
+"group": "done"
+},
+"x0040": {
+"label": "ウインクはーい☆・メダル",
+"group": "done"
+},
+"x0041": {
+"label": "にこにこガッツ🏸・キャップ",
+"group": "done"
+},
+"x0042": {
+"label": "ラブほっぺ❄",
+"group": "done"
+},
+"x0043": {
+"label": "にこにこりょうて❄・キャップ",
+"group": "done"
+},
+"x0044": {
+"label": "ニッこしに手☀・メダル",
+"group": "done"
+},
+"x0045": {
+"label": "ラブガッツ🍁",
+"group": "done"
+},
+"x0046": {
+"label": "キラキラピース☆・メダル",
+"group": "done"
+},
+"x0047": {
+"label": "ウインクピース☆",
+"group": "done"
+},
+"x0048": {
+"label": "わーいちからこぶ♪・はちまき",
+"group": "done"
+},
+"x0049": {
+"label": "てれりょうて🎂",
+"group": "done"
+},
+"x0050": {
+"label": "てれほっぺ❄・メダル",
+"group": "done"
+},
+"x0051": {
+"label": "きりっガッツ≡",
+"group": "done"
+},
+"x0052": {
+"label": "ウインクりょうて☀",
+"group": "done"
+},
+"x0053": {
+"label": "にこにこむねに手❄・おうかん",
+"group": "done"
+},
+"x0054": {
+"label": "きりっりょうて♪・はちまき",
+"group": "done"
+},
+"x0055": {
+"label": "ウインクてをあわせ☆",
+"group": "done"
+},
+"x0056": {
+"label": "ニッちからこぶ❄・おうかん",
+"group": "done"
+},
+"x0057": {
+"label": "てれはーい✿",
+"group": "done"
+},
+"x0058": {
+"label": "てればいばい🏸・はちまき",
+"group": "done"
+},
+"x0059": {
+"label": "ラブばいばい🏆・はちまき",
+"group": "done"
+},
+"x0060": {
+"label": "わーいてをあわせ🎂",
+"group": "done"
+},
+"x0061": {
+"label": "キラキラこしに手✿・メダル",
+"group": "done"
+},
+"x0062": {
+"label": "ウインクこしに手🏸",
+"group": "done"
+},
+"x0063": {
+"label": "てれガッツ🏸・はちまき",
+"group": "done"
+},
+"x0064": {
+"label": "てれこしに手🎂",
+"group": "done"
+},
+"x0065": {
+"label": "にこにここしに手♡",
+"group": "done"
+},
+"x0066": {
+"label": "てれむねに手☆・キャップ",
+"group": "done"
+},
+"x0067": {
+"label": "キラキラりょうて🏆・はちまき",
+"group": "done"
+},
+"x0068": {
+"label": "わーいりょうて✦",
+"group": "done"
+},
+"x0069": {
+"label": "ニッてをあわせ☆",
+"group": "done"
+},
+"x0070": {
+"label": "ラブちからこぶ☆",
+"group": "done"
+},
+"x0071": {
+"label": "キラキラはーい🎂・キャップ",
+"group": "done"
+},
+"x0072": {
+"label": "ラブてをあわせ🏸・キャップ",
+"group": "done"
+},
+"x0073": {
+"label": "ラブはーい🏸・はちまき",
+"group": "done"
+},
+"x0074": {
+"label": "ニッばいばい⚑・はちまき",
+"group": "done"
+},
+"x0075": {
+"label": "てれてをあわせ❄・メダル",
+"group": "done"
+},
+"x0076": {
+"label": "ニッむねに手✦",
+"group": "done"
+},
+"x0077": {
+"label": "キラキラてをあわせ☀",
+"group": "done"
+},
+"x0078": {
+"label": "てれちからこぶ⚑",
+"group": "done"
+},
+"x0079": {
+"label": "ウインクばんざい♡",
+"group": "done"
+},
+"x0080": {
+"label": "ウインクちからこぶ≡",
+"group": "done"
+},
+"x0081": {
+"label": "にこにこばいばい♪・メダル",
+"group": "done"
+},
+"x0082": {
+"label": "わーいばんざい♪",
+"group": "done"
+},
+"x0083": {
+"label": "ラブむねに手⚑",
+"group": "done"
+},
+"x0084": {
+"label": "ラブゆびさし≡",
+"group": "done"
+},
+"x0085": {
+"label": "ニッりょうて⚑・キャップ",
+"group": "done"
+},
+"x0086": {
+"label": "わーいほっぺ✿・はちまき",
+"group": "done"
+},
+"x0087": {
+"label": "わーいばいばい🏸",
+"group": "done"
+},
+"x0088": {
+"label": "きりってをあわせ♡",
+"group": "done"
+},
+"x0089": {
+"label": "わーいむねに手☆",
+"group": "done"
+},
+"x0090": {
+"label": "わーいこしに手🏆",
+"group": "done"
+},
+"x0091": {
+"label": "きりっピース⚑",
+"group": "done"
+},
+"x0092": {
+"label": "キラキラばんざい🏆",
+"group": "done"
+},
+"x0093": {
+"label": "にこにこほっぺ🏆",
+"group": "done"
+},
+"x0094": {
+"label": "ウインクほっぺ⚑・キャップ",
+"group": "done"
+},
+"x0095": {
+"label": "にこにこてをあわせ≡",
+"group": "done"
+},
+"x0096": {
+"label": "わーいピース✿",
+"group": "done"
+},
+"x0097": {
+"label": "ニッゆびさし☀・メダル",
+"group": "done"
+},
+"x0098": {
+"label": "キラキラちからこぶ🍁・おうかん",
+"group": "done"
+},
+"x0099": {
+"label": "ウインクばいばい✿・メダル",
+"group": "done"
+},
+"x0100": {
+"label": "てれピース♡・おうかん",
+"group": "done"
+},
+"x0101": {
+"label": "ラブばんざい☆",
+"group": "done"
+},
+"x0102": {
+"label": "にこにこゆびさし🏸",
+"group": "done"
+},
+"x0103": {
+"label": "ウインクばいばい☀",
+"group": "done"
+},
+"x0104": {
+"label": "ニッばんざい❄",
+"group": "done"
+},
+"x0105": {
+"label": "てれゆびさし♡",
+"group": "done"
+},
+"x0106": {
+"label": "きりっばんざい❄",
+"group": "done"
+},
+"x0107": {
+"label": "わーいガッツ☆・メダル",
+"group": "done"
+},
+"x0108": {
+"label": "わーいガッツ🏸",
+"group": "done"
+},
+"x0109": {
+"label": "ラブピース🏸・キャップ",
+"group": "done"
+},
+"x0110": {
+"label": "きりっちからこぶ☆",
+"group": "done"
+},
+"x0111": {
+"label": "にこにこちからこぶ☆",
+"group": "done"
+},
+"x0112": {
+"label": "にこにこちからこぶ♡",
+"group": "done"
+},
+"x0113": {
+"label": "わーいゆびさし♪",
+"group": "done"
+},
+"x0114": {
+"label": "ウインクばいばい≡",
+"group": "done"
+},
+"x0115": {
+"label": "にこにこむねに手⚑",
+"group": "done"
+},
+"x0116": {
+"label": "キラキラばいばい≡・メダル",
+"group": "done"
+},
+"x0117": {
+"label": "きりっガッツ♪",
+"group": "done"
+},
+"x0118": {
+"label": "きりっむねに手✦",
+"group": "done"
+},
+"x0119": {
+"label": "わーいガッツ⚑",
+"group": "done"
+},
+"x0120": {
+"label": "にこにこばんざい❄",
+"group": "done"
+},
+"x0121": {
+"label": "キラキラほっぺ🍁・はちまき",
+"group": "done"
+},
+"x0122": {
+"label": "キラキラばいばい♡",
+"group": "done"
+},
+"x0123": {
+"label": "きりっはーい❄",
+"group": "done"
+},
+"x0124": {
+"label": "てれりょうて≡",
+"group": "done"
+},
+"x0125": {
+"label": "わーいはーい✿・はちまき",
+"group": "done"
+},
+"x0126": {
+"label": "ウインクピース🏸・メダル",
+"group": "done"
+},
+"x0127": {
+"label": "キラキラガッツ🍁",
+"group": "done"
+},
+"x0128": {
+"label": "きりっはーい≡",
+"group": "done"
+},
+"x0129": {
+"label": "にこにここしに手☀・キャップ",
+"group": "done"
+},
+"x0130": {
+"label": "キラキラばいばい❄",
+"group": "done"
+},
+"x0131": {
+"label": "わーいちからこぶ🏸・メダル",
+"group": "done"
+},
+"x0132": {
+"label": "ウインクゆびさし☆・キャップ",
+"group": "done"
+},
+"x0133": {
+"label": "にこにここしに手≡",
+"group": "done"
+},
+"x0134": {
+"label": "きりっガッツ🏆・おうかん",
+"group": "done"
+},
+"x0135": {
+"label": "ラブほっぺ🏸・はちまき",
+"group": "done"
+},
+"x0136": {
+"label": "ラブガッツ🏸",
+"group": "done"
+},
+"x0137": {
+"label": "キラキラピース🍁・メダル",
+"group": "done"
+},
+"x0138": {
+"label": "ウインクこしに手🏆・メダル",
+"group": "done"
+},
+"x0139": {
+"label": "ラブばんざい🎂",
+"group": "done"
+},
+"x0140": {
+"label": "ニッガッツ✿",
+"group": "done"
+},
+"x0141": {
+"label": "ニッはーい❄・メダル",
+"group": "done"
+},
+"x0142": {
+"label": "てればんざい🎂",
+"group": "done"
+},
+"x0143": {
+"label": "ラブちからこぶ🏆・はちまき",
+"group": "done"
+},
+"x0144": {
+"label": "てれガッツ☀・メダル",
+"group": "done"
+},
+"x0145": {
+"label": "てれこしに手☀・メダル",
+"group": "done"
+},
+"x0146": {
+"label": "ラブこしに手✿・キャップ",
+"group": "done"
+},
+"x0147": {
+"label": "ニッこしに手🏆・はちまき",
+"group": "done"
+},
+"x0148": {
+"label": "キラキラりょうて❄・メダル",
+"group": "done"
+},
+"x0149": {
+"label": "ニッほっぺ♡",
+"group": "done"
+},
+"x0150": {
+"label": "てれピース🏸・はちまき",
+"group": "done"
+},
+"x0151": {
+"label": "キラキラピース🏸",
+"group": "done"
+},
+"x0152": {
+"label": "ウインクてをあわせ♪・はちまき",
+"group": "done"
+},
+"x0153": {
+"label": "ウインクゆびさし🍁",
+"group": "done"
+},
+"x0154": {
+"label": "ウインクはーい❄",
+"group": "done"
+},
+"x0155": {
+"label": "ニッむねに手☀・はちまき",
+"group": "done"
+},
+"x0156": {
+"label": "ラブばんざい☀",
+"group": "done"
+},
+"x0157": {
+"label": "わーいゆびさし✿",
+"group": "done"
+},
+"x0158": {
+"label": "ウインクばいばい☆",
+"group": "done"
+},
+"x0159": {
+"label": "ウインクピース🎂",
+"group": "done"
+},
+"x0160": {
+"label": "ニッピース⚑",
+"group": "done"
+},
+"x0161": {
+"label": "にこにここしに手✿",
+"group": "done"
+},
+"x0162": {
+"label": "きりっばんざい✦",
+"group": "done"
+},
+"x0163": {
+"label": "きりっばいばい✿",
+"group": "done"
+},
+"x0164": {
+"label": "キラキラガッツ🏆",
+"group": "done"
+},
+"x0165": {
+"label": "キラキラりょうて🏸",
+"group": "done"
+},
+"x0166": {
+"label": "ニッばんざい⚑",
+"group": "done"
+},
+"x0167": {
+"label": "にこにこむねに手☆・キャップ",
+"group": "done"
+},
+"x0168": {
+"label": "にこにこはーい✦",
+"group": "done"
+},
+"x0169": {
+"label": "キラキラばいばい✿",
+"group": "done"
+},
+"x0170": {
+"label": "きりっりょうて❄",
+"group": "done"
+},
+"x0171": {
+"label": "にこにこはーい☀・メダル",
+"group": "done"
+},
+"x0172": {
+"label": "てれこしに手🏆・おうかん",
+"group": "done"
+},
+"x0173": {
+"label": "ニッむねに手🎂・おうかん",
+"group": "done"
+},
+"x0174": {
+"label": "ニッちからこぶ≡",
+"group": "done"
+},
+"x0175": {
+"label": "きりっはーい♪・はちまき",
+"group": "done"
+},
+"x0176": {
+"label": "ニッむねに手☆・おうかん",
+"group": "done"
+},
+"x0177": {
+"label": "ニッはーい♡・メダル",
+"group": "done"
+},
+"x0178": {
+"label": "きりっゆびさし🍁・はちまき",
+"group": "done"
+},
+"x0179": {
+"label": "きりっばんざい☆",
+"group": "done"
+},
+"x0180": {
+"label": "てれこしに手✦",
+"group": "done"
+},
+"x0181": {
+"label": "ニッはーい✿",
+"group": "done"
+},
+"x0182": {
+"label": "ニッてをあわせ🏆・はちまき",
+"group": "done"
+},
+"x0183": {
+"label": "ウインクゆびさし✿",
+"group": "done"
+},
+"x0184": {
+"label": "てれちからこぶ☀・おうかん",
+"group": "done"
+},
+"x0185": {
+"label": "ラブほっぺ☆",
+"group": "done"
+},
+"x0186": {
+"label": "ウインクむねに手✿",
+"group": "done"
+},
+"x0187": {
+"label": "ウインクゆびさし☀・おうかん",
+"group": "done"
+},
+"x0188": {
+"label": "ラブむねに手≡",
+"group": "done"
+},
+"x0189": {
+"label": "ウインクりょうて⚑",
+"group": "done"
+},
+"x0190": {
+"label": "きりっほっぺ⚑・はちまき",
+"group": "done"
+},
+"x0191": {
+"label": "ラブむねに手🍁",
+"group": "done"
+},
+"x0192": {
+"label": "わーいばんざい≡",
+"group": "done"
+},
+"x0193": {
+"label": "にこにこばんざい≡",
+"group": "done"
+},
+"x0194": {
+"label": "わーいりょうて🎂・はちまき",
+"group": "done"
+},
+"x0195": {
+"label": "ウインクりょうて≡・メダル",
+"group": "done"
+},
+"x0196": {
+"label": "ニッりょうて❄・キャップ",
+"group": "done"
+},
+"x0197": {
+"label": "にこにこゆびさし❄・おうかん",
+"group": "done"
+},
+"x0198": {
+"label": "ラブてをあわせ🏆",
+"group": "done"
+},
+"x0199": {
+"label": "ウインクばいばい🏸・キャップ",
+"group": "done"
+},
+"x0200": {
+"label": "てれりょうて☀",
+"group": "done"
+},
+"x0201": {
+"label": "ニッはーい⚑・メダル",
+"group": "done"
+},
+"x0202": {
+"label": "てれちからこぶ🎂・おうかん",
+"group": "done"
+},
+"x0203": {
+"label": "にこにこりょうて⚑・おうかん",
+"group": "done"
+},
+"x0204": {
+"label": "ウインクこしに手🎂",
+"group": "done"
+},
+"x0205": {
+"label": "わーいばんざい☀",
+"group": "done"
+},
+"x0206": {
+"label": "ニッほっぺ☆",
+"group": "done"
+},
+"x0207": {
+"label": "ニッばいばい🍁・メダル",
+"group": "done"
+},
+"x0208": {
+"label": "わーいりょうて🏸",
+"group": "done"
+},
+"x0209": {
+"label": "ラブこしに手🍁・おうかん",
+"group": "done"
+},
+"x0210": {
+"label": "ニッりょうて✿・はちまき",
+"group": "done"
+},
+"x0211": {
+"label": "キラキラガッツ≡",
+"group": "done"
+},
+"x0212": {
+"label": "にこにこガッツ♡・おうかん",
+"group": "done"
+},
+"x0213": {
+"label": "ラブばいばい⚑・はちまき",
+"group": "done"
+},
+"x0214": {
+"label": "にこにこばんざい♪",
+"group": "done"
+},
+"x0215": {
+"label": "ラブばいばい♪",
+"group": "done"
+},
+"x0216": {
+"label": "キラキラゆびさし🏆・はちまき",
+"group": "done"
+},
+"x0217": {
+"label": "にこにここしに手🏸",
+"group": "done"
+},
+"x0218": {
+"label": "キラキラほっぺ🏆",
+"group": "done"
+},
+"x0219": {
+"label": "ウインクばんざい☆",
+"group": "done"
+},
+"x0220": {
+"label": "ニッガッツ☀",
+"group": "done"
+},
+"x0221": {
+"label": "ラブゆびさし♡",
+"group": "done"
+},
+"x0222": {
+"label": "てれちからこぶ♪",
+"group": "done"
+},
+"x0223": {
+"label": "きりっほっぺ❄・メダル",
+"group": "done"
+},
+"x0224": {
+"label": "きりっばんざい🍁",
+"group": "done"
+},
+"x0225": {
+"label": "ニッばんざい♡",
+"group": "done"
+},
+"x0226": {
+"label": "わーいりょうて♡",
+"group": "done"
+},
+"x0227": {
+"label": "キラキラちからこぶ✿・はちまき",
+"group": "done"
+},
+"x0228": {
+"label": "ラブほっぺ≡・メダル",
+"group": "done"
+},
+"x0229": {
+"label": "ウインクこしに手🍁",
+"group": "done"
+},
+"x0230": {
+"label": "ニッむねに手⚑",
+"group": "done"
+},
+"x0231": {
+"label": "てれガッツ❄・はちまき",
+"group": "done"
+},
+"x0232": {
+"label": "にこにこガッツ⚑・メダル",
+"group": "done"
+},
+"x0233": {
+"label": "きりっばいばい❄",
+"group": "done"
+},
+"x0234": {
+"label": "てれむねに手♡・メダル",
+"group": "done"
+},
+"x0235": {
+"label": "わーいちからこぶ✿・メダル",
+"group": "done"
+},
+"x0236": {
+"label": "ニッむねに手♪",
+"group": "done"
+},
+"x0237": {
+"label": "ニッてをあわせ☀",
+"group": "done"
+},
+"x0238": {
+"label": "ラブこしに手❄",
+"group": "done"
+},
+"x0239": {
+"label": "ラブピース❄",
+"group": "done"
+},
+"x0240": {
+"label": "きりってをあわせ☀・メダル",
+"group": "done"
+},
+"x0241": {
+"label": "てれピース☀・キャップ",
+"group": "done"
+},
+"x0242": {
+"label": "わーいゆびさし🏆・キャップ",
+"group": "done"
+},
+"x0243": {
+"label": "ラブガッツ≡",
+"group": "done"
+},
+"x0244": {
+"label": "てれこしに手🍁・おうかん",
+"group": "done"
+},
+"x0245": {
+"label": "わーいりょうて❄・はちまき",
+"group": "done"
+},
+"x0246": {
+"label": "にこにこピース⚑",
+"group": "done"
+},
+"x0247": {
+"label": "ラブむねに手🏆",
+"group": "done"
+},
+"x0248": {
+"label": "にこにこガッツ🏆・メダル",
+"group": "done"
+},
+"x0249": {
+"label": "ニッりょうて🏆・メダル",
+"group": "done"
+},
+"x0250": {
+"label": "きりっむねに手🏸・キャップ",
+"group": "done"
+},
+"x0251": {
+"label": "てれりょうて♡・はちまき",
+"group": "done"
+},
+"x0252": {
+"label": "ニッばいばい✿・メダル",
+"group": "done"
+},
+"x0253": {
+"label": "ニッてをあわせ♪",
+"group": "done"
+},
+"x0254": {
+"label": "にこにこゆびさし☆・おうかん",
+"group": "done"
+},
+"x0255": {
+"label": "キラキラむねに手☆・おうかん",
+"group": "done"
+},
+"x0256": {
+"label": "ニッてをあわせ🏸",
+"group": "done"
+},
+"x0257": {
+"label": "てれてをあわせ🏆・メダル",
+"group": "done"
+},
+"x0258": {
+"label": "ニッむねに手✿・おうかん",
+"group": "done"
+},
+"x0259": {
+"label": "てれちからこぶ✿・おうかん",
+"group": "done"
+},
+"x0260": {
+"label": "きりっりょうて≡・はちまき",
+"group": "done"
+},
+"x0261": {
+"label": "わーいむねに手♡・はちまき",
+"group": "done"
+},
+"x0262": {
+"label": "ニッばいばい☀",
+"group": "done"
+},
+"x0263": {
+"label": "きりっガッツ✦",
+"group": "done"
+},
+"x0264": {
+"label": "ウインクばんざい≡",
+"group": "done"
+},
+"x0265": {
+"label": "にこにこりょうて☆・おうかん",
+"group": "done"
+},
+"x0266": {
+"label": "ラブピース✦・キャップ",
+"group": "done"
+},
+"x0267": {
+"label": "てれむねに手❄・キャップ",
+"group": "done"
+},
+"x0268": {
+"label": "キラキラてをあわせ❄・はちまき",
+"group": "done"
+},
+"x0269": {
+"label": "ラブピース🍁",
+"group": "done"
+},
+"x0270": {
+"label": "きりっばんざい🎂",
+"group": "done"
+},
+"x0271": {
+"label": "ウインクばんざい🏸",
+"group": "done"
+},
+"x0272": {
+"label": "キラキラはーい☆・はちまき",
+"group": "done"
+},
+"x0273": {
+"label": "じーっばいばい🍁・はちまき",
+"group": "hello"
+},
+"x0274": {
+"label": "ウインクゆびさし🍙・ぼうし",
+"group": "hello"
+},
+"x0275": {
+"label": "きりっひろげて♪・マフラー",
+"group": "hello"
+},
+"x0276": {
+"label": "ウインクりょうて≡・はちまき",
+"group": "hello"
+},
+"x0277": {
+"label": "ほっこりひろげて🍙・ぼうし",
+"group": "hello"
+},
+"x0278": {
+"label": "きりっゆびさし💡・キャップ",
+"group": "hello"
+},
+"x0279": {
+"label": "にこにこりょうて🍁",
+"group": "hello"
+},
+"x0280": {
+"label": "わーいひろげて☀",
+"group": "hello"
+},
+"x0281": {
+"label": "きりってをあわせ🍙",
+"group": "hello"
+},
+"x0282": {
+"label": "ほっこりけいれい☁・はちまき",
+"group": "hello"
+},
+"x0283": {
+"label": "わーいりょうて☾・はちまき",
+"group": "hello"
+},
+"x0284": {
+"label": "じーっひろげて❄・マフラー",
+"group": "hello"
+},
+"x0285": {
+"label": "ニッけいれい≡",
+"group": "hello"
+},
+"x0286": {
+"label": "ニッはーい🍙・キャップ",
+"group": "hello"
+},
+"x0287": {
+"label": "わーいはーい💡・はちまき",
+"group": "hello"
+},
+"x0288": {
+"label": "ニッピース❄",
+"group": "hello"
+},
+"x0289": {
+"label": "ニッりょうて☾",
+"group": "hello"
+},
+"x0290": {
+"label": "にこにこばいばい⏰・ぼうし",
+"group": "hello"
+},
+"x0291": {
+"label": "にこにこピース💡・キャップ",
+"group": "hello"
+},
+"x0292": {
+"label": "にこにここしに手🍁",
+"group": "hello"
+},
+"x0293": {
+"label": "ほっこりこしに手✿・はちまき",
+"group": "hello"
+},
+"x0294": {
+"label": "ニッばいばい≡・キャップ",
+"group": "hello"
+},
+"x0295": {
+"label": "わーいガッツ☂",
+"group": "hello"
+},
+"x0296": {
+"label": "ニッこしに手✦",
+"group": "hello"
+},
+"x0297": {
+"label": "ニッガッツ🍁・ぼうし",
+"group": "hello"
+},
+"x0298": {
+"label": "ほっこりピース🏸・キャップ",
+"group": "hello"
+},
+"x0299": {
+"label": "にこにこはーい☾・マフラー",
+"group": "hello"
+},
+"x0300": {
+"label": "ウインクばいばい🍁",
+"group": "hello"
+},
+"x0301": {
+"label": "きりっはーい☀",
+"group": "hello"
+},
+"x0302": {
+"label": "にこにこてをあわせ🍁",
+"group": "hello"
+},
+"x0303": {
+"label": "じーっガッツ☂",
+"group": "hello"
+},
+"x0304": {
+"label": "ウインクてをあわせ☁・はちまき",
+"group": "hello"
+},
+"x0305": {
+"label": "ウインクはーい☀・ぼうし",
+"group": "hello"
+},
+"x0306": {
+"label": "じーっむねに手✦",
+"group": "hello"
+},
+"x0307": {
+"label": "わーいこしに手💡・ぼうし",
+"group": "hello"
+},
+"x0308": {
+"label": "じーっピース💡・キャップ",
+"group": "hello"
+},
+"x0309": {
+"label": "じーっこしに手🍙・キャップ",
+"group": "hello"
+},
+"x0310": {
+"label": "じーっけいれい≡",
+"group": "hello"
+},
+"x0311": {
+"label": "じーっゆびさし☾・マフラー",
+"group": "hello"
+},
+"x0312": {
+"label": "じーってをあわせ🍁・マフラー",
+"group": "hello"
+},
+"x0313": {
+"label": "ニッゆびさし⏰",
+"group": "hello"
+},
+"x0314": {
+"label": "きりっガッツ✦・ぼうし",
+"group": "hello"
+},
+"x0315": {
+"label": "わーいてをあわせ✦・はちまき",
+"group": "hello"
+},
+"x0316": {
+"label": "ニッむねに手☂",
+"group": "hello"
+},
+"x0317": {
+"label": "きりっばいばい☂",
+"group": "hello"
+},
+"x0318": {
+"label": "ほっこりりょうて☂・マフラー",
+"group": "hello"
+},
+"x0319": {
+"label": "きりっりょうて🏸・キャップ",
+"group": "hello"
+},
+"x0320": {
+"label": "じーっりょうて✦",
+"group": "hello"
+},
+"x0321": {
+"label": "わーいむねに手🍁",
+"group": "hello"
+},
+"x0322": {
+"label": "ウインクむねに手🏸",
+"group": "hello"
+},
+"x0323": {
+"label": "ウインクガッツ☾・はちまき",
+"group": "hello"
+},
+"x0324": {
+"label": "ニッひろげて❄・はちまき",
+"group": "hello"
+},
+"x0325": {
+"label": "にこにこガッツ🏸",
+"group": "hello"
+},
+"x0326": {
+"label": "にこにこむねに手✿・ぼうし",
+"group": "hello"
+},
+"x0327": {
+"label": "にこにこゆびさし☁",
+"group": "hello"
+},
+"x0328": {
+"label": "にこにこひろげて🍁",
+"group": "hello"
+},
+"x0329": {
+"label": "ほっこりガッツ♪・ぼうし",
+"group": "hello"
+},
+"x0330": {
+"label": "ウインクピース☂・はちまき",
+"group": "hello"
+},
+"x0331": {
+"label": "ほっこりむねに手⏰",
+"group": "hello"
+},
+"x0332": {
+"label": "じーっはーい🍁・ぼうし",
+"group": "hello"
+},
+"x0333": {
+"label": "きりっむねに手❄・マフラー",
+"group": "hello"
+},
+"x0334": {
+"label": "ウインクこしに手☂",
+"group": "hello"
+},
+"x0335": {
+"label": "ほっこりてをあわせ🍁・はちまき",
+"group": "hello"
+},
+"x0336": {
+"label": "にこにこけいれい🍁",
+"group": "hello"
+},
+"x0337": {
+"label": "ほっこりゆびさし☁・ぼうし",
+"group": "hello"
+},
+"x0338": {
+"label": "ほっこりはーい🍁",
+"group": "hello"
+},
+"x0339": {
+"label": "わーいけいれい☾・キャップ",
+"group": "hello"
+},
+"x0340": {
+"label": "わーいゆびさし⏰・ぼうし",
+"group": "hello"
+},
+"x0341": {
+"label": "ウインクけいれい☾",
+"group": "hello"
+},
+"x0342": {
+"label": "きりっピース♪・マフラー",
+"group": "hello"
+},
+"x0343": {
+"label": "きりっけいれい≡",
+"group": "hello"
+},
+"x0344": {
+"label": "わーいばいばい♪・キャップ",
+"group": "hello"
+},
+"x0345": {
+"label": "ニッてをあわせ🍙",
+"group": "hello"
+},
+"x0346": {
+"label": "きりっこしに手⏰",
+"group": "hello"
+},
+"x0347": {
+"label": "ほっこりばいばい✦・ぼうし",
+"group": "hello"
+},
+"x0348": {
+"label": "わーいピース☀・はちまき",
+"group": "hello"
+},
+"x0349": {
+"label": "ウインクひろげて✦・キャップ",
+"group": "hello"
+},
+"x0350": {
+"label": "ウインクりょうて☂・ぼうし",
+"group": "hello"
+},
+"x0351": {
+"label": "じーっばいばい🏸",
+"group": "hello"
+},
+"x0352": {
+"label": "ほっこりけいれい💡",
+"group": "hello"
+},
+"x0353": {
+"label": "わーいりょうて☀",
+"group": "hello"
+},
+"x0354": {
+"label": "ニッりょうて☁",
+"group": "hello"
+},
+"x0355": {
+"label": "きりっゆびさし🏸・はちまき",
+"group": "hello"
+},
+"x0356": {
+"label": "ニッけいれい🍁・ぼうし",
+"group": "hello"
+},
+"x0357": {
+"label": "ほっこりひろげて🏸・マフラー",
+"group": "hello"
+},
+"x0358": {
+"label": "きりっゆびさし✦・はちまき",
+"group": "hello"
+},
+"x0359": {
+"label": "ニッけいれい🏸",
+"group": "hello"
+},
+"x0360": {
+"label": "ウインクりょうて☁・ぼうし",
+"group": "hello"
+},
+"x0361": {
+"label": "きりっゆびさし❄・ぼうし",
+"group": "hello"
+},
+"x0362": {
+"label": "わーいこしに手♪・はちまき",
+"group": "hello"
+},
+"x0363": {
+"label": "ニッりょうて🍙・キャップ",
+"group": "hello"
+},
+"x0364": {
+"label": "ウインクはーい♪",
+"group": "hello"
+},
+"x0365": {
+"label": "ニッこしに手⏰・キャップ",
+"group": "hello"
+},
+"x0366": {
+"label": "わーいひろげて✿・ぼうし",
+"group": "hello"
+},
+"x0367": {
+"label": "にこにこりょうて❄・マフラー",
+"group": "hello"
+},
+"x0368": {
+"label": "ウインクゆびさし♪・キャップ",
+"group": "hello"
+},
+"x0369": {
+"label": "にこにこばいばい☾・キャップ",
+"group": "hello"
+},
+"x0370": {
+"label": "じーっゆびさし☂・ぼうし",
+"group": "hello"
+},
+"x0371": {
+"label": "きりっひろげて🍙・マフラー",
+"group": "hello"
+},
+"x0372": {
+"label": "ニッはーい🍁・キャップ",
+"group": "hello"
+},
+"x0373": {
+"label": "わーいこしに手✦・マフラー",
+"group": "hello"
+},
+"x0374": {
+"label": "ウインクゆびさし🏸・マフラー",
+"group": "hello"
+},
+"x0375": {
+"label": "ほっこりこしに手🍁",
+"group": "hello"
+},
+"x0376": {
+"label": "じーっけいれい💡",
+"group": "hello"
+},
+"x0377": {
+"label": "ニッはーい⏰",
+"group": "hello"
+},
+"x0378": {
+"label": "にこにこてをあわせ💡",
+"group": "hello"
+},
+"x0379": {
+"label": "ウインクガッツ🍁・キャップ",
+"group": "hello"
+},
+"x0380": {
+"label": "わーいはーい☁・はちまき",
+"group": "hello"
+},
+"x0381": {
+"label": "きりっりょうて☀",
+"group": "hello"
+},
+"x0382": {
+"label": "ニッピース✿・マフラー",
+"group": "hello"
+},
+"x0383": {
+"label": "わーいてをあわせ☂",
+"group": "hello"
+},
+"x0384": {
+"label": "きりっばいばい⏰・マフラー",
+"group": "hello"
+},
+"x0385": {
+"label": "じーっガッツ☁",
+"group": "hello"
+},
+"x0386": {
+"label": "ニッひろげて🍁",
+"group": "hello"
+},
+"x0387": {
+"label": "にこにこてをあわせ≡",
+"group": "hello"
+},
+"x0388": {
+"label": "にこにこゆびさし✦・はちまき",
+"group": "hello"
+},
+"x0389": {
+"label": "じーっガッツ♪・キャップ",
+"group": "hello"
+},
+"x0390": {
+"label": "じーっゆびさし☀・ぼうし",
+"group": "hello"
+},
+"x0391": {
+"label": "ほっこりこしに手☂",
+"group": "hello"
+},
+"x0392": {
+"label": "にこにこむねに手⏰",
+"group": "hello"
+},
+"x0393": {
+"label": "にこにこガッツ🍙",
+"group": "hello"
+},
+"x0394": {
+"label": "じーっばいばい☀",
+"group": "hello"
+},
+"x0395": {
+"label": "にこにここしに手♪・はちまき",
+"group": "hello"
+},
+"x0396": {
+"label": "ウインクはーい☾・はちまき",
+"group": "hello"
+},
+"x0397": {
+"label": "ニッひろげて💡",
+"group": "hello"
+},
+"x0398": {
+"label": "きりっひろげて✿・キャップ",
+"group": "hello"
+},
+"x0399": {
+"label": "ほっこりりょうて❄・はちまき",
+"group": "hello"
+},
+"x0400": {
+"label": "にこにこガッツ💡・マフラー",
+"group": "hello"
+},
+"x0401": {
+"label": "ウインクりょうて🍙・ぼうし",
+"group": "hello"
+},
+"x0402": {
+"label": "ほっこりこしに手⏰・マフラー",
+"group": "hello"
+},
+"x0403": {
+"label": "にこにこてをあわせ🏸・ぼうし",
+"group": "hello"
+},
+"x0404": {
+"label": "ニッガッツ❄・はちまき",
+"group": "hello"
+},
+"x0405": {
+"label": "じーってをあわせ☁・ぼうし",
+"group": "hello"
+},
+"x0406": {
+"label": "じーっひろげて⏰・マフラー",
+"group": "hello"
+},
+"x0407": {
+"label": "ウインクむねに手❄",
+"group": "hello"
+},
+"x0408": {
+"label": "じーっりょうて☂",
+"group": "hello"
+},
+"x0409": {
+"label": "にこにこひろげて☁",
+"group": "hello"
+},
+"x0410": {
+"label": "にこにこゆびさし⏰",
+"group": "hello"
+},
+"x0411": {
+"label": "にこにこばいばい❄",
+"group": "hello"
+},
+"x0412": {
+"label": "ニッむねに手❄・キャップ",
+"group": "hello"
+},
+"x0413": {
+"label": "じーっピース☀・キャップ",
+"group": "hello"
+},
+"x0414": {
+"label": "にこにこむねに手♪",
+"group": "hello"
+},
+"x0415": {
+"label": "ウインクはーい✦",
+"group": "hello"
+},
+"x0416": {
+"label": "ウインクむねに手☁・キャップ",
+"group": "hello"
+},
+"x0417": {
+"label": "きりっひろげて≡",
+"group": "hello"
+},
+"x0418": {
+"label": "にこにこピース☀",
+"group": "hello"
+},
+"x0419": {
+"label": "ほっこりむねに手🏸",
+"group": "hello"
+},
+"x0420": {
+"label": "わーいガッツ🍁・はちまき",
+"group": "hello"
+},
+"x0421": {
+"label": "にこにここしに手≡",
+"group": "hello"
+},
+"x0422": {
+"label": "ニッガッツ♪",
+"group": "hello"
+},
+"x0423": {
+"label": "きりっりょうて♪・キャップ",
+"group": "hello"
+},
+"x0424": {
+"label": "きりっはーい❄・キャップ",
+"group": "hello"
+},
+"x0425": {
+"label": "ウインクはーい🍁・キャップ",
+"group": "hello"
+},
+"x0426": {
+"label": "わーいゆびさし💡",
+"group": "hello"
+},
+"x0427": {
+"label": "にこにこピース☾",
+"group": "hello"
+},
+"x0428": {
+"label": "わーいてをあわせ☾",
+"group": "hello"
+},
+"x0429": {
+"label": "ほっこりてをあわせ🍙・マフラー",
+"group": "hello"
+},
+"x0430": {
+"label": "じーっこしに手🏸",
+"group": "hello"
+},
+"x0431": {
+"label": "にこにこひろげて❄",
+"group": "hello"
+},
+"x0432": {
+"label": "ニッガッツ✿・マフラー",
+"group": "hello"
+},
+"x0433": {
+"label": "ほっこりひろげて⏰・はちまき",
+"group": "hello"
+},
+"x0434": {
+"label": "にこにこてをあわせ⏰",
+"group": "hello"
+},
+"x0435": {
+"label": "きりってをあわせ♪",
+"group": "hello"
+},
+"x0436": {
+"label": "きりっピース🏸",
+"group": "hello"
+},
+"x0437": {
+"label": "ウインクガッツ✦",
+"group": "hello"
+},
+"x0438": {
+"label": "ほっこりピース✿・マフラー",
+"group": "hello"
+},
+"x0439": {
+"label": "ほっこりガッツ☁",
+"group": "hello"
+},
+"x0440": {
+"label": "じーっばいばい✿",
+"group": "hello"
+},
+"x0441": {
+"label": "ニッばいばい☂・マフラー",
+"group": "hello"
+},
+"x0442": {
+"label": "きりっはーい✿",
+"group": "hello"
+},
+"x0443": {
+"label": "ほっこりてをあわせ♪",
+"group": "hello"
+},
+"x0444": {
+"label": "ほっこりてをあわせ☁・キャップ",
+"group": "hello"
+},
+"x0445": {
+"label": "ほっこりはーい❄・マフラー",
+"group": "hello"
+},
+"x0446": {
+"label": "きりってをあわせ✦・ぼうし",
+"group": "hello"
+},
+"x0447": {
+"label": "にこにこばいばい💡・はちまき",
+"group": "hello"
+},
+"x0448": {
+"label": "わーいけいれい☂",
+"group": "hello"
+},
+"x0449": {
+"label": "わーいりょうて☁・はちまき",
+"group": "hello"
+},
+"x0450": {
+"label": "ウインクピース♪・ぼうし",
+"group": "hello"
+},
+"x0451": {
+"label": "にこにこけいれい☾・マフラー",
+"group": "hello"
+},
+"x0452": {
+"label": "じーっむねに手❄・キャップ",
+"group": "hello"
+},
+"x0453": {
+"label": "わーいてをあわせ✿・マフラー",
+"group": "hello"
+},
+"x0454": {
+"label": "じーっひろげて☁・ぼうし",
+"group": "hello"
+},
+"x0455": {
+"label": "わーいけいれい☁",
+"group": "hello"
+},
+"x0456": {
+"label": "ほっこりてをあわせ✦",
+"group": "hello"
+},
+"x0457": {
+"label": "にこにこゆびさし🏸",
+"group": "hello"
+},
+"x0458": {
+"label": "わーいゆびさし🍙",
+"group": "hello"
+},
+"x0459": {
+"label": "きりっばいばい☁・マフラー",
+"group": "hello"
+},
+"x0460": {
+"label": "ほっこりガッツ🍁",
+"group": "hello"
+},
+"x0461": {
+"label": "にこにこりょうて⏰・ぼうし",
+"group": "hello"
+},
+"x0462": {
+"label": "きりっはーい⏰・マフラー",
+"group": "hello"
+},
+"x0463": {
+"label": "にこにこりょうて☀・はちまき",
+"group": "hello"
+},
+"x0464": {
+"label": "じーっけいれい✦・はちまき",
+"group": "hello"
+},
+"x0465": {
+"label": "わーいこしに手⏰",
+"group": "hello"
+},
+"x0466": {
+"label": "にこにこけいれい⏰・マフラー",
+"group": "hello"
+},
+"x0467": {
+"label": "ほっこりガッツ☾・はちまき",
+"group": "hello"
+},
+"x0468": {
+"label": "じーっはーい☀",
+"group": "hello"
+},
+"x0469": {
+"label": "わーいけいれい⏰・はちまき",
+"group": "hello"
+},
+"x0470": {
+"label": "ほっこりピース⏰",
+"group": "hello"
+},
+"x0471": {
+"label": "ニッりょうて⏰・マフラー",
+"group": "hello"
+},
+"x0472": {
+"label": "じーっりょうて💡",
+"group": "hello"
+},
+"x0473": {
+"label": "わーいばいばい🍁・キャップ",
+"group": "hello"
+},
+"x0474": {
+"label": "ウインクばいばい🍙・キャップ",
+"group": "hello"
+},
+"x0475": {
+"label": "ウインクてをあわせ☂",
+"group": "hello"
+},
+"x0476": {
+"label": "ニッこしに手❄",
+"group": "hello"
+},
+"x0477": {
+"label": "じーっはーい✿",
+"group": "hello"
+},
+"x0478": {
+"label": "ほっこりゆびさし✦",
+"group": "hello"
+},
+"x0479": {
+"label": "ウインクゆびさし☂・ぼうし",
+"group": "hello"
+},
+"x0480": {
+"label": "ほっこりけいれい✦・ぼうし",
+"group": "hello"
+},
+"x0481": {
+"label": "わーいゆびさし≡",
+"group": "hello"
+},
+"x0482": {
+"label": "きりっゆびさし≡",
+"group": "hello"
+},
+"x0483": {
+"label": "ほっこりガッツ❄・はちまき",
+"group": "hello"
+},
+"x0484": {
+"label": "きりっむねに手☂・ぼうし",
+"group": "hello"
+},
+"x0485": {
+"label": "にこにこはーい⏰・キャップ",
+"group": "hello"
+},
+"x0486": {
+"label": "わーいばいばい❄・ぼうし",
+"group": "hello"
+},
+"x0487": {
+"label": "ほっこりガッツ⏰・はちまき",
+"group": "hello"
+},
+"x0488": {
+"label": "じーっむねに手🏸",
+"group": "hello"
+},
+"x0489": {
+"label": "じーっピース♪",
+"group": "hello"
+},
+"x0490": {
+"label": "ほっこりガッツ💡・キャップ",
+"group": "hello"
+},
+"x0491": {
+"label": "えーんきをつけ☁",
+"group": "pending"
+},
+"x0492": {
+"label": "むむってをあわせ☁",
+"group": "pending"
+},
+"x0493": {
+"label": "むむっかおかくし💢",
+"group": "pending"
+},
+"x0494": {
+"label": "びっくりこしに手☂・マフラー",
+"group": "pending"
+},
+"x0495": {
+"label": "えーんうでぐみ☂・キャップ",
+"group": "pending"
+},
+"x0496": {
+"label": "うるうるかんがえ☂・マフラー",
+"group": "pending"
+},
+"x0497": {
+"label": "びっくりほっぺ？",
+"group": "pending"
+},
+"x0498": {
+"label": "むむっほっぺ！",
+"group": "pending"
+},
+"x0499": {
+"label": "じーっこしに手☂・マフラー",
+"group": "pending"
+},
+"x0500": {
+"label": "ぷんぷんかんがえ☁",
+"group": "pending"
+},
+"x0501": {
+"label": "びっくりかんがえ🏸",
+"group": "pending"
+},
+"x0502": {
+"label": "じーってをあわせ☁・マフラー",
+"group": "pending"
+},
+"x0503": {
+"label": "びっくりうでぐみ？・マフラー",
+"group": "pending"
+},
+"x0504": {
+"label": "ぷんぷんきをつけ💢",
+"group": "pending"
+},
+"x0505": {
+"label": "てれこしに手☁・マフラー",
+"group": "pending"
+},
+"x0506": {
+"label": "ぷんぷんりょうて！",
+"group": "pending"
+},
+"x0507": {
+"label": "むむっかんがえ☁",
+"group": "pending"
+},
+"x0508": {
+"label": "うるうるかおかくし？・マフラー",
+"group": "pending"
+},
+"x0509": {
+"label": "ぷんぷんほっぺ？",
+"group": "pending"
+},
+"x0510": {
+"label": "うるうるきをつけ⏰・キャップ",
+"group": "pending"
+},
+"x0511": {
+"label": "むむっうでぐみ💢",
+"group": "pending"
+},
+"x0512": {
+"label": "じーっむねに手💢",
+"group": "pending"
+},
+"x0513": {
+"label": "てれかんがえ！・マフラー",
+"group": "pending"
+},
+"x0514": {
+"label": "てれほっぺ☁",
+"group": "pending"
+},
+"x0515": {
+"label": "ぷんぷんかおかくし☂・キャップ",
+"group": "pending"
+},
+"x0516": {
+"label": "えーんガッツ！",
+"group": "pending"
+},
+"x0517": {
+"label": "びっくりきをつけ☁",
+"group": "pending"
+},
+"x0518": {
+"label": "てれきをつけ⏰",
+"group": "pending"
+},
+"x0519": {
+"label": "びっくりゆびさし☂・キャップ",
+"group": "pending"
+},
+"x0520": {
+"label": "うるうるガッツ！",
+"group": "pending"
+},
+"x0521": {
+"label": "むむっガッツ☾",
+"group": "pending"
+},
+"x0522": {
+"label": "てれりょうて☾",
+"group": "pending"
+},
+"x0523": {
+"label": "てれむねに手💢",
+"group": "pending"
+},
+"x0524": {
+"label": "ぷんぷんゆびさし☾",
+"group": "pending"
+},
+"x0525": {
+"label": "てれてをあわせ⏰",
+"group": "pending"
+},
+"x0526": {
+"label": "うるうるりょうて💢",
+"group": "pending"
+},
+"x0527": {
+"label": "えーんほっぺ💢",
+"group": "pending"
+},
+"x0528": {
+"label": "てれうでぐみ☂",
+"group": "pending"
+},
+"x0529": {
+"label": "てれガッツ☾・マフラー",
+"group": "pending"
+},
+"x0530": {
+"label": "びっくりてをあわせ？・マフラー",
+"group": "pending"
+},
+"x0531": {
+"label": "むむっりょうて☁",
+"group": "pending"
+},
+"x0532": {
+"label": "むむっこしに手☁",
+"group": "pending"
+},
+"x0533": {
+"label": "びっくりりょうて🏸",
+"group": "pending"
+},
+"x0534": {
+"label": "えーんむねに手♡",
+"group": "pending"
+},
+"x0535": {
+"label": "じーっガッツ☾",
+"group": "pending"
+},
+"x0536": {
+"label": "じーっゆびさし☾",
+"group": "pending"
+},
+"x0537": {
+"label": "てれゆびさし💧",
+"group": "pending"
+},
+"x0538": {
+"label": "びっくりガッツ💢",
+"group": "pending"
+},
+"x0539": {
+"label": "うるうるむねに手⏰",
+"group": "pending"
+},
+"x0540": {
+"label": "えーんかおかくし！・マフラー",
+"group": "pending"
+},
+"x0541": {
+"label": "じーっきをつけ⏰",
+"group": "pending"
+},
+"x0542": {
+"label": "うるうるほっぺ💧",
+"group": "pending"
+},
+"x0543": {
+"label": "うるうるこしに手💧",
+"group": "pending"
+},
+"x0544": {
+"label": "えーんかんがえ💧",
+"group": "pending"
+},
+"x0545": {
+"label": "うるうるてをあわせ🏸",
+"group": "pending"
+},
+"x0546": {
+"label": "じーっかんがえ⏰",
+"group": "pending"
+},
+"x0547": {
+"label": "むむっむねに手🏸",
+"group": "pending"
+},
+"x0548": {
+"label": "えーんゆびさし☁",
+"group": "pending"
+},
+"x0549": {
+"label": "ぷんぷんむねに手？",
+"group": "pending"
+},
+"x0550": {
+"label": "えーんこしに手🏸・マフラー",
+"group": "pending"
+},
+"x0551": {
+"label": "うるうるゆびさし♡・マフラー",
+"group": "pending"
+},
+"x0552": {
+"label": "えーんてをあわせ⏰",
+"group": "pending"
+},
+"x0553": {
+"label": "てれかおかくし！・キャップ",
+"group": "pending"
+},
+"x0554": {
+"label": "ぷんぷんうでぐみ💢",
+"group": "pending"
+},
+"x0555": {
+"label": "うるうるうでぐみ🏸・キャップ",
+"group": "pending"
+},
+"x0556": {
+"label": "えーんりょうて🏸",
+"group": "pending"
+},
+"x0557": {
+"label": "じーっりょうて⏰",
+"group": "pending"
+},
+"x0558": {
+"label": "ぷんぷんてをあわせ🏸",
+"group": "pending"
+},
+"x0559": {
+"label": "むむっきをつけ🏸・マフラー",
+"group": "pending"
+},
+"x0560": {
+"label": "じーっかおかくし☁",
+"group": "pending"
+},
+"x0561": {
+"label": "じーっほっぺ🏸",
+"group": "pending"
+},
+"x0562": {
+"label": "びっくりむねに手💧",
+"group": "pending"
+},
+"x0563": {
+"label": "じーっうでぐみ🏸・キャップ",
+"group": "pending"
+},
+"x0564": {
+"label": "むむっゆびさし☾",
+"group": "pending"
+},
+"x0565": {
+"label": "ぷんぷんガッツ！",
+"group": "pending"
+},
+"x0566": {
+"label": "ぷんぷんこしに手⏰・キャップ",
+"group": "pending"
+},
+"x0567": {
+"label": "びっくりかおかくし🏸",
+"group": "pending"
+},
+"x0568": {
+"label": "えーんきをつけ⏰",
+"group": "pending"
+},
+"x0569": {
+"label": "むむってをあわせ♡・マフラー",
+"group": "pending"
+},
+"x0570": {
+"label": "えーんきをつけ💢",
+"group": "pending"
+},
+"x0571": {
+"label": "うるうるかおかくし💧",
+"group": "pending"
+},
+"x0572": {
+"label": "じーってをあわせ🏸",
+"group": "pending"
+},
+"x0573": {
+"label": "じーっこしに手？",
+"group": "pending"
+},
+"x0574": {
+"label": "てれかんがえ☾・マフラー",
+"group": "pending"
+},
+"x0575": {
+"label": "てれこしに手？",
+"group": "pending"
+},
+"x0576": {
+"label": "むむってをあわせ？",
+"group": "pending"
+},
+"x0577": {
+"label": "むむってをあわせ⏰",
+"group": "pending"
+},
+"x0578": {
+"label": "てれりょうて⏰",
+"group": "pending"
+},
+"x0579": {
+"label": "びっくりうでぐみ！・マフラー",
+"group": "pending"
+},
+"x0580": {
+"label": "ぷんぷんほっぺ☾",
+"group": "pending"
+},
+"x0581": {
+"label": "てれむねに手♡",
+"group": "pending"
+},
+"x0582": {
+"label": "じーってをあわせ☂",
+"group": "pending"
+},
+"x0583": {
+"label": "えーんきをつけ♡",
+"group": "pending"
+},
+"x0584": {
+"label": "じーっこしに手♡",
+"group": "pending"
+},
+"x0585": {
+"label": "うるうるガッツ♡",
+"group": "pending"
+},
+"x0586": {
+"label": "ぷんぷんゆびさし💧",
+"group": "pending"
+},
+"x0587": {
+"label": "てれりょうて？・キャップ",
+"group": "pending"
+},
+"x0588": {
+"label": "てれほっぺ💧・マフラー",
+"group": "pending"
+},
+"x0589": {
+"label": "てれかんがえ☁",
+"group": "pending"
+},
+"x0590": {
+"label": "えーんきをつけ💧・キャップ",
+"group": "pending"
+},
+"x0591": {
+"label": "うるうるガッツ☁",
+"group": "pending"
+},
+"x0592": {
+"label": "びっくりゆびさし🏸",
+"group": "pending"
+},
+"x0593": {
+"label": "びっくりりょうて⏰",
+"group": "pending"
+},
+"x0594": {
+"label": "てれむねに手！",
+"group": "pending"
+},
+"x0595": {
+"label": "てれガッツ💧",
+"group": "pending"
+},
+"x0596": {
+"label": "てれむねに手？",
+"group": "pending"
+},
+"x0597": {
+"label": "じーっゆびさし！",
+"group": "pending"
+},
+"x0598": {
+"label": "むむっりょうて！・キャップ",
+"group": "pending"
+},
+"x0599": {
+"label": "じーっむねに手☁・キャップ",
+"group": "pending"
+},
+"x0600": {
+"label": "むむっこしに手？",
+"group": "pending"
+},
+"x0601": {
+"label": "うるうるかんがえ💢",
+"group": "pending"
+},
+"x0602": {
+"label": "じーっゆびさし♡",
+"group": "pending"
+},
+"x0603": {
+"label": "えーんかんがえ♡・マフラー",
+"group": "pending"
+},
+"x0604": {
+"label": "びっくりてをあわせ⏰",
+"group": "pending"
+},
+"x0605": {
+"label": "むむっほっぺ💧",
+"group": "pending"
+},
+"x0606": {
+"label": "むむっかんがえ🏸",
+"group": "pending"
+},
+"x0607": {
+"label": "えーんかおかくし🏸",
+"group": "pending"
+},
+"x0608": {
+"label": "びっくりゆびさし♡・キャップ",
+"group": "pending"
+},
+"x0609": {
+"label": "むむっうでぐみ☁・マフラー",
+"group": "pending"
+},
+"x0610": {
+"label": "むむっほっぺ☁・キャップ",
+"group": "pending"
+},
+"x0611": {
+"label": "びっくりりょうて！",
+"group": "pending"
+},
+"x0612": {
+"label": "ぷんぷんりょうて☁",
+"group": "pending"
+},
+"x0613": {
+"label": "ぷんぷんりょうて☂",
+"group": "pending"
+},
+"x0614": {
+"label": "むむっむねに手⏰",
+"group": "pending"
+},
+"x0615": {
+"label": "うるうるガッツ💢・マフラー",
+"group": "pending"
+},
+"x0616": {
+"label": "うるうるこしに手？・キャップ",
+"group": "pending"
+},
+"x0617": {
+"label": "じーっかんがえ💧・キャップ",
+"group": "pending"
+},
+"x0618": {
+"label": "ぷんぷんきをつけ☾",
+"group": "pending"
+},
+"x0619": {
+"label": "えーんうでぐみ☁",
+"group": "pending"
+},
+"x0620": {
+"label": "ぷんぷんゆびさし！",
+"group": "pending"
+},
+"x0621": {
+"label": "うるうるほっぺ♡",
+"group": "pending"
+},
+"x0622": {
+"label": "てれかんがえ💧",
+"group": "pending"
+},
+"x0623": {
+"label": "えーんてをあわせ🏸",
+"group": "pending"
+},
+"x0624": {
+"label": "びっくりこしに手🏸・マフラー",
+"group": "pending"
+},
+"x0625": {
+"label": "むむっかおかくし💧",
+"group": "pending"
+},
+"x0626": {
+"label": "てれガッツ！",
+"group": "pending"
+},
+"x0627": {
+"label": "じーっきをつけ☁",
+"group": "pending"
+},
+"x0628": {
+"label": "じーっかんがえ☾",
+"group": "pending"
+},
+"x0629": {
+"label": "むむってをあわせ！・マフラー",
+"group": "pending"
+},
+"x0630": {
+"label": "むむっむねに手☁・マフラー",
+"group": "pending"
+},
+"x0631": {
+"label": "てれてをあわせ🏸",
+"group": "pending"
+},
+"x0632": {
+"label": "むむっむねに手♡・キャップ",
+"group": "pending"
+},
+"x0633": {
+"label": "むむっガッツ⏰・マフラー",
+"group": "pending"
+},
+"x0634": {
+"label": "ぷんぷんりょうて♡",
+"group": "pending"
+},
+"x0635": {
+"label": "てれてをあわせ☂・キャップ",
+"group": "pending"
+},
+"x0636": {
+"label": "むむっうでぐみ？",
+"group": "pending"
+},
+"x0637": {
+"label": "うるうるかんがえ？",
+"group": "pending"
+},
+"x0638": {
+"label": "うるうるりょうて？",
+"group": "pending"
+},
+"x0639": {
+"label": "びっくりてをあわせ♡・マフラー",
+"group": "pending"
+},
+"x0640": {
+"label": "むむっガッツ？",
+"group": "pending"
+},
+"x0641": {
+"label": "えーんかおかくし？",
+"group": "pending"
+},
+"x0642": {
+"label": "うるうるむねに手☾",
+"group": "pending"
+},
+"x0643": {
+"label": "むむっむねに手☂・マフラー",
+"group": "pending"
+},
+"x0644": {
+"label": "うるうるゆびさし！",
+"group": "pending"
+},
+"x0645": {
+"label": "てれりょうて🏸・マフラー",
+"group": "pending"
+},
+"x0646": {
+"label": "えーんきをつけ！・キャップ",
+"group": "pending"
+},
+"x0647": {
+"label": "てれきをつけ☁",
+"group": "pending"
+},
+"x0648": {
+"label": "びっくりゆびさし☾",
+"group": "pending"
+},
+"x0649": {
+"label": "てれこしに手🏸・マフラー",
+"group": "pending"
+},
+"x0650": {
+"label": "うるうるゆびさし⏰・マフラー",
+"group": "pending"
+},
+"x0651": {
+"label": "むむっほっぺ？",
+"group": "pending"
+},
+"x0652": {
+"label": "てれこしに手！",
+"group": "pending"
+},
+"x0653": {
+"label": "えーんガッツ💧",
+"group": "pending"
+},
+"x0654": {
+"label": "ぷんぷんむねに手！",
+"group": "pending"
+},
+"x0655": {
+"label": "びっくりりょうて☂・マフラー",
+"group": "pending"
+},
+"x0656": {
+"label": "ぷんぷんきをつけ☂",
+"group": "pending"
+},
+"x0657": {
+"label": "うるうるこしに手☾",
+"group": "pending"
+},
+"x0658": {
+"label": "うるうるきをつけ☾・キャップ",
+"group": "pending"
+},
+"x0659": {
+"label": "てれガッツ☂",
+"group": "pending"
+},
+"x0660": {
+"label": "えーんむねに手💢",
+"group": "pending"
+},
+"x0661": {
+"label": "ぷんぷんうでぐみ☂",
+"group": "pending"
+},
+"x0662": {
+"label": "うるうるゆびさし💧・マフラー",
+"group": "pending"
+},
+"x0663": {
+"label": "むむってをあわせ☂・マフラー",
+"group": "pending"
+},
+"x0664": {
+"label": "てれうでぐみ？",
+"group": "pending"
+},
+"x0665": {
+"label": "むむっこしに手☾",
+"group": "pending"
+},
+"x0666": {
+"label": "じーっかんがえ☁・マフラー",
+"group": "pending"
+},
+"x0667": {
+"label": "うるうるむねに手💢・キャップ",
+"group": "pending"
+},
+"x0668": {
+"label": "てれむねに手⏰",
+"group": "pending"
+},
+"x0669": {
+"label": "うるうるりょうて🏸",
+"group": "pending"
+},
+"x0670": {
+"label": "うるうるほっぺ⏰",
+"group": "pending"
+},
+"x0671": {
+"label": "うるうるきをつけ🏸",
+"group": "pending"
+},
+"x0672": {
+"label": "じーっかんがえ🏸・キャップ",
+"group": "pending"
+},
+"x0673": {
+"label": "えーんこしに手💧・マフラー",
+"group": "pending"
+},
+"x0674": {
+"label": "てれりょうて☁",
+"group": "pending"
+},
+"x0675": {
+"label": "えーんむねに手？",
+"group": "pending"
+},
+"x0676": {
+"label": "うるうるゆびさし☂",
+"group": "pending"
+},
+"x0677": {
+"label": "てれきをつけ💢",
+"group": "pending"
+},
+"x0678": {
+"label": "びっくりほっぺ☁",
+"group": "pending"
+},
+"x0679": {
+"label": "てれほっぺ☂",
+"group": "pending"
+},
+"x0680": {
+"label": "てれこしに手💢",
+"group": "pending"
+},
+"x0681": {
+"label": "じーっりょうて？・マフラー",
+"group": "pending"
+},
+"x0682": {
+"label": "じーっガッツ☁・キャップ",
+"group": "pending"
+},
+"x0683": {
+"label": "てれゆびさし？",
+"group": "pending"
+},
+"x0684": {
+"label": "うるうるガッツ☾",
+"group": "pending"
+},
+"x0685": {
+"label": "ぷんぷんかんがえ☾・キャップ",
+"group": "pending"
+},
+"x0686": {
+"label": "えーんゆびさし？",
+"group": "pending"
+},
+"x0687": {
+"label": "うるうるうでぐみ☾",
+"group": "pending"
+},
+"x0688": {
+"label": "ぷんぷんりょうて💧",
+"group": "pending"
+},
+"x0689": {
+"label": "てれガッツ♡・キャップ",
+"group": "pending"
+},
+"x0690": {
+"label": "びっくりガッツ🏸",
+"group": "pending"
+},
+"x0691": {
+"label": "えーんこしに手☂・キャップ",
+"group": "pending"
+},
+"x0692": {
+"label": "むむっかおかくし！",
+"group": "pending"
+},
+"x0693": {
+"label": "えーんてをあわせ☁・マフラー",
+"group": "pending"
+},
+"x0694": {
+"label": "むむっかおかくし？",
+"group": "pending"
+},
+"x0695": {
+"label": "うるうるりょうて♡",
+"group": "pending"
+},
+"x0696": {
+"label": "えーんゆびさし⏰・マフラー",
+"group": "pending"
+},
+"x0697": {
+"label": "ぷんぷんてをあわせ⏰",
+"group": "pending"
+},
+"x0698": {
+"label": "むむっきをつけ💧",
+"group": "pending"
+},
+"x0699": {
+"label": "びっくりガッツ☂・マフラー",
+"group": "pending"
+},
+"x0700": {
+"label": "てれほっぺ☾・マフラー",
+"group": "pending"
+},
+"x0701": {
+"label": "うるうるてをあわせ⏰",
+"group": "pending"
+},
+"x0702": {
+"label": "びっくりゆびさし☁・キャップ",
+"group": "pending"
+},
+"x0703": {
+"label": "えーんうでぐみ♡",
+"group": "pending"
+},
+"x0704": {
+"label": "びっくりほっぺ！",
+"group": "pending"
+},
+"x0705": {
+"label": "びっくりゆびさし？",
+"group": "pending"
+},
+"x0706": {
+"label": "むむっかおかくし☁",
+"group": "pending"
+},
+"x0707": {
+"label": "うるうるガッツ☂・キャップ",
+"group": "pending"
+},
+"x0708": {
+"label": "じーっかんがえ？",
+"group": "pending"
+},
+"x0709": {
+"label": "てれきをつけ♡",
+"group": "pending"
+},
+"x0710": {
+"label": "うるうるりょうて！・キャップ",
+"group": "pending"
+},
+"x0711": {
+"label": "びっくりうでぐみ🏸・キャップ",
+"group": "pending"
+},
+"x0712": {
+"label": "てれかんがえ？",
+"group": "pending"
+},
+"x0713": {
+"label": "てれうでぐみ☾",
+"group": "pending"
+},
+"x0714": {
+"label": "えーんゆびさし💧",
+"group": "pending"
+},
+"x0715": {
+"label": "びっくりこしに手⏰",
+"group": "pending"
+},
+"x0716": {
+"label": "むむっほっぺ🏸",
+"group": "pending"
+},
+"x0717": {
+"label": "じーっほっぺ！・マフラー",
+"group": "pending"
+},
+"x0718": {
+"label": "むむっこしに手💧",
+"group": "pending"
+},
+"x0719": {
+"label": "びっくりてをあわせ🏸",
+"group": "pending"
+},
+"x0720": {
+"label": "ほっこりばんざい❄",
+"group": "rest"
+},
+"x0721": {
+"label": "うるうるむねに手☂",
+"group": "rest"
+},
+"x0722": {
+"label": "うるうるきをつけZ",
+"group": "rest"
+},
+"x0723": {
+"label": "うるうるひろげて💧・マフラー",
+"group": "rest"
+},
+"x0724": {
+"label": "ふらふらひろげて🍙・マフラー",
+"group": "rest"
+},
+"x0725": {
+"label": "えーんばんざい🍁",
+"group": "rest"
+},
+"x0726": {
+"label": "ほっこりひろげて💧",
+"group": "rest"
+},
+"x0727": {
+"label": "ねむねむきをつけ☂・マフラー",
+"group": "rest"
+},
+"x0728": {
+"label": "すやすやかんがえ🍁",
+"group": "rest"
+},
+"x0729": {
+"label": "ほっこりむねに手☆・マフラー",
+"group": "rest"
+},
+"x0730": {
+"label": "うるうるかおかくし☾・マフラー",
+"group": "rest"
+},
+"x0731": {
+"label": "ほっこりうでぐみ💧・マフラー",
+"group": "rest"
+},
+"x0732": {
+"label": "ふらふらばんざいZ",
+"group": "rest"
+},
+"x0733": {
+"label": "えーんくちもとZ",
+"group": "rest"
+},
+"x0734": {
+"label": "ねむねむかんがえ☆・マフラー",
+"group": "rest"
+},
+"x0735": {
+"label": "ほっこりきをつけ☁",
+"group": "rest"
+},
+"x0736": {
+"label": "うるうるばんざい☁",
+"group": "rest"
+},
+"x0737": {
+"label": "すやすやばんざい☆",
+"group": "rest"
+},
+"x0738": {
+"label": "ねむねむかおかくし☆",
+"group": "rest"
+},
+"x0739": {
+"label": "うるうるうでぐみ☁",
+"group": "rest"
+},
+"x0740": {
+"label": "ねむねむうでぐみ☂",
+"group": "rest"
+},
+"x0741": {
+"label": "ふらふらかんがえ☂",
+"group": "rest"
+},
+"x0742": {
+"label": "すやすやうでぐみ🍁",
+"group": "rest"
+},
+"x0743": {
+"label": "ねむねむむねに手🍁",
+"group": "rest"
+},
+"x0744": {
+"label": "うるうるくちもと☾・マフラー",
+"group": "rest"
+},
+"x0745": {
+"label": "えーんきをつけ🍙",
+"group": "rest"
+},
+"x0746": {
+"label": "すやすやむねに手☆",
+"group": "rest"
+},
+"x0747": {
+"label": "すやすやかおかくし☾",
+"group": "rest"
+},
+"x0748": {
+"label": "すやすやくちもと☁",
+"group": "rest"
+},
+"x0749": {
+"label": "ふらふらきをつけ☁・マフラー",
+"group": "rest"
+},
+"x0750": {
+"label": "すやすやひろげて☁",
+"group": "rest"
+},
+"x0751": {
+"label": "ふらふらくちもと☾",
+"group": "rest"
+},
+"x0752": {
+"label": "えーんかんがえ🍁・マフラー",
+"group": "rest"
+},
+"x0753": {
+"label": "ほっこりかおかくし🍙",
+"group": "rest"
+},
+"x0754": {
+"label": "ふらふらかおかくし💧・マフラー",
+"group": "rest"
+},
+"x0755": {
+"label": "えーんむねに手☾",
+"group": "rest"
+},
+"x0756": {
+"label": "うるうるかんがえ☂",
+"group": "rest"
+},
+"x0757": {
+"label": "えーんかおかくし💧",
+"group": "rest"
+},
+"x0758": {
+"label": "ふらふらうでぐみ💧",
+"group": "rest"
+},
+"x0759": {
+"label": "ふらふらむねに手☂・マフラー",
+"group": "rest"
+},
+"x0760": {
+"label": "すやすやきをつけ❄",
+"group": "rest"
+},
+"x0761": {
+"label": "ほっこりくちもと☆",
+"group": "rest"
+},
+"x0762": {
+"label": "えーんひろげて🍁",
+"group": "rest"
+},
+"x0763": {
+"label": "ねむねむばんざい💧",
+"group": "rest"
+},
+"x0764": {
+"label": "ほっこりかんがえ💧・マフラー",
+"group": "rest"
+},
+"x0765": {
+"label": "ねむねむくちもと☆・マフラー",
+"group": "rest"
+},
+"x0766": {
+"label": "ねむねむひろげて☾・マフラー",
+"group": "rest"
+},
+"x0767": {
+"label": "えーんうでぐみ☆",
+"group": "rest"
+},
+"x0768": {
+"label": "うるうるむねに手☆",
+"group": "rest"
+},
+"x0769": {
+"label": "ふらふらひろげてZ",
+"group": "rest"
+},
+"x0770": {
+"label": "すやすやかんがえ☁・マフラー",
+"group": "rest"
+},
+"x0771": {
+"label": "うるうるむねに手Z",
+"group": "rest"
+},
+"x0772": {
+"label": "うるうるきをつけ☆",
+"group": "rest"
+},
+"x0773": {
+"label": "えーんくちもと🍙",
+"group": "rest"
+},
+"x0774": {
+"label": "うるうるくちもと❄",
+"group": "rest"
+},
+"x0775": {
+"label": "ほっこりうでぐみ🍙",
+"group": "rest"
+},
+"x0776": {
+"label": "ねむねむかんがえ☁",
+"group": "rest"
+},
+"x0777": {
+"label": "ねむねむきをつけ☾",
+"group": "rest"
+},
+"x0778": {
+"label": "ほっこりひろげて☾",
+"group": "rest"
+},
+"x0779": {
+"label": "すやすやばんざい☁",
+"group": "rest"
+},
+"x0780": {
+"label": "うるうるひろげて☆",
+"group": "rest"
+},
+"x0781": {
+"label": "ほっこりきをつけ💧",
+"group": "rest"
+},
+"x0782": {
+"label": "ほっこりばんざい🍁",
+"group": "rest"
+},
+"x0783": {
+"label": "うるうるうでぐみ☂",
+"group": "rest"
+},
+"x0784": {
+"label": "すやすやばんざい❄",
+"group": "rest"
+},
+"x0785": {
+"label": "ふらふらきをつけ🍁・マフラー",
+"group": "rest"
+},
+"x0786": {
+"label": "ふらふらきをつけ☂",
+"group": "rest"
+},
+"x0787": {
+"label": "ふらふらかおかくし☾",
+"group": "rest"
+},
+"x0788": {
+"label": "ねむねむかんがえZ",
+"group": "rest"
+},
+"x0789": {
+"label": "うるうるきをつけ🍙",
+"group": "rest"
+},
+"x0790": {
+"label": "えーんきをつけ❄・マフラー",
+"group": "rest"
+},
+"x0791": {
+"label": "すやすやかおかくし❄",
+"group": "rest"
+},
+"x0792": {
+"label": "ふらふらばんざい🍙",
+"group": "rest"
+},
+"x0793": {
+"label": "ねむねむかんがえ❄・マフラー",
+"group": "rest"
+},
+"x0794": {
+"label": "すやすやきをつけ☂・マフラー",
+"group": "rest"
+},
+"x0795": {
+"label": "すやすやひろげて☾",
+"group": "rest"
+},
+"x0796": {
+"label": "ねむねむむねに手☂",
+"group": "rest"
+},
+"x0797": {
+"label": "うるうるばんざい💧",
+"group": "rest"
+},
+"x0798": {
+"label": "ねむねむかんがえ🍁",
+"group": "rest"
+},
+"x0799": {
+"label": "すやすやむねに手🍁",
+"group": "rest"
+},
+"x0800": {
+"label": "ほっこりきをつけ☾",
+"group": "rest"
+},
+"x0801": {
+"label": "ふらふらばんざい❄",
+"group": "rest"
+},
+"x0802": {
+"label": "すやすやくちもと☾",
+"group": "rest"
+},
+"x0803": {
+"label": "すやすやばんざい☂",
+"group": "rest"
+},
+"x0804": {
+"label": "ふらふらばんざい☾",
+"group": "rest"
+},
+"x0805": {
+"label": "ふらふらひろげて☁・マフラー",
+"group": "rest"
+},
+"x0806": {
+"label": "すやすやかおかくしZ",
+"group": "rest"
+},
+"x0807": {
+"label": "うるうるうでぐみZ",
+"group": "rest"
+},
+"x0808": {
+"label": "うるうるむねに手❄",
+"group": "rest"
+},
+"x0809": {
+"label": "ねむねむきをつけ🍁・マフラー",
+"group": "rest"
+},
+"x0810": {
+"label": "ほっこりばんざいZ",
+"group": "rest"
+},
+"x0811": {
+"label": "ほっこりきをつけ🍁・マフラー",
+"group": "rest"
+},
+"x0812": {
+"label": "ふらふらかんがえ☁・マフラー",
+"group": "rest"
+},
+"x0813": {
+"label": "うるうるかんがえ☾",
+"group": "rest"
+},
+"x0814": {
+"label": "すやすやくちもと🍁・マフラー",
+"group": "rest"
+},
+"x0815": {
+"label": "うるうるきをつけ☁",
+"group": "rest"
+},
+"x0816": {
+"label": "ふらふらきをつけ☆",
+"group": "rest"
+},
+"x0817": {
+"label": "すやすやばんざい🍙",
+"group": "rest"
+},
+"x0818": {
+"label": "すやすやひろげて🍙",
+"group": "rest"
+},
+"x0819": {
+"label": "うるうるきをつけ☾・マフラー",
+"group": "rest"
+},
+"x0820": {
+"label": "うるうるむねに手☾・マフラー",
+"group": "rest"
+},
+"x0821": {
+"label": "ねむねむかおかくし❄・マフラー",
+"group": "rest"
+},
+"x0822": {
+"label": "ほっこりくちもと☁",
+"group": "rest"
+},
+"x0823": {
+"label": "うるうるくちもと💧",
+"group": "rest"
+},
+"x0824": {
+"label": "ねむねむむねに手🍙・マフラー",
+"group": "rest"
+},
+"x0825": {
+"label": "えーんくちもと☆",
+"group": "rest"
+},
+"x0826": {
+"label": "ほっこりばんざい☆",
+"group": "rest"
+},
+"x0827": {
+"label": "ほっこりひろげてZ",
+"group": "rest"
+},
+"x0828": {
+"label": "ねむねむばんざい☾",
+"group": "rest"
+},
+"x0829": {
+"label": "ほっこりひろげて🍙",
+"group": "rest"
+},
+"x0830": {
+"label": "うるうるきをつけ❄",
+"group": "rest"
+},
+"x0831": {
+"label": "ふらふらくちもとZ・マフラー",
+"group": "rest"
+},
+"x0832": {
+"label": "えーんばんざいZ",
+"group": "rest"
+},
+"x0833": {
+"label": "ねむねむむねに手💧",
+"group": "rest"
+},
+"x0834": {
+"label": "うるうるばんざい☆",
+"group": "rest"
+},
+"x0835": {
+"label": "すやすやうでぐみ☂・マフラー",
+"group": "rest"
+},
+"x0836": {
+"label": "えーんかんがえ☂",
+"group": "rest"
+},
+"x0837": {
+"label": "えーんかんがえ❄",
+"group": "rest"
+},
+"x0838": {
+"label": "えーんばんざい☾",
+"group": "rest"
+},
+"x0839": {
+"label": "うるうるひろげて☾",
+"group": "rest"
+},
+"x0840": {
+"label": "えーんきをつけ💧",
+"group": "rest"
+},
+"x0841": {
+"label": "ほっこりくちもと🍁",
+"group": "rest"
+},
+"x0842": {
+"label": "すやすやかおかくし☂・マフラー",
+"group": "rest"
+},
+"x0843": {
+"label": "すやすやばんざいZ",
+"group": "rest"
+},
+"x0844": {
+"label": "ふらふらきをつけ❄",
+"group": "rest"
+},
+"x0845": {
+"label": "ねむねむむねに手☁",
+"group": "rest"
+},
+"x0846": {
+"label": "すやすやむねに手❄",
+"group": "rest"
+},
+"x0847": {
+"label": "えーんばんざい☂",
+"group": "rest"
+},
+"x0848": {
+"label": "うるうるばんざい🍙",
+"group": "rest"
+},
+"x0849": {
+"label": "ねむねむかんがえ🍙・マフラー",
+"group": "rest"
+},
+"x0850": {
+"label": "すやすやくちもと💧・マフラー",
+"group": "rest"
+},
+"x0851": {
+"label": "すやすやひろげて🍁・マフラー",
+"group": "rest"
+},
+"x0852": {
+"label": "ねむねむむねに手☆",
+"group": "rest"
+},
+"x0853": {
+"label": "ほっこりばんざい💧",
+"group": "rest"
+},
+"x0854": {
+"label": "うるうるうでぐみ🍁",
+"group": "rest"
+},
+"x0855": {
+"label": "えーんむねに手Z・マフラー",
+"group": "rest"
+},
+"x0856": {
+"label": "えーんかおかくし☁・マフラー",
+"group": "rest"
+},
+"x0857": {
+"label": "えーんむねに手☆",
+"group": "rest"
+},
+"x0858": {
+"label": "えーんむねに手💧",
+"group": "rest"
+},
+"x0859": {
+"label": "えーんくちもと💧・マフラー",
+"group": "rest"
+},
+"x0860": {
+"label": "ねむねむかおかくし💧",
+"group": "rest"
+},
+"x0861": {
+"label": "えーんかんがえZ",
+"group": "rest"
+},
+"x0862": {
+"label": "ふらふらくちもと💧",
+"group": "rest"
+},
+"x0863": {
+"label": "えーんばんざい💧",
+"group": "rest"
+},
+"x0864": {
+"label": "ねむねむうでぐみ❄・マフラー",
+"group": "rest"
+},
+"x0865": {
+"label": "うるうるかおかくし☂",
+"group": "rest"
+},
+"x0866": {
+"label": "ふらふらくちもと❄",
+"group": "rest"
+},
+"x0867": {
+"label": "ほっこりむねに手🍁・マフラー",
+"group": "rest"
+},
+"x0868": {
+"label": "ねむねむばんざい🍙",
+"group": "rest"
+},
+"x0869": {
+"label": "ふらふらうでぐみ🍙",
+"group": "rest"
+},
+"x0870": {
+"label": "ねむねむくちもと☾",
+"group": "rest"
+},
+"x0871": {
+"label": "ふらふらかおかくし🍙",
+"group": "rest"
+},
+"x0872": {
+"label": "ふらふらむねに手🍙",
+"group": "rest"
+},
+"x0873": {
+"label": "ほっこりむねに手❄",
+"group": "rest"
+},
+"x0874": {
+"label": "うるうるかおかくし🍁・マフラー",
+"group": "rest"
+},
+"x0875": {
+"label": "ふらふらばんざい🍁",
+"group": "rest"
+},
+"x0876": {
+"label": "ねむねむかおかくし☁・マフラー",
+"group": "rest"
+},
+"x0877": {
+"label": "すやすやうでぐみ🍙・マフラー",
+"group": "rest"
+},
+"x0878": {
+"label": "ほっこりむねに手☾",
+"group": "rest"
+},
+"x0879": {
+"label": "すやすやひろげて☂・マフラー",
+"group": "rest"
+},
+"x0880": {
+"label": "ねむねむかおかくし🍁・マフラー",
+"group": "rest"
+},
+"x0881": {
+"label": "ふらふらひろげて☾",
+"group": "rest"
+},
+"x0882": {
+"label": "うるうるくちもと🍙",
+"group": "rest"
+},
+"x0883": {
+"label": "ねむねむうでぐみ🍁",
+"group": "rest"
+},
+"x0884": {
+"label": "すやすやかんがえ💧",
+"group": "rest"
+},
+"x0885": {
+"label": "ほっこりくちもと☾",
+"group": "rest"
+},
+"x0886": {
+"label": "ねむねむくちもと☁",
+"group": "rest"
+},
+"x0887": {
+"label": "ほっこりかおかくしZ・マフラー",
+"group": "rest"
+},
+"x0888": {
+"label": "すやすやくちもと☂",
+"group": "rest"
+},
+"x0889": {
+"label": "ほっこりきをつけ☂",
+"group": "rest"
+},
+"x0890": {
+"label": "うるうるうでぐみ❄",
+"group": "rest"
+},
+"x0891": {
+"label": "すやすやむねに手Z・マフラー",
+"group": "rest"
+},
+"x0892": {
+"label": "うるうるむねに手💧・マフラー",
+"group": "rest"
+},
+"x0893": {
+"label": "ほっこりくちもと☂",
+"group": "rest"
+},
+"x0894": {
+"label": "ふらふらうでぐみ☆・マフラー",
+"group": "rest"
+},
+"x0895": {
+"label": "えーんくちもと☂",
+"group": "rest"
+},
+"x0896": {
+"label": "ほっこりむねに手💧・マフラー",
+"group": "rest"
+},
+"x0897": {
+"label": "えーんむねに手☂・マフラー",
+"group": "rest"
+},
+"x0898": {
+"label": "ねむねむくちもと☂",
+"group": "rest"
+},
+"x0899": {
+"label": "すやすやくちもと🍙",
+"group": "rest"
+},
+"x0900": {
+"label": "うるうるかんがえ🍁",
+"group": "rest"
 }
 }
