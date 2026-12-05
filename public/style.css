@@ -321,3 +321,8 @@ input{font:inherit}
 .clip-adj-row span{flex:1.6;text-align:center;font-size:12px;font-weight:800;white-space:nowrap}
 .clip-ok{border:0;background:transparent;color:#fff;font-size:12px;font-weight:800;text-decoration:underline;padding:2px}
 .player.has-video .fig-video{width:min(88vw,420px,calc((100dvh - 500px) * 16 / 9))}
+
+/* コソ練ライオン */
+.mascot{width:84px;height:84px;flex:none;filter:grayscale(.15);transition:.3s}
+.mascot.on{filter:none;animation:pop .6s}
+.big-mascot{width:150px;height:150px;animation:pop .6s}
