@@ -2,7 +2,7 @@
 # 体は「緑のふち取りレイヤー → 白の塗りレイヤー」の2回描きで、腕・胴・足をひと続きのシルエットにしている
 import math, random, json
 G, GD, INK, PINK, Y, CREAM = '#2f9e44', '#1e6b2c', '#1e5a28', '#f4a3a8', '#f5c400', '#f3f8f0'
-OUT = 4.2   # ふち取りの太さ
+OUT = 2.8   # ふち取りの太さ
 
 def mane(cx, cy, seed=3, spiky=1.0):
     random.seed(seed); pts = []; n = 18
@@ -69,36 +69,62 @@ def head(cx=100, cy=80, eyes=('open', 'open'), m='w', tilt=0, sc=0.76, blush=.7,
     return s + '</g>'
 
 # ---- 体（ふち→塗り の2回描き）----
+_CLIP = [0]
+def _qsub(p0, p1, p2, t0, t1):
+    # 2次ベジェの t0〜t1 部分を取り出す
+    def at(t): return tuple((1-t)**2*p0[i] + 2*(1-t)*t*p1[i] + t*t*p2[i] for i in (0, 1))
+    def ctrl(ta, tb):   # 区間の制御点
+        return tuple((1-ta)*(1-tb)*p0[i] + ((1-ta)*tb + ta*(1-tb))*p1[i] + ta*tb*p2[i] for i in (0, 1))
+    a, c, e = at(t0), ctrl(t0, t1), at(t1)
+    return f'M{a[0]:.1f} {a[1]:.1f} Q{c[0]:.1f} {c[1]:.1f} {e[0]:.1f} {e[1]:.1f}'
+
+# ---- 体（線画風：洋梨型の胴、ぷっくりした腕、細めの線。ふち→塗り の2回描きで1つのシルエットに）----
 class Body:
-    def __init__(s): s.parts = []         # (kind, args)
+    def __init__(s): s.parts = []; s.tor = None
     def torso(s, cx=100, cy=150, w=34, h=30, lean=0):
-        d = (f'M{cx-w} {cy+h*.35} C{cx-w-2} {cy-h*.6} {cx-w*.55+lean} {cy-h} {cx+lean} {cy-h} '
-             f'C{cx+w*.55+lean} {cy-h} {cx+w+2} {cy-h*.6} {cx+w} {cy+h*.35} C{cx+w*.8} {cy+h*1.05} {cx-w*.8} {cy+h*1.05} {cx-w} {cy+h*.35}Z')
-        s.parts.append(('path', d)); s.belly = (cx + lean * .3, cy + 6, w * .55, h * .55); return s
+        t, l = cy - h * 1.2, lean          # 首は細く、おしりは丸く大きく
+        d = (f'M{cx-w*.38+l} {t} C{cx-w*.55+l*.8} {cy-h*.5} {cx-w*1.08} {cy} {cx-w*1.04} {cy+h*.6} '
+             f'C{cx-w} {cy+h*1.12} {cx-w*.5} {cy+h*1.2} {cx} {cy+h*1.2} C{cx+w*.5} {cy+h*1.2} {cx+w} {cy+h*1.12} {cx+w*1.04} {cy+h*.6} '
+             f'C{cx+w*1.08} {cy} {cx+w*.55+l*.8} {cy-h*.5} {cx+w*.38+l} {t}Z')
+        s.parts.append(('path', d)); s.tor = d; return s
     def limb(s, x1, y1, cx, cy, x2, y2, w=14, paw=9.5):
-        s.parts.append(('limb', (f'M{x1} {y1} Q{cx} {cy} {x2} {y2}', w))); s.parts.append(('circle', (x2, y2, paw))); return s
+        p0, p1, p2 = (x1, y1), (cx, cy), (x2, y2)
+        s.parts.append(('limb', (f'M{x1} {y1} Q{cx} {cy} {x2} {y2}', w, p0, p1, p2, paw)))
+        if paw: s.parts.append(('circle', (x2, y2, paw)))
+        return s
     def foot(s, x, y, rx=13, ry=8, rot=0):
-        s.parts.append(('ellipse', (x, y, rx, ry, rot))); return s
+        s.parts.append(('ellipse', (x, y, rx + 3, ry - 1, rot))); return s
     def tail(s, x1, y1, cx, cy, x2, y2):
         s.tailp = (f'M{x1} {y1} Q{cx} {cy} {x2} {y2}', x2, y2); return s
     def svg(s):
         out = ''
         if getattr(s, 'tailp', None):
             d, x, y = s.tailp
-            out += f'<path d="{d}" fill="none" stroke="{GD}" stroke-width="5" stroke-linecap="round"/><path d="M{x} {y} m-7 -2 q4 -10 10 -6 q8 2 4 10 q-6 6 -14 -4z" fill="{G}" stroke="{GD}" stroke-width="2.2"/>'
+            out += f'<path d="{d}" fill="none" stroke="{GD}" stroke-width="3.2" stroke-linecap="round"/><path d="M{x} {y} m-7 -2 q4 -10 10 -6 q8 2 4 10 q-6 6 -14 -4z" fill="{G}" stroke="{GD}" stroke-width="2.2"/>'
         def layer(stroke):
-            o = ''
+            o = ''; c = GD if stroke else '#fff'; e = OUT * 2 if stroke else 0
             for k, a in s.parts:
-                if k == 'path': o += f'<path d="{a}" fill="#fff" stroke="{GD if stroke else "#fff"}" stroke-width="{OUT*2 if stroke else 0}" stroke-linejoin="round"/>'
-                if k == 'limb': o += f'<path d="{a[0]}" fill="none" stroke="{GD if stroke else "#fff"}" stroke-width="{a[1] + (OUT*2 if stroke else 0)}" stroke-linecap="round"/>'
-                if k == 'circle': o += f'<circle cx="{a[0]}" cy="{a[1]}" r="{a[2] + (OUT if stroke else 0)}" fill="{GD if stroke else "#fff"}"/>'
-                if k == 'ellipse': o += f'<ellipse cx="{a[0]}" cy="{a[1]}" rx="{a[2] + (OUT if stroke else 0)}" ry="{a[3] + (OUT if stroke else 0)}" transform="rotate({a[4]} {a[0]} {a[1]})" fill="{GD if stroke else "#fff"}"/>'
+                if k == 'path': o += f'<path d="{a}" fill="{c}" stroke="{c}" stroke-width="{e}" stroke-linejoin="round"/>'
+                if k == 'limb':
+                    o += f'<path d="{a[0]}" fill="none" stroke="{c}" stroke-width="{a[1] + e}" stroke-linecap="round"/>'
+                    o += f'<path d="{_qsub(a[2], a[3], a[4], 0, .5)}" fill="none" stroke="{c}" stroke-width="{a[1] + 4 + e}" stroke-linecap="round"/>'   # 付け根をぷっくり
+                if k == 'circle': o += f'<circle cx="{a[0]}" cy="{a[1]}" r="{a[2] + (OUT if stroke else 0)}" fill="{c}"/>'
+                if k == 'ellipse': o += f'<ellipse cx="{a[0]}" cy="{a[1]}" rx="{a[2] + (OUT if stroke else 0)}" ry="{a[3] + (OUT if stroke else 0)}" transform="rotate({a[4]} {a[0]} {a[1]})" fill="{c}"/>'
             return o
         out += layer(True) + layer(False)
-        if getattr(s, 'belly', None):
-            x, y, rx, ry = s.belly; out += f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" fill="{CREAM}"/>'
-        for k, a in s.parts:       # 肉球の指線
-            if k == 'circle': out += f'<path d="M{a[0]-3} {a[1]-1} v3 M{a[0]+3} {a[1]-1} v3" stroke="{GD}" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>'
+        # 胴に重なる腕・手は、胴の中だけ輪郭を描く（肩の付け根は線を出さない）
+        if s.tor:
+            _CLIP[0] += 1; cid = f'tc{_CLIP[0]}'
+            inner = ''
+            for k, a in s.parts:
+                if k == 'limb':
+                    sub = _qsub(a[2], a[3], a[4], .42, 1)
+                    inner += f'<path d="{sub}" fill="none" stroke="{GD}" stroke-width="{a[1] + OUT*1.6}" stroke-linecap="butt"/><path d="{sub}" fill="none" stroke="#fff" stroke-width="{a[1]}" stroke-linecap="round"/>'
+                    if a[5]: inner += f'<circle cx="{a[4][0]}" cy="{a[4][1]}" r="{a[5] + OUT*.8}" fill="{GD}"/><circle cx="{a[4][0]}" cy="{a[4][1]}" r="{a[5]}" fill="#fff"/>'
+            if inner: out += f'<clipPath id="{cid}"><path d="{s.tor}"/></clipPath><g clip-path="url(#{cid})">{inner}</g>'
+        for k, a in s.parts:       # 肉球・足の指線
+            if k == 'circle': out += f'<path d="M{a[0]-3} {a[1]-1} v3 M{a[0]+3} {a[1]-1} v3" stroke="{GD}" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>'
+            if k == 'ellipse': out += f'<path d="M{a[0]-5} {a[1]-3} v5 M{a[0]+5} {a[1]-3} v5" stroke="{GD}" stroke-width="1.6" stroke-linecap="round" transform="rotate({a[4]} {a[0]} {a[1]})"/>'
         return out
 
 def std(lean=0, tail=True, feet=True):
