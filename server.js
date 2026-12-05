@@ -258,36 +258,125 @@ const userPath = /^\/api\/users\/([a-z0-9_-]{3,20})(\/[a-z]+(?:\/[a-z]+)?)?$/;
 const newId = () => 'u' + crypto.randomBytes(4).toString('hex');
 const sha = v => crypto.createHash('sha256').update(String(v)).digest('hex');
 
+// ---- Android（KWGT）用ウィジェット画像：iPhone版（widget.js）と同じ見た目を SVG で組んで PNG にする ----
+let posesCache = null;
+function poseGroups() {
+  if (posesCache) return posesCache;
+  const g = { done: [], pending: [], rest: [] };
+  try {
+    const m = JSON.parse(fs.readFileSync(path.join(__dirname, 'public', 'mascot', 'poses.json'), 'utf8'));
+    for (const [k, v] of Object.entries(m)) { if (k === 'trophy') continue; const gr = v.group === 'hello' ? 'pending' : v.group; if (g[gr]) g[gr].push(k); }
+  } catch (e) {}
+  if (!g.done.length) Object.assign(g, { done: ['cheer'], pending: ['worried'], rest: ['sleep'] });
+  return (posesCache = g);
+}
+const xmlEsc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+async function widgetPng(data, size) {
+  const sharp = require('sharp');
+  const fam = ['small', 'medium', 'large'].includes(size) ? size : 'medium';
+  const me = data.me, st = me.streak, done = me.today, G = poseGroups();
+  let h = 0; for (const c of data.day + me.name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const pick = a => a[h % a.length];
+  const pose = done ? (st > 0 && st % 7 === 0 ? 'trophy' : pick(G.done)) : st > 0 ? pick(G.pending) : pick(G.rest);
+  const theme = ['trophy'].includes(pose) ? ['#ff9600', '#e03131'] : done ? ['#58cc02', '#2f9e44'] : st > 0 ? ['#6a2bb5', '#e0825a'] : ['#0b1a5c', '#2643c8'];
+  const msg = done ? (pose === 'trophy' ? `${st}日達成！すごい！` : '今日もナイス！') : st > 0 ? `今日やれば ${st + 1}日！` : '今日から始めよう';
+  let lion = '';
+  try { lion = 'data:image/png;base64,' + fs.readFileSync(path.join(__dirname, 'public', 'mascot', pose + '.png')).toString('base64'); } catch (e) {}
+  const W = fam === 'small' ? 400 : 800, H = fam === 'small' ? 400 : fam === 'large' ? 840 : 376;
+  const F = `font-family="Noto Sans CJK JP, Noto Sans JP, Noto Sans CJK SC, sans-serif" font-weight="700"`;
+  const flame = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -24 C14 -10 22 0 22 12 C22 26 12 34 0 34 C-12 34 -22 26 -22 12 C-22 2 -14 -6 -8 -12 C-6 -4 -2 0 2 0 C6 -8 4 -16 0 -24Z" fill="#ff9600"/><path d="M0 8 C8 14 10 20 10 24 C10 30 6 34 0 34 C-6 34 -10 30 -10 24 C-10 18 -4 14 0 8Z" fill="#ffd43b"/></g>`;
+  const gold = '#ffd43b', soft = 'rgba(255,255,255,.85)';
+  let o = `<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${theme[0]}"/><stop offset="1" stop-color="${theme[1]}"/></linearGradient></defs>`;
+  o += `<rect width="${W}" height="${H}" rx="${fam === 'small' ? 44 : 48}" fill="url(#bg)"/>`;
+  if (fam === 'small') {
+    o += flame(52, 62, 1.2) + `<text x="88" y="92" font-size="64" ${F} fill="${done ? gold : '#fff'}">${st}日</text>`;
+    o += `<text x="28" y="136" font-size="24" ${F} fill="${soft}">${xmlEsc(msg)}</text>`;
+    if (lion) o += `<image href="${lion}" x="150" y="150" width="240" height="240"/>`;
+    const days = me.week.slice(-4);
+    days.forEach((x, i) => {
+      const cx = 40, cy = 186 + i * 52;
+      o += `<text x="${cx - 26}" y="${cy + 8}" font-size="20" ${F} fill="#fff">${x.d}</text>`;
+      o += `<circle cx="${cx + 18}" cy="${cy}" r="18" fill="${x.done ? '#ff9600' : 'rgba(0,0,0,.22)'}" ${i === days.length - 1 && !x.done ? `stroke="${gold}" stroke-width="3"` : ''}/>`;
+      if (x.done) o += `<path d="M${cx + 10} ${cy} l6 6 l11 -12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    });
+  } else {
+    o += flame(64, 70, 1.5) + `<text x="104" y="104" font-size="78" ${F} fill="${done ? gold : '#fff'}">${st}日</text>`;
+    o += `<text x="36" y="158" font-size="30" ${F} fill="${soft}">${xmlEsc(msg)}</text>`;
+    me.week.forEach((x, i) => {
+      const cx = 64 + i * 66, cy = 270;
+      o += `<text x="${cx}" y="226" font-size="22" ${F} fill="#fff" text-anchor="middle">${x.d}</text>`;
+      o += `<circle cx="${cx}" cy="${cy}" r="25" fill="${x.done ? '#ff9600' : 'rgba(0,0,0,.22)'}" ${i === 6 && !x.done ? `stroke="${gold}" stroke-width="4"` : ''}/>`;
+      if (x.done) o += `<path d="M${cx - 11} ${cy} l8 8 l14 -16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    });
+    if (lion) o += `<image href="${lion}" x="530" y="66" width="260" height="260"/>`;
+    if (fam === 'large') {
+      let y = 400;
+      if (data.menus && data.menus.length) {
+        o += `<text x="36" y="${y}" font-size="22" ${F} fill="${soft}">よく使うメニュー</text>`; y += 16;
+        data.menus.slice(0, 3).forEach((m, i) => {
+          const x = 36 + i * 248;
+          o += `<rect x="${x}" y="${y}" width="232" height="92" rx="22" fill="rgba(255,255,255,.2)"/>`;
+          o += `<text x="${x + 18}" y="${y + 38}" font-size="20" ${F} fill="${gold}">▶</text>`;
+          const nm = [...m.name]; const l1 = nm.slice(0, 9).join(''), l2 = nm.length > 9 ? nm.slice(9, 17).join('') + (nm.length > 17 ? '…' : '') : '';
+          o += `<text x="${x + 18}" y="${y + 66}" font-size="24" ${F} fill="#fff">${xmlEsc(l2 ? l1 : m.name)}</text>`;
+          if (l2) o += `<text x="${x + 18}" y="${y + 86}" font-size="18" ${F} fill="${soft}">${xmlEsc(l2)}</text>`;
+        });
+        y += 132;
+      }
+      if (data.others && data.others.length) {
+        o += `<text x="36" y="${y}" font-size="22" ${F} fill="${soft}">みんな</text>`; y += 44;
+        data.others.slice(0, data.menus && data.menus.length ? 3 : 4).forEach(x => {
+          o += `<text x="36" y="${y}" font-size="30" ${F} fill="#fff">${xmlEsc(x.name.slice(0, 12))}</text>`;
+          o += `<text x="560" y="${y}" font-size="24" ${F} fill="${x.today ? gold : soft}" text-anchor="end">${x.today ? '✓今日済' : '—'}</text>`;
+          o += flame(640, y - 14, .7) + `<text x="664" y="${y}" font-size="28" ${F} fill="${gold}">${x.streak}</text>`;
+          y += 52;
+        });
+      }
+    }
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${o}</svg>`;
+  return sharp(Buffer.from(svg)).png().toBuffer();
+}
+
+async function widgetInfo(id) {
+  const users = await store.listUsers();
+  const me = users.find(u => u.id === id);
+  if (!me) throw new HttpError(404, 'アカウントが見つかりません');
+  const { day } = tzNow();
+  const shift = (k, n) => { const d = new Date(k + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  const info = u => {
+    const days = new Set((u.summary && u.summary.days) || []);
+    let k = days.has(day) ? day : shift(day, -1), n = 0;
+    while (days.has(k)) { n++; k = shift(k, -1); }
+    return { name: u.name, streak: n, today: days.has(day) };
+  };
+  const week = [...Array(7)].map((_, i) => { const k = shift(day, i - 6); return { d: '日月火水木金土'[new Date(k + 'T00:00:00Z').getUTCDay()], done: new Set((me.summary && me.summary.days) || []).has(k) }; });
+  const others = users.filter(u => u.id !== me.id).sort((a, b) => ((b.summary && b.summary.lastAt) || 0) - ((a.summary && a.summary.lastAt) || 0)).slice(0, 4).map(info);
+  // 最近よく使うメニュー（直近40回を新しいほど重く数えて上位3つ。今もあるメニューだけ）
+  const data = (await store.getData(me.id).catch(() => null)) || {};
+  const progs = new Map((Array.isArray(data.programs) ? data.programs : []).map(x => [x.id, x]));
+  const score = new Map();
+  (Array.isArray(data.history) ? data.history : []).slice(-40).reverse().forEach((h, i) => {
+    if (progs.has(h.programId)) score.set(h.programId, (score.get(h.programId) || 0) + 1 / (1 + i * 0.15));
+  });
+  const menus = [...score].sort((a, b) => b[1] - a[1]).slice(0, 3)
+    .map(([id]) => ({ id, name: progs.get(id).name, video: !!progs.get(id).video }));
+  return { me: { ...info(me), week }, others, day, menus };
+}
+
 async function api(req, res, url) {
   const p = url.pathname, M = req.method;
   if (!store) throw new HttpError(503, '保存先が設定されていません。Cloud Run の環境変数 BUCKET に Cloud Storage のバケット名を設定してください');
 
   // ホーム画面ウィジェット（Scriptable）用：自分の連続日数・今日済み・今週と、ほかのメンバーの状況
   const wm = p.match(/^\/api\/widget\/([\w-]{1,40})$/);
-  if (wm && M === 'GET') {
-    const users = await store.listUsers();
-    const me = users.find(u => u.id === wm[1]);
-    if (!me) throw new HttpError(404, 'アカウントが見つかりません');
-    const { day } = tzNow();
-    const shift = (k, n) => { const d = new Date(k + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-    const info = u => {
-      const days = new Set((u.summary && u.summary.days) || []);
-      let k = days.has(day) ? day : shift(day, -1), n = 0;
-      while (days.has(k)) { n++; k = shift(k, -1); }
-      return { name: u.name, streak: n, today: days.has(day) };
-    };
-    const week = [...Array(7)].map((_, i) => { const k = shift(day, i - 6); return { d: '日月火水木金土'[new Date(k + 'T00:00:00Z').getUTCDay()], done: new Set((me.summary && me.summary.days) || []).has(k) }; });
-    const others = users.filter(u => u.id !== me.id).sort((a, b) => ((b.summary && b.summary.lastAt) || 0) - ((a.summary && a.summary.lastAt) || 0)).slice(0, 4).map(info);
-    // 最近よく使うメニュー（直近40回を新しいほど重く数えて上位3つ。今もあるメニューだけ）
-    const data = (await store.getData(me.id).catch(() => null)) || {};
-    const progs = new Map((Array.isArray(data.programs) ? data.programs : []).map(x => [x.id, x]));
-    const score = new Map();
-    (Array.isArray(data.history) ? data.history : []).slice(-40).reverse().forEach((h, i) => {
-      if (progs.has(h.programId)) score.set(h.programId, (score.get(h.programId) || 0) + 1 / (1 + i * 0.15));
-    });
-    const menus = [...score].sort((a, b) => b[1] - a[1]).slice(0, 3)
-      .map(([id]) => ({ id, name: progs.get(id).name, video: !!progs.get(id).video }));
-    return send(res, 200, { me: { ...info(me), week }, others, day, menus });
+  if (wm && M === 'GET') return send(res, 200, await widgetInfo(wm[1]));
+  // Android（KWGT）用：同じ内容を1枚の画像にして返す。?size=small|medium|large
+  const wp = p.match(/^\/api\/widget\/([\w-]{1,40})\.png$/);
+  if (wp && M === 'GET') {
+    const png = await widgetPng(await widgetInfo(wp[1]), url.searchParams.get('size'));
+    res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' });
+    return res.end(png);
   }
 
   // アカウント一覧
