@@ -228,6 +228,14 @@ const practiceNow = () => new Date(Date.now() - 3600 * 1000);
 const dayKey = (d = practiceNow()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const doneDays = () => new Set(db.history.map(h => h.day));
+// コソ練ライオンの表情：今日やった／連続がかかってる／0日 で選ぶ（同じ日は同じ絵）
+const LION = { done: ['cheer', 'clap', 'thumbsup', 'love', 'dance', 'smash', 'fire'], pending: ['worried', 'think', 'remind', 'pout', 'surprise'], rest: ['sleep', 'sad', 'tired'] };
+function lionFor(done, st) {
+  const k = dayKey() + (session && session.id || ''); let h = 0;
+  for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const arr = done ? LION.done : st > 0 ? LION.pending : LION.rest;
+  return done && st > 0 && st % 7 === 0 ? 'trophy' : arr[h % arr.length];
+}
 function streak(s = doneDays()) {
   let d = practiceNow();
   if (!s.has(dayKey(d))) d = addDays(d, -1);   // 今日まだでも昨日までの連続は維持
@@ -459,7 +467,7 @@ function renderHome() {
     <div class="top"><h1 class="brand"><img src="icon-192.png" alt="" width="34" height="34">KOSO REN <span>TRAINING</span></h1>
       ${online() ? `<button class="me-chip" data-act="switch-acct" aria-label="${esc(session.name)}（アカウント切り替え）">${avatar(session, false, true)}<span class="chip-name">${esc(session.name)}</span><span id="sync" class="sync">☁</span></button>` : `<button class="me-chip" data-act="switch-acct">アカウント</button>`}</div>
     <div class="card streak">
-      <img class="mascot ${doneToday ? 'on' : ''}" src="mascot/${doneToday ? 'cheer' : st > 0 ? 'worried' : 'sleep'}.svg" alt="">
+      <img class="mascot ${doneToday ? 'on' : ''}" src="mascot/${lionFor(doneToday, st)}.svg" alt="">
       <div><div class="streak-num">${st}<small>日連続</small></div><div class="streak-msg">${msg}</div></div>
     </div>
     <div class="card week">${week}</div>
@@ -1090,7 +1098,7 @@ function renderDone() {
   const st = streak(), d = lastDone || { name: '', sec: 0, items: 0, newDay: false };
   app.innerHTML = `
     <div class="done">
-      <img class="big-mascot" src="mascot/${d.newDay && st % 7 === 0 ? 'smash' : 'cheer'}.svg" alt="">
+      <img class="big-mascot" src="mascot/${d.newDay && st % 7 === 0 ? 'trophy' : LION.done[Math.floor(Math.random() * LION.done.length)]}.svg" alt="">
       <h2>${d.newDay ? `${st}日連続 達成！` : 'トレーニング完了！'}</h2>
       <div class="muted">${d.newDay ? (st === 1 ? '連続記録スタート！明日も続けよう' : '連続記録を更新しました') : `今日も${st}日連続をキープ中`}</div>
       <div class="stats">
