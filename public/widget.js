@@ -11,14 +11,15 @@ const data = await cached(`data-${ID}.json`, () => new Request(`${BASE}/api/widg
 const fam = config.widgetFamily || 'medium';
 const me = data && data.me;
 const st = me ? me.streak : 0, done = !!(me && me.today);
-const pose = !me ? 'sleep' : done ? (st > 0 && st % 7 === 0 ? 'smash' : 'cheer') : st > 0 ? 'worried' : 'sleep';
+// その日の状況で表情を選ぶ（同じ日は同じ絵）
+const POSES = { done: ['cheer', 'clap', 'thumbsup', 'love', 'dance', 'smash', 'fire'], pending: ['worried', 'think', 'remind', 'pout', 'surprise'], rest: ['sleep', 'sad', 'tired'] };
+const pick = (arr) => { const k = ((data && data.day) || '') + ID; let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0; return arr[h % arr.length]; };
+const pose = !me ? 'sleep' : done ? (st > 0 && st % 7 === 0 ? 'trophy' : pick(POSES.done)) : st > 0 ? pick(POSES.pending) : pick(POSES.rest);
 const img = await cached(`${pose}.png`, () => new Request(`${BASE}/mascot/${pose}.png`).loadImage(),
   (f, v) => fm.writeImage(f, v), f => fm.readImage(f));
 
-const THEME = {
-  cheer: ['#58cc02', '#2f9e44'], smash: ['#ff9600', '#e03131'],
-  worried: ['#6a2bb5', '#e0825a'], sleep: ['#0b1a5c', '#2643c8'],
-}[pose];
+const THEME = ['trophy', 'fire', 'smash'].includes(pose) ? ['#ff9600', '#e03131']
+  : done ? ['#58cc02', '#2f9e44'] : st > 0 ? ['#6a2bb5', '#e0825a'] : ['#0b1a5c', '#2643c8'];
 const w = new ListWidget();
 const g = new LinearGradient(); g.colors = THEME.map(c => new Color(c)); g.locations = [0, 1];
 g.startPoint = new Point(0, 0); g.endPoint = new Point(1, 1); w.backgroundGradient = g;
@@ -31,7 +32,7 @@ const txt = (st_, s, size, color, weight = 'heavy') => {
   t.textColor = color; t.lineLimit = 1; t.minimumScaleFactor = 0.5; return t;
 };
 const msg = !me ? '読み込めませんでした'
-  : done ? (pose === 'smash' ? `${st}日達成！すごい！` : '今日もナイス！')
+  : done ? (pose === 'trophy' ? `${st}日達成！すごい！` : '今日もナイス！')
   : st > 0 ? `今日やれば ${st + 1}日！` : '今日から始めよう';
 
 const row = w.addStack(); row.layoutHorizontally();

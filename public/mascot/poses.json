@@ -1,0 +1,98 @@
+{
+"cheer": {
+"label": "やった！",
+"group": "done"
+},
+"clap": {
+"label": "パチパチ",
+"group": "done"
+},
+"thumbsup": {
+"label": "グッド！",
+"group": "done"
+},
+"trophy": {
+"label": "チャンピオン",
+"group": "done"
+},
+"love": {
+"label": "だいすき",
+"group": "done"
+},
+"smash": {
+"label": "スマッシュ",
+"group": "done"
+},
+"fire": {
+"label": "もえてる",
+"group": "done"
+},
+"dance": {
+"label": "ノリノリ",
+"group": "done"
+},
+"wave": {
+"label": "やあ！",
+"group": "hello"
+},
+"run": {
+"label": "ダッシュ",
+"group": "hello"
+},
+"stretch": {
+"label": "のび〜",
+"group": "hello"
+},
+"sidestretch": {
+"label": "わき腹のび",
+"group": "hello"
+},
+"meditate": {
+"label": "しずかに",
+"group": "hello"
+},
+"lift": {
+"label": "きんトレ",
+"group": "hello"
+},
+"drink": {
+"label": "ごくごく",
+"group": "hello"
+},
+"serve": {
+"label": "サーブ",
+"group": "hello"
+},
+"worried": {
+"label": "おねがい…",
+"group": "pending"
+},
+"think": {
+"label": "うーん",
+"group": "pending"
+},
+"remind": {
+"label": "わすれてない？",
+"group": "pending"
+},
+"pout": {
+"label": "ぷんぷん",
+"group": "pending"
+},
+"tired": {
+"label": "へとへと",
+"group": "rest"
+},
+"sad": {
+"label": "しょんぼり",
+"group": "rest"
+},
+"sleep": {
+"label": "おやすみ",
+"group": "rest"
+},
+"surprise": {
+"label": "びっくり",
+"group": "pending"
+}
+}
