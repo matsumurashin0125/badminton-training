@@ -380,6 +380,94 @@ COMBOS = [
 for _n, _l, _g, _kw in COMBOS:
     P[_n] = (_l, _g, (lambda kw: (lambda: combo(**kw)))(_kw))
 
+# ===== 自動組み合わせで1000種類まで増やす =====
+ARM_JA = {'up': 'ガッツ', 'high': 'ばんざい', 'down': 'きをつけ', 'hips': 'こしに手', 'wave': 'ばいばい', 'waveL': 'はーい', 'flex': 'ちからこぶ',
+          'point': 'ゆびさし', 'open': 'りょうて', 'side': 'ひろげて'}
+FRONT_JA = {'chest': 'むねに手', 'clap': 'てをあわせ', 'cheeks': 'ほっぺ', 'mouth': 'くちもと', 'chin': 'かんがえ', 'eyes': 'かおかくし',
+            'arms': 'うでぐみ', 'salute': 'けいれい', 'peace': 'ピース'}
+FACE_JA = {'smile': 'にこにこ', 'wink': 'ウインク', 'joy': 'わーい', 'grin': 'ニッ', 'fierce': 'きりっ', 'calm': 'ほっこり', 'teary': 'うるうる',
+           'cry': 'えーん', 'wow': 'びっくり', 'angry': 'ぷんぷん', 'sleepy': 'ねむねむ', 'star': 'キラキラ', 'love': 'ラブ', 'dizzy': 'ふらふら',
+           'hmm': 'むむっ', 'shy': 'てれ', 'big': 'じーっ', 'snooze': 'すやすや'}
+GFACE = {'done': ['smile', 'wink', 'joy', 'grin', 'star', 'love', 'shy', 'fierce'],
+         'hello': ['smile', 'wink', 'joy', 'grin', 'fierce', 'big', 'calm'],
+         'pending': ['teary', 'wow', 'angry', 'hmm', 'big', 'cry', 'shy'],
+         'rest': ['sleepy', 'snooze', 'calm', 'dizzy', 'cry', 'teary']}
+GARMS = {'done': ['up', 'high', 'hips', 'flex', 'open', 'wave', 'waveL', 'point', ('down', 'peace'), ('down', 'clap'), ('down', 'chest'), ('down', 'cheeks')],
+         'hello': ['wave', 'waveL', 'point', 'side', 'open', 'hips', 'up', ('down', 'salute'), ('down', 'chest'), ('down', 'peace'), ('down', 'clap')],
+         'pending': ['point', 'hips', 'open', 'up', 'down', ('down', 'chest'), ('down', 'chin'), ('down', 'eyes'), ('down', 'clap'), ('down', 'cheeks'), ('down', 'arms')],
+         'rest': ['down', 'side', 'high', ('down', 'arms'), ('down', 'chest'), ('down', 'mouth'), ('down', 'eyes'), ('down', 'chin')]}
+def _flower(x, y, c='#ffc9de', m='#f783ac'):
+    return f'<g transform="translate({x} {y})">' + ''.join(f'<ellipse cx="0" cy="-5" rx="3.5" ry="5" fill="{c}" transform="rotate({a})"/>' for a in range(0, 360, 72)) + f'<circle r="2.5" fill="{m}"/></g>'
+L_, R_ = (38, 46), (162, 46)
+DECO = {   # 名前: (背景に描く関数(左右の位置), 記号)
+  'star': (lambda x, y: star(x, y) + star(x + 10, y + 26, 4), '☆'), 'heart': (lambda x, y: heart(x, y) + heart(x + 8, y + 24, .6), '♡'),
+  'note': (lambda x, y: note(x, y), '♪'), 'spark': (lambda x, y: spark(x, y), '✦'), 'sun': (lambda x, y: sun(x, y), '☀'),
+  'moon': (lambda x, y: moon(x, y) + star(x + 14, y + 22, 4), '☾'), 'snow': (lambda x, y: snow(x, y) + snow(x + 8, y + 30, .7), '❄'),
+  'rain': (lambda x, y: rain(x, y), '☂'), 'leaf': (lambda x, y: leaf(x, y) + leaf(x + 10, y + 28, '#fab005'), '🍁'),
+  'flower': (lambda x, y: _flower(x, y) + _flower(x + 8, y + 28, '#fff3bf', '#fab005'), '✿'), 'cloud': (lambda x, y: cloud(x, y), '☁'),
+  'clock': (lambda x, y: clock(x, y), '⏰'), 'bulb': (lambda x, y: lightbulb(x, y + 6), '💡'), 'q': (lambda x, y: qmark(x, y), '？'),
+  'ex': (lambda x, y: exmark(x, y), '！'), 'drop': (lambda x, y: drop(x, y) + drop(x + 8, y + 24, .7), '💧'), 'anger': (lambda x, y: anger(x, y), '💢'),
+  'zzz': (lambda x, y: zzz(x - 10, y + 6), 'Z'), 'flag': (lambda x, y: flag(x - 6, y + 24, '#2f9e44'), '⚑'),
+  'shuttle': (lambda x, y: shuttle(x, y, 30, .8), '🏸'), 'speed': (lambda x, y: speedlines(x, y + 40, 1 if x < 100 else -1), '≡'),
+  'trophy': (lambda x, y: trophy(x, y + 6, .55), '🏆'), 'onigiri': (lambda x, y: onigiri(x, y), '🍙'), 'cake': (lambda x, y: cake(x, y), '🎂'),
+}
+GDECO = {'done': ['star', 'heart', 'note', 'spark', 'sun', 'flower', 'flag', 'shuttle', 'trophy', 'cake', 'speed', 'leaf', 'snow'],
+         'hello': ['sun', 'moon', 'flower', 'leaf', 'snow', 'rain', 'cloud', 'note', 'shuttle', 'bulb', 'clock', 'onigiri', 'spark', 'speed'],
+         'pending': ['q', 'ex', 'drop', 'anger', 'clock', 'rain', 'cloud', 'heart', 'moon', 'shuttle'],
+         'rest': ['zzz', 'moon', 'rain', 'cloud', 'snow', 'drop', 'star', 'onigiri', 'leaf']}
+ACC = {'': '', 'headband': 'はちまき', 'cap': 'キャップ', 'scarf': 'マフラー', 'medal': 'メダル', 'crown': 'おうかん', 'capO': 'ぼうし'}
+GACC = {'done': ['', '', '', 'headband', 'cap', 'medal', 'crown'], 'hello': ['', '', '', 'headband', 'cap', 'capO', 'scarf'],
+        'pending': ['', '', '', '', 'cap', 'scarf'], 'rest': ['', '', '', 'scarf', 'scarf']}
+SAY = {'done': ['ナイス', 'できた！', 'やったね', 'えらい！', '余裕！', 'GOOD', '100点', '最高！', 'つよい'],
+       'hello': ['おはよう', 'がんばろ', 'いくぞ', 'ファイト', 'よろしく', 'やるぞ', 'GO!'],
+       'pending': ['まだ？', 'やろう', 'いそいで', '待ってる', '今日は？', '5分だけ', 'ねぇねぇ'],
+       'rest': ['おやすみ', 'また明日', 'ゆっくり', '休憩中', 'ふぅ']}
+def _acc(a):
+    if a == 'headband': return headband(c=random.choice(['#e03131', '#1971c2', '#f08c00']))
+    if a == 'cap': return cap(c=random.choice(['#1971c2', '#e03131', '#7048e8']))
+    if a == 'capO': return cap(c='#f76707')
+    if a == 'scarf': return scarf()
+    if a == 'medal': return medal()
+    if a == 'crown': return f'<path d="M74 34 l10 18 l16 -16 l16 16 l10 -18 l-6 30 h-40z" fill="{Y}" stroke="#b8860b" stroke-width="2.5" stroke-linejoin="round"/>'
+    return ''
+QUOTA = {'done': 300, 'hello': 250, 'pending': 250, 'rest': 200}
+def generate():
+    have = {g: sum(1 for v in P.values() if v[1] == g) for g in QUOTA}
+    rnd = random.Random(2026); seen = set(); n = 0
+    for g, total in QUOTA.items():
+        need = total - have[g]
+        cand = []
+        for a in GARMS[g]:
+            for f in GFACE[g]:
+                for d in GDECO[g]:
+                    cand.append((a, f, d))
+        rnd.shuffle(cand)
+        # 体×顔の組み合わせがなるべく重ならないよう、先に体×顔ごとに1つずつ取る
+        cand.sort(key=lambda c: sum(1 for s_ in seen if s_[:2] == (str(c[0]), c[1])) if False else 0)
+        used = {}; picks = []
+        for c in cand:
+            k = (str(c[0]), c[1])
+            if used.get(k, 0) == 0: picks.append(c); used[k] = 1
+        rest = [c for c in cand if c not in picks]
+        picks = (picks + rest)[:need]
+        for a, f, d in picks:
+            n += 1; name = f'x{n:04d}'
+            arms, front = (a if isinstance(a, tuple) else (a, None))
+            acc = rnd.choice(GACC[g]); side = rnd.choice([L_, R_])
+            say = rnd.random() < .22
+            tilt = rnd.choice([0, 0, 0, -8, 8, -12, 12]) if front not in ('eyes', 'salute', 'peace') else 0
+            cy = 92 if arms == 'high' else 80
+            seed = rnd.random()
+            def mk(arms=arms, front=front, f=f, d=d, acc=acc, side=side, say=say, tilt=tilt, cy=cy, seed=seed, g=g):
+                random.seed(seed)
+                deco = DECO[d][0](*side)
+                if not say and random.random() < .5: deco += DECO[d][0](200 - side[0] - 10, side[1] + 8)
+                fore = bubble(200 - side[0] - 4, 40, random.choice(SAY[g])) if say else ''
+                return combo(arms=arms, front=front, face=f, back=deco, acc=_acc(acc) if cy == 80 else '', fore=fore, tilt=tilt, cy=cy)
+            lab = f'{FACE_JA[f]}{FRONT_JA[front] if front else ARM_JA[arms]}{DECO[d][1]}' + (f'・{ACC[acc]}' if acc and cy == 80 else '')
+            P[name] = (lab, g, mk)
+generate()
+
 if __name__ == '__main__':
     meta = {}
     for k, (label, group, f) in P.items():

@@ -13,6 +13,14 @@ const me = data && data.me;
 const st = me ? me.streak : 0, done = !!(me && me.today);
 // その日の状況で表情を選ぶ（同じ日は同じ絵）
 const POSES = {'done': ['cheer', 'clap', 'thumbsup', 'love', 'smash', 'fire', 'dance', 'peace', 'flex', 'hips', 'medal', 'banzai', 'hachimaki', 'cap', 'cake', 'shy', 'flagwin', 'sparkle', 'loveheart', 'trophyhug', 'raceflag', 'nicewink', 'best', 'kiss', 'genki', 'crown', 'gutspose'], 'pending': ['worried', 'think', 'remind', 'pout', 'surprise', 'sorry', 'cmon', 'waiting', 'peek', 'lonely', 'angrypoint', 'tap', 'nervous', 'shock', 'please', 'alarm', 'doubt', 'sweaty', 'remindclock', 'pleading', 'stomp', 'wave', 'run', 'stretch', 'sidestretch', 'meditate', 'lift', 'drink', 'serve', 'hello2', 'night', 'salute', 'point', 'ready', 'shuttlehold', 'racketback', 'jumprope', 'onigiri', 'megaphone', 'idea', 'read', 'clockcheck', 'warmup', 'cool', 'sunny', 'rainy', 'autumn', 'winter', 'spring', 'summer', 'bow', 'thanks', 'hellowave'], 'rest': ['tired', 'sad', 'sleep', 'yawn', 'nap', 'bath', 'stargaze', 'rainyday', 'exhausted', 'cryrain', 'blanket', 'restday', 'dream', 'melt', 'ache', 'coldrest', 'thinkrest', 'stretchlazy', 'teabreak']};
+// 全ポーズの一覧を読み込めたら差し替える（読めなければ前回の分、それもなければ上の一覧）
+const meta = await cached('poses.json', () => new Request(`${BASE}/mascot/poses.json`).loadJSON(),
+  (f, v) => fm.writeString(f, JSON.stringify(v)), f => JSON.parse(fm.readString(f)));
+if (meta) {
+  const g = { done: [], pending: [], rest: [] };
+  for (const k of Object.keys(meta)) { if (k === 'trophy') continue; const gr = meta[k].group === 'hello' ? 'pending' : meta[k].group; if (g[gr]) g[gr].push(k); }
+  if (g.done.length && g.pending.length && g.rest.length) Object.assign(POSES, g);
+}
 const pick = (arr) => { const k = ((data && data.day) || '') + ID; let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0; return arr[h % arr.length]; };
 const pose = !me ? 'sleep' : done ? (st > 0 && st % 7 === 0 ? 'trophy' : pick(POSES.done)) : st > 0 ? pick(POSES.pending) : pick(POSES.rest);
 const img = await cached(`${pose}.png`, () => new Request(`${BASE}/mascot/${pose}.png`).loadImage(),

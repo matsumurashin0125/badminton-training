@@ -230,6 +230,15 @@ const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); r
 const doneDays = () => new Set(db.history.map(h => h.day));
 // コソ練ライオンの表情：今日やった／連続がかかってる／0日 で選ぶ（同じ日は同じ絵）
 const LION = {'done': ['cheer', 'clap', 'thumbsup', 'love', 'smash', 'fire', 'dance', 'peace', 'flex', 'hips', 'medal', 'banzai', 'hachimaki', 'cap', 'cake', 'shy', 'flagwin', 'sparkle', 'loveheart', 'trophyhug', 'raceflag', 'nicewink', 'best', 'kiss', 'genki', 'crown', 'gutspose'], 'pending': ['worried', 'think', 'remind', 'pout', 'surprise', 'sorry', 'cmon', 'waiting', 'peek', 'lonely', 'angrypoint', 'tap', 'nervous', 'shock', 'please', 'alarm', 'doubt', 'sweaty', 'remindclock', 'pleading', 'stomp', 'wave', 'run', 'stretch', 'sidestretch', 'meditate', 'lift', 'drink', 'serve', 'hello2', 'night', 'salute', 'point', 'ready', 'shuttlehold', 'racketback', 'jumprope', 'onigiri', 'megaphone', 'idea', 'read', 'clockcheck', 'warmup', 'cool', 'sunny', 'rainy', 'autumn', 'winter', 'spring', 'summer', 'bow', 'thanks', 'hellowave'], 'rest': ['tired', 'sad', 'sleep', 'yawn', 'nap', 'bath', 'stargaze', 'rainyday', 'exhausted', 'cryrain', 'blanket', 'restday', 'dream', 'melt', 'ache', 'coldrest', 'thinkrest', 'stretchlazy', 'teabreak']};
+// 全ポーズの一覧（mascot/poses.json）を読み込めたら差し替える。読めないうちは上の一覧で
+fetch('mascot/poses.json').then(r => r.json()).then(m => {
+  const g = { done: [], pending: [], rest: [] };
+  for (const [k, v] of Object.entries(m)) {
+    if (k === 'trophy') continue;
+    (v.group === 'hello' ? g.pending : g[v.group])?.push(k);
+  }
+  if (g.done.length && g.pending.length && g.rest.length) { Object.assign(LION, g); if (view === 'home') render(); }
+}).catch(() => {});
 function lionFor(done, st) {
   const k = dayKey() + (session && session.id || ''); let h = 0;
   for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0;
