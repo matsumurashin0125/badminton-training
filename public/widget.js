@@ -62,12 +62,12 @@ txt(L, msg, fam === 'small' ? 12 : 15, SOFT, 'semi');
 L.addSpacer(8);
 if (me && me.week) {
   const days = fam === 'small' ? me.week.slice(-5) : me.week;
-  const wk = L.addStack(); wk.spacing = fam === 'small' ? 4 : 6;
+  const wk = L.addStack(); wk.spacing = fam === 'small' ? 3 : 4;
   days.forEach((x, i) => {
     const col = wk.addStack(); col.layoutVertically(); col.centerAlignContent();
     const lab = col.addStack(); lab.addSpacer(); txt(lab, x.d, 11, WHITE); lab.addSpacer();
     col.addSpacer(3);
-    const sz = fam === 'small' ? 16 : 24;
+    const sz = fam === 'small' ? 16 : 22;
     const dot = col.addStack(); dot.size = new Size(sz, sz); dot.cornerRadius = sz / 2; dot.centerAlignContent();
     const today = i === days.length - 1;
     dot.backgroundColor = x.done ? new Color('#ff9600') : new Color('#000000', 0.22);
@@ -78,7 +78,7 @@ if (me && me.week) {
 row.addSpacer();
 {
   const R = row.addStack(); R.layoutVertically(); R.addSpacer();
-  const s = fam === 'small' ? 56 : 118;
+  const s = fam === 'small' ? 56 : 100;   // 中・大でも曜日の列が切れない大きさに
   if (img) { const im = R.addImage(img); im.imageSize = new Size(s, s); }
   else {   // 画像が読めないときも場所はとって、理由を小さく出す
     const ph = R.addStack(); ph.size = new Size(s, s); ph.layoutVertically(); ph.centerAlignContent();
