@@ -262,12 +262,12 @@ const sha = v => crypto.createHash('sha256').update(String(v)).digest('hex');
 let posesCache = null;
 function poseGroups() {
   if (posesCache) return posesCache;
-  const g = { done: [], pending: [], rest: [] };
+  const g = { done: [], pending: [], rest: [], days: {} };
   try {
     const m = JSON.parse(fs.readFileSync(path.join(__dirname, 'public', 'mascot', 'poses.json'), 'utf8'));
-    for (const [k, v] of Object.entries(m)) { if (k === 'trophy') continue; const gr = v.group === 'hello' ? 'pending' : v.group; if (g[gr]) g[gr].push(k); }
+    for (const [k, v] of Object.entries(m)) { if (v.group === 'milestone') { if (v.days) (g.days[v.days] ||= []).push(k); continue; } const gr = v.group === 'hello' ? 'pending' : v.group; if (g[gr]) g[gr].push(k); }
   } catch (e) {}
-  if (!g.done.length) Object.assign(g, { done: ['cheer'], pending: ['worried'], rest: ['sleep'] });
+  if (!g.done.length) Object.assign(g, { done: ['a01'], pending: ['h01'], rest: ['a08'] });
   return (posesCache = g);
 }
 const xmlEsc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -277,9 +277,10 @@ async function widgetPng(data, size) {
   const me = data.me, st = me.streak, done = me.today, G = poseGroups();
   let h = 0; for (const c of data.day + me.name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   const pick = a => a[h % a.length];
-  const pose = done ? (st > 0 && st % 7 === 0 ? 'trophy' : pick(G.done)) : st > 0 ? pick(G.pending) : pick(G.rest);
-  const theme = ['trophy'].includes(pose) ? ['#ff9600', '#e03131'] : done ? ['#58cc02', '#2f9e44'] : st > 0 ? ['#6a2bb5', '#e0825a'] : ['#0b1a5c', '#2643c8'];
-  const msg = done ? (pose === 'trophy' ? `${st}日達成！すごい！` : '今日もナイス！') : st > 0 ? `今日やれば ${st + 1}日！` : '今日から始めよう';
+  const mile = done && G.days[st];
+  const pose = mile ? pick(G.days[st]) : done ? pick(G.done) : st > 0 ? pick(G.pending) : pick(G.rest);
+  const theme = mile ? ['#ff9600', '#e03131'] : done ? ['#58cc02', '#2f9e44'] : st > 0 ? ['#6a2bb5', '#e0825a'] : ['#0b1a5c', '#2643c8'];
+  const msg = done ? (mile ? `${st}日達成！すごい！` : '今日もナイス！') : st > 0 ? `今日やれば ${st + 1}日！` : '今日から始めよう';
   let lion = '';
   try { lion = 'data:image/png;base64,' + fs.readFileSync(path.join(__dirname, 'public', 'mascot', pose + '.png')).toString('base64'); } catch (e) {}
   const W = fam === 'small' ? 400 : 800, H = fam === 'small' ? 400 : fam === 'large' ? 840 : 376;

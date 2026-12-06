@@ -31,12 +31,12 @@
 <header>
   <h1>🦁 コソ練ライオン 全ポーズ</h1>
   <div class="tabs" id="tabs"></div>
-  <input id="q" type="search" placeholder="名前でさがす（例：ばんざい、マフラー、☀）">
+  <input id="q" type="search" placeholder="名前でさがす（例：連続、練習、休憩）">
   <div class="count" id="count"></div>
 </header>
 <main id="list"></main>
 <script>
-const GROUPS = [['all', 'ぜんぶ'], ['done', 'できた日'], ['hello', 'あいさつ'], ['pending', 'まだの日'], ['rest', 'おやすみ']];
+const GROUPS = [['all', 'ぜんぶ'], ['milestone', '記念日'], ['done', 'できた日'], ['hello', 'あいさつ'], ['pending', 'まだの日'], ['rest', 'おやすみ']];
 const GL = Object.fromEntries(GROUPS);
 let poses = [], group = 'all', q = '';
 const tabs = document.getElementById('tabs'), list = document.getElementById('list');
@@ -45,7 +45,7 @@ function draw() {
   const shown = poses.filter(([k, v]) => (group === 'all' || v.group === group) && (!q || v.label.includes(q) || k.includes(q)));
   document.getElementById('count').textContent = `${shown.length} / ${poses.length} 種類`;
   list.innerHTML = shown.map(([k, v], i) =>
-    `<figure data-k="${k}"><img loading="lazy" src="${k}.svg" alt=""><figcaption>${v.label}<small>${GL[v.group] || ''}</small></figcaption></figure>`).join('');
+    `<figure data-k="${k}"><img loading="lazy" src="${k}.png" alt=""><figcaption>${v.label}<small>${GL[v.group] || ''}${v.days ? `（${v.days}日）` : ''}</small></figcaption></figure>`).join('');
 }
 tabs.onclick = e => { const b = e.target.closest('button'); if (b) { group = b.dataset.g; draw(); } };
 document.getElementById('q').oninput = e => { q = e.target.value.trim(); draw(); };
@@ -53,7 +53,7 @@ list.onclick = e => {
   const f = e.target.closest('figure'); if (!f) return;
   const [k, v] = poses.find(p => p[0] === f.dataset.k);
   const d = document.createElement('div'); d.className = 'big';
-  d.innerHTML = `<div><img src="${k}.svg" alt=""><p>${v.label}</p><small>${GL[v.group] || ''}・${k}</small></div>`;
+  d.innerHTML = `<div><img src="${k}.png" alt=""><p>${v.label}</p><small>${GL[v.group] || ''}・${k}</small></div>`;
   d.onclick = () => d.remove(); document.body.append(d);
 };
 fetch('poses.json').then(r => r.json()).then(m => { poses = Object.entries(m); draw(); });

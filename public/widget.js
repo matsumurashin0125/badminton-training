@@ -12,21 +12,23 @@ const fam = config.widgetFamily || 'medium';
 const me = data && data.me;
 const st = me ? me.streak : 0, done = !!(me && me.today);
 // その日の状況で表情を選ぶ（同じ日は同じ絵）
-const POSES = {'done': ['cheer', 'clap', 'thumbsup', 'love', 'smash', 'fire', 'dance', 'peace', 'flex', 'hips', 'medal', 'banzai', 'hachimaki', 'cap', 'cake', 'shy', 'flagwin', 'sparkle', 'loveheart', 'trophyhug', 'raceflag', 'nicewink', 'best', 'kiss', 'genki', 'crown', 'gutspose'], 'pending': ['worried', 'think', 'remind', 'pout', 'surprise', 'sorry', 'cmon', 'waiting', 'peek', 'lonely', 'angrypoint', 'tap', 'nervous', 'shock', 'please', 'alarm', 'doubt', 'sweaty', 'remindclock', 'pleading', 'stomp', 'wave', 'run', 'stretch', 'sidestretch', 'meditate', 'lift', 'drink', 'serve', 'hello2', 'night', 'salute', 'point', 'ready', 'shuttlehold', 'racketback', 'jumprope', 'onigiri', 'megaphone', 'idea', 'read', 'clockcheck', 'warmup', 'cool', 'sunny', 'rainy', 'autumn', 'winter', 'spring', 'summer', 'bow', 'thanks', 'hellowave'], 'rest': ['tired', 'sad', 'sleep', 'yawn', 'nap', 'bath', 'stargaze', 'rainyday', 'exhausted', 'cryrain', 'blanket', 'restday', 'dream', 'melt', 'ache', 'coldrest', 'thinkrest', 'stretchlazy', 'teabreak']};
+const POSES = {"done": ["a01", "a02", "a03", "a04", "a07", "a09", "a10", "a11", "b05", "b06", "c02", "c07", "c08", "c10", "c11", "c12", "d05", "d08", "d09", "d10", "d12", "e05", "e09", "e12", "f03", "f05", "f08", "f09", "f12", "g02", "g03", "g05", "g08"], "pending": ["a05", "a06", "a12", "b01", "b02", "b03", "c01", "c03", "c04", "c06", "d02", "d03", "d04", "d07", "d11", "e02", "e03", "e04", "e07", "e08", "e10", "e11", "f02", "f04", "f07", "f10", "f11", "g04", "g06", "h01", "h02", "h03", "h04", "h05", "h06", "h07", "h08", "h09", "h10", "h11", "h12", "i03", "i05", "i06", "i07", "i08", "i09", "i10", "i11", "i12"], "rest": ["a08", "b04", "b07", "b08", "b09", "c09", "d06", "e06", "f06", "i01", "i02", "i04"]};
+const DAYS = {"3": ["c05", "j01"], "7": ["b10", "j02"], "10": ["d01", "j03"], "14": ["j04"], "30": ["e01", "j05"], "50": ["b11", "j06"], "100": ["b12", "f01", "j07"], "150": ["g01"], "200": ["j08"], "300": ["j09"], "365": ["j10"], "500": ["j11"], "1000": ["j12"]};
 // 全ポーズの一覧を読み込めたら差し替える（読めなければ前回の分、それもなければ上の一覧）
 const meta = await cached('poses.json', () => new Request(`${BASE}/mascot/poses.json`).loadJSON(),
   (f, v) => fm.writeString(f, JSON.stringify(v)), f => JSON.parse(fm.readString(f)));
 if (meta) {
-  const g = { done: [], pending: [], rest: [] };
-  for (const k of Object.keys(meta)) { if (k === 'trophy') continue; const gr = meta[k].group === 'hello' ? 'pending' : meta[k].group; if (g[gr]) g[gr].push(k); }
+  const g = { done: [], pending: [], rest: [] }; for (const d in DAYS) delete DAYS[d];
+  for (const k of Object.keys(meta)) { const v = meta[k]; if (v.group === 'milestone') { if (v.days) (DAYS[v.days] ||= []).push(k); continue; } const gr = v.group === 'hello' ? 'pending' : v.group; if (g[gr]) g[gr].push(k); }
   if (g.done.length && g.pending.length && g.rest.length) Object.assign(POSES, g);
 }
 const pick = (arr) => { const k = ((data && data.day) || '') + ID; let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0; return arr[h % arr.length]; };
-const pose = !me ? 'sleep' : done ? (st > 0 && st % 7 === 0 ? 'trophy' : pick(POSES.done)) : st > 0 ? pick(POSES.pending) : pick(POSES.rest);
+const mile = !!(me && done && DAYS[st]);
+const pose = !me ? pick(POSES.rest) : mile ? pick(DAYS[st]) : done ? pick(POSES.done) : st > 0 ? pick(POSES.pending) : pick(POSES.rest);
 const img = await cached(`${pose}.png`, () => new Request(`${BASE}/mascot/${pose}.png`).loadImage(),
   (f, v) => fm.writeImage(f, v), f => fm.readImage(f));
 
-const THEME = ['trophy', 'fire', 'smash'].includes(pose) ? ['#ff9600', '#e03131']
+const THEME = mile ? ['#ff9600', '#e03131']
   : done ? ['#58cc02', '#2f9e44'] : st > 0 ? ['#6a2bb5', '#e0825a'] : ['#0b1a5c', '#2643c8'];
 const w = new ListWidget();
 const g = new LinearGradient(); g.colors = THEME.map(c => new Color(c)); g.locations = [0, 1];
@@ -40,7 +42,7 @@ const txt = (st_, s, size, color, weight = 'heavy') => {
   t.textColor = color; t.lineLimit = 1; t.minimumScaleFactor = 0.5; return t;
 };
 const msg = !me ? '読み込めませんでした'
-  : done ? (pose === 'trophy' ? `${st}日達成！すごい！` : '今日もナイス！')
+  : done ? (mile ? `${st}日達成！すごい！` : '今日もナイス！')
   : st > 0 ? `今日やれば ${st + 1}日！` : '今日から始めよう';
 
 const row = w.addStack(); row.layoutHorizontally();

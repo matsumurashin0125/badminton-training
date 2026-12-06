@@ -229,21 +229,23 @@ const dayKey = (d = practiceNow()) => `${d.getFullYear()}-${pad(d.getMonth() + 1
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const doneDays = () => new Set(db.history.map(h => h.day));
 // コソ練ライオンの表情：今日やった／連続がかかってる／0日 で選ぶ（同じ日は同じ絵）
-const LION = {'done': ['cheer', 'clap', 'thumbsup', 'love', 'smash', 'fire', 'dance', 'peace', 'flex', 'hips', 'medal', 'banzai', 'hachimaki', 'cap', 'cake', 'shy', 'flagwin', 'sparkle', 'loveheart', 'trophyhug', 'raceflag', 'nicewink', 'best', 'kiss', 'genki', 'crown', 'gutspose'], 'pending': ['worried', 'think', 'remind', 'pout', 'surprise', 'sorry', 'cmon', 'waiting', 'peek', 'lonely', 'angrypoint', 'tap', 'nervous', 'shock', 'please', 'alarm', 'doubt', 'sweaty', 'remindclock', 'pleading', 'stomp', 'wave', 'run', 'stretch', 'sidestretch', 'meditate', 'lift', 'drink', 'serve', 'hello2', 'night', 'salute', 'point', 'ready', 'shuttlehold', 'racketback', 'jumprope', 'onigiri', 'megaphone', 'idea', 'read', 'clockcheck', 'warmup', 'cool', 'sunny', 'rainy', 'autumn', 'winter', 'spring', 'summer', 'bow', 'thanks', 'hellowave'], 'rest': ['tired', 'sad', 'sleep', 'yawn', 'nap', 'bath', 'stargaze', 'rainyday', 'exhausted', 'cryrain', 'blanket', 'restday', 'dream', 'melt', 'ache', 'coldrest', 'thinkrest', 'stretchlazy', 'teabreak']};
+const LION = {"done": ["a01", "a02", "a03", "a04", "a07", "a09", "a10", "a11", "b05", "b06", "c02", "c07", "c08", "c10", "c11", "c12", "d05", "d08", "d09", "d10", "d12", "e05", "e09", "e12", "f03", "f05", "f08", "f09", "f12", "g02", "g03", "g05", "g08"], "pending": ["a05", "a06", "a12", "b01", "b02", "b03", "c01", "c03", "c04", "c06", "d02", "d03", "d04", "d07", "d11", "e02", "e03", "e04", "e07", "e08", "e10", "e11", "f02", "f04", "f07", "f10", "f11", "g04", "g06", "h01", "h02", "h03", "h04", "h05", "h06", "h07", "h08", "h09", "h10", "h11", "h12", "i03", "i05", "i06", "i07", "i08", "i09", "i10", "i11", "i12"], "rest": ["a08", "b04", "b07", "b08", "b09", "c09", "d06", "e06", "f06", "i01", "i02", "i04"]};
+// 連続日数の記念日（3日・1週間・10日…1000日）はその日専用のライオン
+const LION_DAYS = {"3": ["c05", "j01"], "7": ["b10", "j02"], "10": ["d01", "j03"], "14": ["j04"], "30": ["e01", "j05"], "50": ["b11", "j06"], "100": ["b12", "f01", "j07"], "150": ["g01"], "200": ["j08"], "300": ["j09"], "365": ["j10"], "500": ["j11"], "1000": ["j12"]};
 // 全ポーズの一覧（mascot/poses.json）を読み込めたら差し替える。読めないうちは上の一覧で
 fetch('mascot/poses.json').then(r => r.json()).then(m => {
-  const g = { done: [], pending: [], rest: [] };
+  const g = { done: [], pending: [], rest: [] }, days = {};
   for (const [k, v] of Object.entries(m)) {
-    if (k === 'trophy') continue;
+    if (v.group === 'milestone') { if (v.days) (days[v.days] ||= []).push(k); continue; }
     (v.group === 'hello' ? g.pending : g[v.group])?.push(k);
   }
-  if (g.done.length && g.pending.length && g.rest.length) { Object.assign(LION, g); if (view === 'home') render(); }
+  if (g.done.length && g.pending.length && g.rest.length) { Object.assign(LION, g); Object.assign(LION_DAYS, days); if (view === 'home') render(); }
 }).catch(() => {});
 function lionFor(done, st) {
   const k = dayKey() + (session && session.id || ''); let h = 0;
   for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   const arr = done ? LION.done : st > 0 ? LION.pending : LION.rest;
-  return done && st > 0 && st % 7 === 0 ? 'trophy' : arr[h % arr.length];
+  return done && LION_DAYS[st] ? LION_DAYS[st][h % LION_DAYS[st].length] : arr[h % arr.length];
 }
 function streak(s = doneDays()) {
   let d = practiceNow();
@@ -476,7 +478,7 @@ function renderHome() {
     <div class="top"><h1 class="brand"><img src="icon-192.png" alt="" width="34" height="34">KOSO REN <span>TRAINING</span></h1>
       ${online() ? `<button class="me-chip" data-act="switch-acct" aria-label="${esc(session.name)}（アカウント切り替え）">${avatar(session, false, true)}<span class="chip-name">${esc(session.name)}</span><span id="sync" class="sync">☁</span></button>` : `<button class="me-chip" data-act="switch-acct">アカウント</button>`}</div>
     <div class="card streak">
-      <img class="mascot ${doneToday ? 'on' : ''}" src="mascot/${lionFor(doneToday, st)}.svg" alt="">
+      <img class="mascot ${doneToday ? 'on' : ''}" src="mascot/${lionFor(doneToday, st)}.png" alt="">
       <div><div class="streak-num">${st}<small>日連続</small></div><div class="streak-msg">${msg}</div></div>
     </div>
     <div class="card week">${week}</div>
@@ -1107,7 +1109,7 @@ function renderDone() {
   const st = streak(), d = lastDone || { name: '', sec: 0, items: 0, newDay: false };
   app.innerHTML = `
     <div class="done">
-      <img class="big-mascot" src="mascot/${d.newDay && st % 7 === 0 ? 'trophy' : LION.done[Math.floor(Math.random() * LION.done.length)]}.svg" alt="">
+      <img class="big-mascot" src="mascot/${d.newDay && LION_DAYS[st] ? LION_DAYS[st][Math.floor(Math.random() * LION_DAYS[st].length)] : LION.done[Math.floor(Math.random() * LION.done.length)]}.png" alt="">
       <h2>${d.newDay ? `${st}日連続 達成！` : 'トレーニング完了！'}</h2>
       <div class="muted">${d.newDay ? (st === 1 ? '連続記録スタート！明日も続けよう' : '連続記録を更新しました') : `今日も${st}日連続をキープ中`}</div>
       <div class="stats">
