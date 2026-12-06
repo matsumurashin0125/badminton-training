@@ -893,14 +893,15 @@ function renderPlFig(item) {
   const working = P.phases[P.i] && P.phases[P.i].type === 'work';   // 動画は本番中だけ（準備・インターバルは図）
   const clip = clipFor(item);
   const mode = clip && working && (db.settings.fig !== 'pict' || !pict) ? 'video' : 'pict';
-  const key = item ? `${mode}:${item.id}` : '';
+  const canToggle = !!(clip && pict && working);
+  const key = item ? `${mode}:${canToggle ? 1 : 0}:${item.id}` : '';   // 準備→本番で切り替えボタンが出るときは作り直す
   const has = !!item && (mode === 'video' || !!pict);
   pl.classList.toggle('has-fig', has);               // enterPhase がクラスを付け直すので毎回つける
   pl.classList.toggle('has-video', has && mode === 'video');
   if (box.dataset.key === key) return;   // 準備→本番で同じ種目なら作り直さない（動画が頭から戻らないように）
   box.dataset.key = key;
   stopClip();
-  const toggle = clip && pict && working ? `<div class="fig-tabs"><button class="${mode === 'video' ? 'on' : ''}" data-act="fig-mode" data-mode="video">🎬 動画</button><button class="${mode === 'pict' ? 'on' : ''}" data-act="fig-mode" data-mode="pict">🧍 図</button></div>` : '';
+  const toggle = canToggle ? `<div class="fig-tabs"><button class="${mode === 'video' ? 'on' : ''}" data-act="fig-mode" data-mode="video">🎬 動画</button><button class="${mode === 'pict' ? 'on' : ''}" data-act="fig-mode" data-mode="pict">🧍 図</button></div>` : '';
   const body = !item ? '' : mode === 'video' ? `<div class="fig-video"><div id="pl-clip"></div></div>` : pict;
   const adj = mode === 'video' && body && !P.p.synced
     ? `<div class="clip-adj"><div class="clip-adj-row"><button data-act="clip-adj" data-d="-1">−1</button><button data-act="clip-adj" data-d="-0.1">−0.1</button><span id="pl-adj-val"></span><button data-act="clip-adj" data-d="0.1">＋0.1</button><button data-act="clip-adj" data-d="1">＋1</button></div><button class="clip-ok" data-act="clip-ok">✓ このメニューのタイミングを確定</button></div>` : '';
