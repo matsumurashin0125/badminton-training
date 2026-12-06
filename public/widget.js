@@ -2,9 +2,13 @@
 // 貼り付けたスクリプトが毎回これを読み込むので、ここを直せば全員のウィジェットが更新される。ID / BASE は呼び出し側から渡る
 const fm = FileManager.local(), dir = fm.joinPath(fm.cacheDirectory(), 'kosoren');
 if (!fm.fileExists(dir)) fm.createDirectory(dir);
-async function cached(name, load, save, read) {   // 取れなければ前回の分を使う
+let lastErr = '';
+async function cached(name, load, save, read) {   // 取れなければ前回の分を使う（保存に失敗しても取れた分は使う）
   const f = fm.joinPath(dir, name);
-  try { const v = await load(); save(f, v); return v; } catch (e) { return fm.fileExists(f) ? read(f) : null; }
+  let v = null;
+  try { v = await load(); } catch (e) { lastErr = String(e && e.message || e).slice(0, 60); }
+  if (v != null) { try { save(f, v); } catch (e) {} return v; }
+  try { return fm.fileExists(f) ? read(f) : null; } catch (e) { return null; }
 }
 const data = await cached(`data-${ID}.json`, () => new Request(`${BASE}/api/widget/${ID}`).loadJSON(),
   (f, v) => fm.writeString(f, JSON.stringify(v)), f => JSON.parse(fm.readString(f)));
@@ -25,8 +29,11 @@ if (meta) {
 const pick = (arr) => { const k = ((data && data.day) || '') + ID; let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0; return arr[h % arr.length]; };
 const mile = !!(me && done && DAYS[st]);
 const pose = !me ? pick(POSES.rest) : mile ? pick(DAYS[st]) : done ? pick(POSES.done) : st > 0 ? pick(POSES.pending) : pick(POSES.rest);
-const img = await cached(`${pose}.png`, () => new Request(`${BASE}/mascot/${pose}.png`).loadImage(),
+// ライオンの画像。読めなければ同じグループのほかの絵 → 最初の絵の順に試す
+const loadLion = k => cached(`lion-${k}.png`, () => new Request(`${BASE}/mascot/${k}.png`).loadImage(),
   (f, v) => fm.writeImage(f, v), f => fm.readImage(f));
+let img = null;
+for (const k of [pose, pick(POSES.done), 'a01'].filter((x, i, a) => x && a.indexOf(x) === i)) { img = await loadLion(k); if (img) break; }
 
 const THEME = mile ? ['#ff9600', '#e03131']
   : done ? ['#58cc02', '#2f9e44'] : st > 0 ? ['#6a2bb5', '#e0825a'] : ['#0b1a5c', '#2643c8'];
@@ -69,9 +76,15 @@ if (me && me.week) {
   });
 }
 row.addSpacer();
-if (img) {
+{
   const R = row.addStack(); R.layoutVertically(); R.addSpacer();
-  const im = R.addImage(img); const s = fam === 'small' ? 56 : 118; im.imageSize = new Size(s, s);
+  const s = fam === 'small' ? 56 : 118;
+  if (img) { const im = R.addImage(img); im.imageSize = new Size(s, s); }
+  else {   // 画像が読めないときも場所はとって、理由を小さく出す
+    const ph = R.addStack(); ph.size = new Size(s, s); ph.layoutVertically(); ph.centerAlignContent();
+    const t = ph.addText('🦁'); t.font = Font.systemFont(s * 0.5); t.centerAlignText();
+    if (lastErr) { const e = ph.addText(lastErr); e.font = Font.systemFont(8); e.textColor = SOFT; e.lineLimit = 2; }
+  }
 }
 if (fam === 'large' && data && data.menus && data.menus.length) {   // よく使うメニューをタップですぐ開始
   w.addSpacer(10);
