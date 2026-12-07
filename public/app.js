@@ -1287,18 +1287,20 @@ await new AsyncFunction('ID', 'BASE', code)(ID, BASE);
 Script.complete();
 `;
 }
+// Androidアプリ（Trusted Web Activity）の中で開いているか
+const isAndroidApp = () => { try { if (document.referrer.startsWith('android-app://com.kosoren.training')) sessionStorage.setItem('twa', '1'); return sessionStorage.getItem('twa') === '1'; } catch (e) { return false; } };
 async function copyText(t) { try { await navigator.clipboard.writeText(t); return true; } catch (e) { return false; } }
 async function showWidgetHelp() {
   const os = await dialog({ title: '📱 ホーム画面ウィジェット', msg: 'お使いのスマホは？', buttons: [
     { label: '🍎 iPhone（Scriptable）', value: 'ios' }, { label: '🤖 Android（KWGT）', value: 'android', style: 'blue' }, { label: '閉じる', value: null, style: 'ghost' } ] });
   if (os === 'ios') return showIosWidgetHelp();
   if (os === 'android') {
-    if (window.KosoAndroid) return dialog({ title: '🤖 ウィジェットを置く', msg: '1. ホーム画面の空いているところを長押し\n2. 「ウィジェット」→「コソ練」を選んで置く\n3. 大きさは自由に変えられます（大きくすると「すぐはじめる」「みんな」も出ます）\n\nメニューを押すとすぐ開始、「👉 つつく」でみんなをつつけます。', buttons: [{ label: 'OK', value: null }] });
+    if (isAndroidApp()) return dialog({ title: '🤖 ウィジェットを置く', msg: '1. ホーム画面の空いているところを長押し\n2. 「ウィジェット」→「コソ練」を選んで置く\n3. 表示するアカウントを選ぶ\n4. 大きさは自由に変えられます（大きくすると「すぐはじめる」「みんな」も出ます）\n\nメニューを押すとすぐ開始、「👉 つつく」でみんなをつつけます。', buttons: [{ label: 'OK', value: null }] });
     const how = await dialog({ title: '🤖 Android ウィジェット', msg: 'Androidアプリを入れると、メニューを押してすぐ開始・つつくもウィジェットからできます', buttons: [
       { label: '📲 Androidアプリを入れる（おすすめ）', value: 'app', style: 'blue' }, { label: 'KWGTで置く（画像だけ）', value: 'kwgt' }, { label: '閉じる', value: null, style: 'ghost' }] });
     if (how === 'kwgt') return showAndroidWidgetHelp();
     if (how !== 'app') return;
-    const go = await dialog({ title: '📲 Androidアプリ', msg: '1. 下の「ダウンロード」で koso-ren.apk を保存\n2. 開いて「インストール」（初めてのときは「この提供元のアプリを許可」をオンにする）\n3. アプリ「コソ練」を開いてアカウントを選ぶ\n4. ホーム画面を長押し →「ウィジェット」→「コソ練」を置く\n\n※ アプリ内では通知（リマインド・つつかれた通知）は届きません。通知はChromeでホーム画面に追加した方で受け取ってください', buttons: [
+    const go = await dialog({ title: '📲 Androidアプリ', msg: '1. 下の「ダウンロード」で koso-ren.apk を保存\n2. 開いて「インストール」（初めてのときは「この提供元のアプリを許可」をオンにする）\n3. アプリ「コソ練」を開いてアカウントを選び、「記録」→「通知をオンにする」\n4. ホーム画面を長押し →「ウィジェット」→「コソ練」を置いて、アカウントを選ぶ\n\n※ Chromeが入っている必要があります', buttons: [
       { label: '⬇ ダウンロード', value: 'dl', style: 'blue' }, { label: '閉じる', value: null, style: 'ghost' }] });
     if (go === 'dl') location.href = '/android';
     return;

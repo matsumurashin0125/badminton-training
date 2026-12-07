@@ -655,6 +655,12 @@ http.createServer(async (req, res) => {
     return;
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
+  // Androidアプリがこのサイトを自分のものとして開くための証明（Trusted Web Activity）
+  if (url.pathname === '/.well-known/assetlinks.json') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify([{ relation: ['delegate_permission/common.handle_all_urls'], target: { namespace: 'android_app', package_name: 'com.kosoren.training',
+      sha256_cert_fingerprints: ['3A:F2:87:FD:96:AB:16:55:32:8F:4B:C8:D8:9B:BF:FE:68:E4:8B:43:F5:DC:04:75:FE:33:34:AD:D3:71:95:6E'] } }]));
+  }
   // Androidアプリ（GitHub Actions が作ってリリースに置いた最新のAPK）
   if (url.pathname === '/android') { res.writeHead(302, { Location: 'https://github.com/matsumurashin0125/badminton-training/releases/download/android-latest/koso-ren.apk' }); return res.end(); }
   serveStatic(req, res, url);
