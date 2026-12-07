@@ -25,6 +25,18 @@ const loadLion = src => cached(`lion-${src.replace(/[^\w]/g, '_')}`, () => new R
 let img = null;
 for (const src of [lion.src, `mascot/${pick(FALLBACK.done)}.png`].filter((x, i, a) => x && a.indexOf(x) === i)) { img = await loadLion(src); if (img) break; }
 
+// 炎とチェックの色：t=体幹・フットワーク（赤） s=ストレッチ（青） r=両方（虹） o=いつもの
+const KCOL = { t: '#ff4b4b', s: '#1cb0f6', o: '#ff9600' };
+const flames = {};
+for (const k of ['o', 't', 's', 'r']) flames[k] = await cached(`flame-${k}.png`, () => new Request(`${BASE}/flame/${k}.png`).loadImage(), (f, v) => fm.writeImage(f, v), f => fm.readImage(f));
+function addFlame(stack, k, size) {
+  const im = flames[k || 'o'] || flames.o;
+  if (im) { const i = stack.addImage(im); i.imageSize = new Size(size, size); } else txt(stack, '🔥', size * 0.9, GOLD);
+}
+function paintDot(dot, k) {
+  if (k === 'r') { const g = new LinearGradient(); g.colors = ['#ff4b4b', '#ffd43b', '#58cc02', '#1cb0f6', '#a560f0'].map(c => new Color(c)); g.locations = [0, .25, .5, .75, 1]; g.startPoint = new Point(0, 0); g.endPoint = new Point(1, 1); dot.backgroundGradient = g; }
+  else dot.backgroundColor = new Color(KCOL[k] || KCOL.o);
+}
 const THEME = mile ? ['#ff9600', '#e03131']
   : done ? ['#58cc02', '#2f9e44'] : st > 0 ? ['#6a2bb5', '#e0825a'] : ['#0b1a5c', '#2643c8'];
 const w = new ListWidget();
@@ -45,7 +57,7 @@ const msg = !me ? '読み込めませんでした'
 const row = w.addStack(); row.layoutHorizontally();
 const L = row.addStack(); L.layoutVertically();
 const head = L.addStack(); head.centerAlignContent();
-txt(head, '🔥', fam === 'small' ? 22 : 28, GOLD); head.addSpacer(4);
+addFlame(head, done ? ((me.week || []).slice(-1)[0] || {}).kind : 'o', fam === 'small' ? 22 : 30); head.addSpacer(4);
 txt(head, `${st}日`, fam === 'small' ? 28 : 36, done ? GOLD : WHITE);
 L.addSpacer(2);
 txt(L, msg, fam === 'small' ? 12 : 15, SOFT, 'semi');
@@ -60,7 +72,7 @@ if (me && me.week) {
     const sz = fam === 'small' ? 16 : 22;
     const dot = col.addStack(); dot.size = new Size(sz, sz); dot.cornerRadius = sz / 2; dot.centerAlignContent();
     const today = i === days.length - 1;
-    dot.backgroundColor = x.done ? new Color('#ff9600') : new Color('#000000', 0.22);
+    if (x.done) paintDot(dot, x.kind); else dot.backgroundColor = new Color('#000000', 0.22);
     if (today && !x.done) { dot.borderColor = GOLD; dot.borderWidth = 2; }
     if (x.done) { dot.addSpacer(); txt(dot, '✓', sz * 0.55, WHITE); dot.addSpacer(); }
   });
@@ -97,7 +109,7 @@ if (fam === 'large' && data && data.others && data.others.length) {
   for (const o of data.others.slice(0, data.menus && data.menus.length ? 3 : 4)) {
     const r = w.addStack(); r.centerAlignContent();
     txt(r, o.name, 15, WHITE); r.addSpacer();
-    txt(r, `🔥${o.streak}`, 14, GOLD); r.addSpacer(10);
+    addFlame(r, o.today ? o.kind : 'o', 15); txt(r, `${o.streak}`, 14, GOLD); r.addSpacer(10);
     if (o.today) { const d = r.addStack(); d.size = new Size(78, 26); d.centerAlignContent(); txt(d, '✓今日済', 13, GOLD, 'semi'); }
     else if (o.id) {   // まだの人は「👉 つつく」：タップするとアプリが開いてそのままつつく
       const b = r.addStack(); b.size = new Size(78, 26); b.cornerRadius = 13; b.centerAlignContent();
