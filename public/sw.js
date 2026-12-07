@@ -1,6 +1,6 @@
 // オフラインでも使えるようにアプリ本体をキャッシュ（更新時は VERSION を上げる）
-const VERSION = 'badtore-v40';
-const ASSETS = ['./', 'index.html', 'style.css', 'app.js', 'figures.js', 'lion.js', 'manifest.webmanifest', 'icon.svg', 'flame/o.svg', 'flame/t.svg', 'flame/s.svg', 'flame/r.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
+const VERSION = 'badtore-v41';
+const ASSETS = ['./', 'index.html', 'style.css', 'app.js', 'figures.js', 'lion.js', 'makeup.js', 'manifest.webmanifest', 'icon.svg', 'flame/o.svg', 'flame/t.svg', 'flame/s.svg', 'flame/r.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(ASSETS.map(a => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });

@@ -240,6 +240,13 @@ function dayKinds() {
   }
   return Object.fromEntries(Object.entries(by).map(([d, c]) => [d, kindOf(c)]));
 }
+// 取り返し（makeup.js）：体幹・フットワーク系を同じ日に2回以上やった分で、前後1週間の空いた日を埋める
+function catEntries() {
+  return db.history.map(h => { const p = db.programs.find(x => x.id === h.programId); return { day: h.day, cats: h.cats || (p ? catsOf(p) : []) }; });
+}
+const makeupOf = () => Makeup.fill([...doneDays()], Makeup.credits(catEntries()), dayKey());
+const streakDays = () => new Set([...doneDays(), ...Object.keys(makeupOf().filled)]);
+const memberDays = u => Makeup.allDays(u.summary.days, u.summary.credits || {}, dayKey());
 const flameImg = (k, cls = 'fl') => `<img class="${cls}${k === 'off' ? ' off' : ''}" src="flame/${k && k !== 'off' ? k : 'o'}.svg" alt="🔥">`;
 // コソ練ライオンの表情：今日やった／連続がかかってる／0日 で選ぶ（同じ日は同じ絵）
 // ライオンの絵（分類は mascot/poses.json、選び方は lion.js）
@@ -249,14 +256,14 @@ function lionSrc(done, st, sign = false, seed = dayKey() + (session && session.i
   const now = new Date();
   return Lion.pick(POSES, { done, st, seed, month: now.getMonth() + 1, hour: now.getHours(), sign }).src;
 }
-function streak(s = doneDays()) {
+function streak(s = streakDays()) {
   let d = practiceNow();
   if (!s.has(dayKey(d))) d = addDays(d, -1);   // 今日まだでも昨日までの連続は維持
   let n = 0;
   while (s.has(dayKey(d))) { n++; d = addDays(d, -1); }
   return n;
 }
-function bestStreak(set = doneDays()) {
+function bestStreak(set = streakDays()) {
   const days = [...set].sort();
   let best = 0, cur = 0, prev = null;
   for (const k of days) {
@@ -420,12 +427,13 @@ function nav(active) {
 
 /* ---------------- home ---------------- */
 function renderHome() {
-  const st = streak(), days = doneDays(), today = practiceNow(), doneToday = days.has(dayKey()), kinds = dayKinds();
+  const st = streak(), days = doneDays(), today = practiceNow(), doneToday = days.has(dayKey()), kinds = dayKinds(), mu = makeupOf();
   const W = '日月火水木金土';
   let week = '';
   for (let i = 6; i >= 0; i--) {
     const d = addDays(today, -i), on = days.has(dayKey(d));
-    week += `<div class="day">${W[d.getDay()]}<div class="dot ${on ? `on k-${kinds[dayKey(d)] || 'o'}` : ''} ${i === 0 ? 'today' : ''}">${on ? '✓' : ''}</div></div>`;
+    const fl = !on && mu.filled[dayKey(d)];
+    week += `<div class="day">${W[d.getDay()]}<div class="dot ${on ? `on k-${kinds[dayKey(d)] || 'o'}` : fl ? 'fill' : ''} ${i === 0 ? 'today' : ''}" ${fl ? 'title="取り返し"' : ''}>${on ? '✓' : fl ? '↺' : ''}</div></div>`;
   }
   const msg = doneToday ? '今日のトレーニング達成！この調子！'
     : st > 0 ? `今日やれば ${st + 1}日連続！記録を途切れさせないで` : '今日から連続記録をスタートしよう';
@@ -483,7 +491,7 @@ function renderHome() {
       <img class="mascot ${doneToday ? 'on' : ''}" src="${lionSrc(doneToday, st)}" alt="">
       <div><div class="streak-num">${flameImg(doneToday ? kinds[dayKey()] : (st ? 'o' : 'off'), 'fl big')}${st}<small>日連続</small></div><div class="streak-msg">${msg}</div></div>
     </div>
-    <div class="card week">${week}</div>
+    <div class="card week">${week}${Object.keys(mu.filled).length || mu.left ? `<div class="makeup-note">↺ 取り返し：体幹・フットワークを同じ日に2回以上やると、前後1週間の休んだ日を1日ずつ埋められます${mu.left ? `（いま使える分 ${mu.left}日）` : ''}</div>` : ''}</div>
     <div class="sec-title">メニュー（タップで開始）</div>
     <div class="tabs">
       ${[['all', 'すべて'], ['core', '体幹'], ['foot', 'フットワーク'], ['stretch', 'ストレッチ'], ['mix', 'ミックス']].map(([k, l]) =>
@@ -1189,7 +1197,7 @@ function renderAccounts() {
         ${list.map(u => `<div class="acc-tile ${session && session.id === u.id ? 'cur' : ''} ${acctManage ? 'manage' : ''}" ${acctManage ? '' : `data-act="pick-acct" data-id="${esc(u.id)}"`}>
           ${avatar(u, true)}
           <div class="acc-name">${esc(u.name)}</div>
-          <div class="acc-sub">🔥${streak(new Set(u.summary.days))}・${u.summary.total}回</div>
+          <div class="acc-sub">🔥${streak(memberDays(u))}・${u.summary.total}回</div>
           ${acctManage ? `<div class="acc-ops"><button data-act="rename-acct" data-id="${esc(u.id)}" aria-label="名前を変更">✎</button><button data-act="del-acct" data-id="${esc(u.id)}" aria-label="削除">🗑</button></div>` : ''}
         </div>`).join('')}
         ${acctManage ? '' : `<button class="acc-tile add" data-act="add-acct"><div class="avatar big plus">＋</div><div class="acc-name">追加</div><div class="acc-sub">新しい人</div></button>`}
@@ -1364,7 +1372,7 @@ function renderMemberList() {
   const qq = memberQuery.trim().toLowerCase();
   const list = (members || []).filter(u => !qq || u.id.includes(qq) || (u.name || '').toLowerCase().includes(qq));
   const rows = list.map(u => {
-    const st = streak(new Set(u.summary.days));
+    const st = streak(memberDays(u));
     return `<div class="card member" data-act="open-member" data-id="${esc(u.id)}">
       ${avatar(u)}
       <div class="prog-body"><div class="prog-name">${esc(u.name)} ${u.id === session.id ? '<span class="badge mix">あなた</span>' : ''}</div>
@@ -1391,12 +1399,12 @@ function renderMember() {
     app.innerHTML = back + `<div class="wrap"><div class="${member && member.error ? 'err' : 'empty'}">${esc(member && member.error ? member.error : '読み込み中…')}</div></div>${nav('members')}`;
     return;
   }
-  const u = member.user, days = new Set(u.summary.days), me = u.id === session.id, mk = u.summary.kinds || {};
+  const u = member.user, days = memberDays(u), real = new Set(u.summary.days), me = u.id === session.id, mk = u.summary.kinds || {};
   const W = '日月火水木金土', today = practiceNow();
   let week = '';
   for (let i = 6; i >= 0; i--) {
-    const d = addDays(today, -i), on = days.has(dayKey(d));
-    week += `<div class="day">${W[d.getDay()]}<div class="dot ${on ? `on k-${mk[dayKey(d)] || 'o'}` : ''} ${i === 0 ? 'today' : ''}">${on ? '✓' : ''}</div></div>`;
+    const d = addDays(today, -i), on = real.has(dayKey(d)), fl = !on && days.has(dayKey(d));
+    week += `<div class="day">${W[d.getDay()]}<div class="dot ${on ? `on k-${mk[dayKey(d)] || 'o'}` : fl ? 'fill' : ''} ${i === 0 ? 'today' : ''}">${on ? '✓' : fl ? '↺' : ''}</div></div>`;
   }
   const progs = member.programs.map(p => {
     const c = progCat(p), open = memberOpen[p.id];

@@ -177,21 +177,23 @@ function kindOf(cats) {
   const t = cats.has('core') || cats.has('foot'), st = cats.has('stretch');
   return t && st ? 'r' : t ? 't' : st ? 's' : 'o';
 }
+function catEntries(data, since = '') {
+  const progs = new Map(data.programs.map(p => [p.id, p]));
+  return data.history.filter(h => h.day >= since).map(h => ({ day: h.day, cats: h.cats || ((progs.get(h.programId) || {}).items || []).map(i => i.category || 'core') }));
+}
 function dayKinds(data, since = '') {
-  const progs = new Map(data.programs.map(p => [p.id, p])), by = {};
-  for (const h of data.history) {
-    if (h.day < since) continue;
-    const cats = h.cats || ((progs.get(h.programId) || {}).items || []).map(i => i.category || 'core');
-    (by[h.day] ||= new Set()); cats.forEach(c => by[h.day].add(c));
-  }
+  const by = {};
+  for (const e of catEntries(data, since)) { (by[e.day] ||= new Set()); e.cats.forEach(c => by[e.day].add(c)); }
   return Object.fromEntries(Object.entries(by).map(([d, c]) => [d, kindOf(c)]));
 }
+// 練習した日＋取り返した日（連続日数の計算用）
+const effDays = (u, today) => [...Makeup.allDays((u.summary && u.summary.days) || [], (u.summary && u.summary.credits) || {}, today)];
 function summarize(data) {
   const days = [...new Set(data.history.map(h => h.day))].sort().slice(-400);
   const last = data.history.reduce((a, h) => Math.max(a, h.at), 0);
   const since = days.length ? days[Math.max(0, days.length - 60)] : '';
   return {
-    days, kinds: dayKinds(data, since), total: data.history.length,
+    days, kinds: dayKinds(data, since), credits: Makeup.credits(catEntries(data, since)), total: data.history.length,
     totalSec: data.history.reduce((a, h) => a + h.sec, 0),
     lastAt: last || null, programCount: data.programs.length,
   };
@@ -276,6 +278,7 @@ const sha = v => crypto.createHash('sha256').update(String(v)).digest('hex');
 
 // ---- Android（KWGT）用ウィジェット画像：iPhone版（widget.js）と同じ見た目を SVG で組んで PNG にする ----
 const Lion = require('./public/lion.js');
+const Makeup = require('./public/makeup.js');
 let posesCache = null;
 function poses() {
   if (posesCache) return posesCache;
@@ -336,7 +339,7 @@ async function widgetPng(data, size) {
     days.forEach((x, i) => {
       const cx = 40, cy = 186 + i * 52;
       o += `<text x="${cx - 26}" y="${cy + 8}" font-size="20" ${F} fill="#fff">${x.d}</text>`;
-      o += `<circle cx="${cx + 18}" cy="${cy}" r="18" fill="${x.done ? dotFill(x.kind) : 'rgba(0,0,0,.22)'}" ${i === days.length - 1 && !x.done ? `stroke="${gold}" stroke-width="3"` : ''}/>`;
+      o += `<circle cx="${cx + 18}" cy="${cy}" r="18" fill="${x.done ? dotFill(x.kind) : x.filled ? '#fff' : 'rgba(0,0,0,.22)'}" ${x.filled ? 'stroke="#ff4b4b" stroke-width="3" stroke-dasharray="5 4"' : ''} ${i === days.length - 1 && !x.done ? `stroke="${gold}" stroke-width="3"` : ''}/>`;
       if (x.done) o += `<path d="M${cx + 10} ${cy} l6 6 l11 -12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
     });
   } else {
@@ -345,7 +348,8 @@ async function widgetPng(data, size) {
     me.week.forEach((x, i) => {
       const cx = 64 + i * 66, cy = 270;
       o += `<text x="${cx}" y="226" font-size="22" ${F} fill="#fff" text-anchor="middle">${x.d}</text>`;
-      o += `<circle cx="${cx}" cy="${cy}" r="25" fill="${x.done ? dotFill(x.kind) : 'rgba(0,0,0,.22)'}" ${i === 6 && !x.done ? `stroke="${gold}" stroke-width="4"` : ''}/>`;
+      o += `<circle cx="${cx}" cy="${cy}" r="25" fill="${x.done ? dotFill(x.kind) : x.filled ? '#fff' : 'rgba(0,0,0,.22)'}" ${x.filled ? 'stroke="#ff4b4b" stroke-width="4" stroke-dasharray="6 5"' : ''} ${i === 6 && !x.done ? `stroke="${gold}" stroke-width="4"` : ''}/>`;
+      if (x.filled) o += `<text x="${cx}" y="${cy + 9}" font-size="26" ${F} fill="#ff4b4b" text-anchor="middle">↺</text>`;
       if (x.done) o += `<path d="M${cx - 11} ${cy} l8 8 l14 -16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
     });
     if (lion) o += `<image href="${lion}" x="530" y="66" width="260" height="260"/>`;
@@ -385,13 +389,15 @@ async function widgetInfo(id) {
   const { day } = tzNow();
   const shift = (k, n) => { const d = new Date(k + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   const info = u => {
-    const days = new Set((u.summary && u.summary.days) || []);
+    const days = new Set(effDays(u, day));
     let k = days.has(day) ? day : shift(day, -1), n = 0;
     while (days.has(k)) { n++; k = shift(k, -1); }
     const kinds = (u.summary && u.summary.kinds) || {};
-    return { id: u.id, name: u.name, streak: n, today: days.has(day), kind: days.has(day) ? (kinds[day] || 'o') : null };
+    const real = new Set((u.summary && u.summary.days) || []);
+    return { id: u.id, name: u.name, streak: n, today: real.has(day), kind: real.has(day) ? (kinds[day] || 'o') : null };
   };
-  const week = [...Array(7)].map((_, i) => { const k = shift(day, i - 6); const done = new Set((me.summary && me.summary.days) || []).has(k); return { d: '日月火水木金土'[new Date(k + 'T00:00:00Z').getUTCDay()], done, kind: done ? ((me.summary && me.summary.kinds) || {})[k] || 'o' : null }; });
+  const fl = Makeup.fill((me.summary && me.summary.days) || [], (me.summary && me.summary.credits) || {}, day).filled;
+  const week = [...Array(7)].map((_, i) => { const k = shift(day, i - 6); const done = new Set((me.summary && me.summary.days) || []).has(k); return { d: '日月火水木金土'[new Date(k + 'T00:00:00Z').getUTCDay()], done, filled: !done && !!fl[k], kind: done ? ((me.summary && me.summary.kinds) || {})[k] || 'o' : null }; });
   const others = users.filter(u => u.id !== me.id).sort((a, b) => ((b.summary && b.summary.lastAt) || 0) - ((a.summary && a.summary.lastAt) || 0)).slice(0, 4).map(info);
   // 最近よく使うメニュー（直近40回を新しいほど重く数えて上位3つ。今もあるメニューだけ）
   const data = (await store.getData(me.id).catch(() => null)) || {};
@@ -478,7 +484,7 @@ async function api(req, res, url) {
       if (!u) continue;
       const days = (u.summary && u.summary.days) || [];
       if (days.includes(day)) continue;               // 今日もう練習した人には送らない
-      sent += await sendPush(id, reminderPayload(days, day));
+      sent += await sendPush(id, reminderPayload(effDays(u, day), day));
     }
     return send(res, 200, { ok: true, day, hour: atHour, checked, sent });
   }
@@ -550,7 +556,7 @@ async function api(req, res, url) {
       const from = ID_RE.test(fromId) ? await store.getUser(fromId) : null;
       if (!from) throw new HttpError(400, 'つつく人のアカウントが見つかりません');
       if (fromId === id) throw new HttpError(400, '自分はつつけません');
-      const { day } = tzNow(), days = (u.summary && u.summary.days) || [];
+      const { day } = tzNow(), days = effDays(u, day);
       if (days.includes(day)) throw new HttpError(409, `${u.name}さんは今日もう練習済みです 👏`);
       const d = await getPush(id);
       if (!d.subs.length) throw new HttpError(409, `${u.name}さんは通知をオンにしていません`);
@@ -630,7 +636,7 @@ async function redateAll() {
 }
 // 起動時に一度だけ：メンバー一覧の集計に「その日にやった種類（色）」を足す
 async function resummarize() {
-  if (!store || !(await store.createDoc('migrations/kinds1', { at: Date.now() }))) return;
+  if (!store || !(await store.createDoc('migrations/kinds2', { at: Date.now() }))) return;
   let n = 0;
   for (const u of await store.listUsers()) {
     const d = await store.getData(u.id);

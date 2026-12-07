@@ -42,11 +42,13 @@ input{font:inherit}
 .streak-num{font-size:34px;font-weight:900;color:var(--orange);line-height:1}
 .streak-num small{font-size:15px;color:var(--ink);margin-left:4px}
 .streak-msg{font-size:13px;color:var(--sub);margin-top:6px;font-weight:700}
-.week{display:flex;justify-content:space-between;margin:14px 16px 0;padding:12px 14px}
+.week{display:flex;flex-wrap:wrap;justify-content:space-between;margin:14px 16px 0;padding:12px 14px}
 .day{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--sub)}
 .dot{width:30px;height:30px;border-radius:50%;background:#e5e5e5;display:grid;place-items:center;font-size:15px}
 .dot.on{background:var(--orange);color:#fff}
 .dot.on.k-t{background:#ff4b4b}
+.dot.fill{background:#fff;border:2px dashed #ff4b4b;color:#ff4b4b;font-weight:900}
+.makeup-note{grid-column:1/-1;flex-basis:100%;font-size:11px;color:#888;margin-top:8px;line-height:1.5}
 .dot.on.k-s{background:#1cb0f6}
 .dot.on.k-r{background:conic-gradient(#ff4b4b,#ff9600,#ffd43b,#58cc02,#1cb0f6,#a560f0,#ff4b4b)}
 .dot.on.k-r{text-shadow:0 0 3px rgba(0,0,0,.45)}
