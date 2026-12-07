@@ -359,7 +359,7 @@ async function widgetPng(data, size) {
     if (fam === 'large') {
       let y = 400;
       if (data.menus && data.menus.length) {
-        o += `<text x="36" y="${y}" font-size="22" ${F} fill="${soft}">よく使うメニュー</text>`; y += 16;
+        o += `<text x="36" y="${y}" font-size="22" ${F} fill="${soft}">よく使うメニュー（タップして選ぶ）</text>`; y += 16;
         data.menus.slice(0, 3).forEach((m, i) => {
           const x = 36 + i * 248;
           o += `<rect x="${x}" y="${y}" width="232" height="92" rx="22" fill="rgba(255,255,255,.2)"/>`;

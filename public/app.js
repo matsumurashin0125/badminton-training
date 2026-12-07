@@ -1301,7 +1301,7 @@ async function showIosWidgetHelp() {
 }
 // KWGT の画像に貼る式（1時間ごとにURLが変わるので、そのたびに最新の画像を取り直す）
 const kwgtImage = size => `$"${location.origin}/api/widget/${encodeURIComponent(session.id)}.png?size=${size}&t=" + df(yyMMddHH)$`;
-const kwgtLink = () => `${location.origin}/?as=${encodeURIComponent(session.id)}`;
+const kwgtLink = () => `${location.origin}/?as=${encodeURIComponent(session.id)}&pick=1`;   // タップで「すぐはじめる」を選べる
 async function showAndroidWidgetHelp() {
   const size = await dialog({ title: '🤖 Android ウィジェット', msg: 'ウィジェットの大きさは？', buttons: [
     { label: '小（2×2）', value: 'small' }, { label: '中（4×2）', value: 'medium', style: 'blue' }, { label: '大（4×4）', value: 'large' }, { label: '閉じる', value: null, style: 'ghost' } ] });
@@ -1680,6 +1680,7 @@ app.addEventListener('change', e => {
 // ウィジェットから開いたとき（?as=ID）は、そのアカウントで開く。?start=メニューID ならそのメニューを始める
 const startFromWidget = new URLSearchParams(location.search).get('start');
 const nudgeFromWidget = new URLSearchParams(location.search).get('nudge');
+const pickFromWidget = new URLSearchParams(location.search).get('pick');
 (() => {
   const asId = new URLSearchParams(location.search).get('as');
   if (!asId) return;
@@ -1699,6 +1700,26 @@ if (nudgeFromWidget && session) (async () => {
   if (!members) await loadMembers();
   view = 'members'; render();
   nudge(nudgeFromWidget);
+})();
+// Android（KWGT）ウィジェットは1枚の画像なので、タップしたら「すぐはじめる」を選べる画面を出す（?pick=1）
+function frequentMenus(n = 3) {
+  const score = new Map();
+  db.history.slice(-40).reverse().forEach((h, i) => {
+    if (db.programs.some(p => p.id === h.programId)) score.set(h.programId, (score.get(h.programId) || 0) + 1 / (1 + i * 0.15));
+  });
+  return [...score].sort((a, b) => b[1] - a[1]).slice(0, n).map(([id]) => db.programs.find(p => p.id === id));
+}
+if (pickFromWidget && !startFromWidget && session) (async () => {
+  history.replaceState(null, '', location.pathname);
+  if (!frequentMenus().length) await pulled;
+  const list = frequentMenus();
+  if (!list.length) return;
+  const id = await dialog({ title: '▶ すぐはじめる', msg: 'よく使うメニュー', buttons: [
+    ...list.map((p, i) => ({ label: `${p.video ? '📺 ' : ''}${p.name}`, value: p.id, style: i ? '' : 'blue' })),
+    { label: 'アプリを開く', value: null, style: 'ghost' }] });
+  if (!id) return;
+  unlockAudio(); requestWake();
+  startOrChoose(id);
 })();
 if (startFromWidget && session) (async () => {
   history.replaceState(null, '', location.pathname);
