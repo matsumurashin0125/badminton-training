@@ -112,7 +112,7 @@ input{font:inherit}
 .x{font-size:26px;color:#aaa;width:40px;height:40px}
 
 /* ---------- player ---------- */
-.player{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;color:#fff;transition:background .4s;padding:calc(env(safe-area-inset-top,0px) + 10px) 20px calc(var(--safe-b) + 20px)}
+.player{position:fixed;inset:0;height:100vh;height:100dvh;bottom:auto;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;color:#fff;transition:background .4s;padding:calc(env(safe-area-inset-top,0px) + 10px) 20px calc(var(--safe-b) + 20px)}
 .player.prep{background:#ff9600}.player.work{background:#58cc02}.player.rest{background:#1cb0f6}
 .player .bar{width:100%;max-width:520px;display:flex;align-items:center;gap:10px}
 .player .bar button{color:#fff;font-size:24px;width:40px;height:40px}
@@ -311,7 +311,7 @@ input{font:inherit}
 .player.has-video .ph-name{margin-top:6px;font-size:clamp(20px,6vw,28px)}
 .player.has-video .ph-label{margin-top:1dvh;font-size:13px;padding:4px 12px}
 .player.has-video .fig-video{width:min(88vw,420px,calc((100dvh - 430px) * 16 / 9))}
-.player.has-video .ring{width:min(36vw,22dvh,170px);height:min(36vw,22dvh,170px);margin:1.2dvh 0 .6dvh}
+.player.has-video .ring{width:min(36vw,20dvh,170px);height:min(36vw,20dvh,170px);margin:1dvh 0 .4dvh}
 .player.has-video .ring .num{font-size:clamp(44px,11dvh,72px)}
 .player.has-fig .ring{width:min(50vw,230px);height:min(50vw,230px);margin:2vh 0 1vh}
 .player.has-fig .ring .num{font-size:clamp(60px,18vw,96px)}
@@ -329,7 +329,9 @@ input{font:inherit}
 .clip-adj-row button{flex:1;border:0;border-radius:10px;padding:6px 0;background:rgba(255,255,255,.9);color:var(--ink);font-weight:900;font-size:14px}
 .clip-adj-row span{flex:1.6;text-align:center;font-size:12px;font-weight:800;white-space:nowrap}
 .clip-ok{border:0;background:transparent;color:#fff;font-size:12px;font-weight:800;text-decoration:underline;padding:2px}
-.player.has-video .fig-video{width:min(88vw,420px,calc((100dvh - 500px) * 16 / 9))}
+.player.has-video .fig-video{width:min(88vw,420px,calc((100dvh - 470px) * 16 / 9))}
+.player.has-fig.has-video .ring{width:min(36vw,20dvh,170px);height:min(36vw,20dvh,170px);margin:1dvh 0 .4dvh}
+.player.has-fig.has-video .ring .num{font-size:clamp(40px,10dvh,68px)}
 
 /* コソ練ライオン */
 .mascot{width:84px;height:84px;flex:none;filter:grayscale(.15);transition:.3s}
