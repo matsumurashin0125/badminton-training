@@ -329,12 +329,13 @@ async function widgetPng(data, size) {
   for (const k of ['o', 't', 's', 'r']) { try { flameUri[k] = 'data:image/png;base64,' + fs.readFileSync(path.join(__dirname, 'public', 'flame', k + '.png')).toString('base64'); } catch (e) {} }
   const dotFill = k => (k === 'r' ? 'url(#rbd)' : k === 't' ? '#ff4b4b' : k === 's' ? '#1cb0f6' : '#ff9600');
   const flame = (x, y, s, k = 'o') => { const z = 64 * s; return flameUri[k] || flameUri.o ? `<image href="${flameUri[k] || flameUri.o}" x="${x - z / 2}" y="${y - z * 0.6}" width="${z}" height="${z}"/>` : ''; };
+  const fsc = d => Lion.flameScale(d, tzNow().hour);
   const todayK = done ? (me.week[me.week.length - 1] || {}).kind || 'o' : 'o';
   const gold = '#ffd43b', soft = 'rgba(255,255,255,.85)';
   let o = `<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${theme[0]}"/><stop offset="1" stop-color="${theme[1]}"/></linearGradient><linearGradient id="rb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b44dff"/><stop offset=".25" stop-color="#3b82ff"/><stop offset=".5" stop-color="#22c55e"/><stop offset=".75" stop-color="#facc15"/><stop offset="1" stop-color="#ff3b30"/></linearGradient><linearGradient id="rbd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4b4b"/><stop offset=".25" stop-color="#ffd43b"/><stop offset=".5" stop-color="#58cc02"/><stop offset=".75" stop-color="#1cb0f6"/><stop offset="1" stop-color="#a560f0"/></linearGradient></defs>`;
   o += `<rect width="${W}" height="${H}" rx="${fam === 'small' ? 44 : 48}" fill="url(#bg)"/>`;
   if (fam === 'small') {
-    o += flame(52, 62, 1.2, todayK) + `<text x="88" y="92" font-size="64" ${F} fill="${done ? gold : '#fff'}">${st}日</text>`;
+    o += flame(52, 62, 1.2 * fsc(done), todayK) + `<text x="88" y="92" font-size="64" ${F} fill="${done ? gold : '#fff'}">${st}日</text>`;
     o += `<text x="28" y="136" font-size="24" ${F} fill="${soft}">${xmlEsc(msg)}</text>`;
     if (lion) o += `<image href="${lion}" x="150" y="150" width="240" height="240"/>`;
     const days = me.week.slice(-4);
@@ -345,7 +346,7 @@ async function widgetPng(data, size) {
       if (x.done) o += `<path d="M${cx + 10} ${cy} l6 6 l11 -12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
     });
   } else {
-    o += flame(64, 70, 1.5, todayK) + `<text x="104" y="104" font-size="78" ${F} fill="${done ? gold : '#fff'}">${st}日</text>`;
+    o += flame(64, 70, 1.5 * fsc(done), todayK) + `<text x="104" y="104" font-size="78" ${F} fill="${done ? gold : '#fff'}">${st}日</text>`;
     o += `<text x="36" y="158" font-size="30" ${F} fill="${soft}">${xmlEsc(msg)}</text>`;
     me.week.forEach((x, i) => {
       const cx = 64 + i * 66, cy = 270;
@@ -374,7 +375,7 @@ async function widgetPng(data, size) {
         data.others.slice(0, data.menus && data.menus.length ? 3 : 4).forEach(x => {
           o += `<text x="36" y="${y}" font-size="30" ${F} fill="#fff">${xmlEsc(x.name.slice(0, 12))}</text>`;
           o += `<text x="560" y="${y}" font-size="24" ${F} fill="${x.today ? gold : soft}" text-anchor="end">${x.today ? '✓今日済' : '—'}</text>`;
-          o += flame(640, y - 14, .7, x.today ? x.kind : 'o') + `<text x="664" y="${y}" font-size="28" ${F} fill="${gold}">${x.streak}</text>`;
+          o += flame(640, y - 14, .7 * fsc(x.today), x.today ? x.kind : 'o') + `<text x="664" y="${y}" font-size="28" ${F} fill="${gold}">${x.streak}</text>`;
           y += 52;
         });
       }
