@@ -1,5 +1,5 @@
-// 取り返し：練習できなかった日を、前後1週間以内に体幹・フットワーク系を「余分に」やった分で埋める
-//   余分 = その日の体幹・フットワーク系メニューの3つめ以降（1つごとに1日分）
+// 取り返し：練習できなかった日を、前後1週間以内に「余分に」やった分で埋める
+//   余分 = その日にやったメニュー（種類は問わない）の3つめ以降（1つごとに1日分）
 //   埋められるのは昨日までの空いた日。古い日から順に、使える一番早い余分を1つずつ使う
 (function (root) {
   const WINDOW = 7, LOOKBACK = 60;
@@ -7,7 +7,7 @@
   // entries: [{ day, cats:[...] }] → { 'YYYY-MM-DD': 余分の回数 }
   function credits(entries) {
     const n = {};
-    for (const e of entries) if ((e.cats || []).some(c => c === 'core' || c === 'foot')) n[e.day] = (n[e.day] || 0) + 1;
+    for (const e of entries) n[e.day] = (n[e.day] || 0) + 1;
     const out = {};
     for (const [d, c] of Object.entries(n)) if (c >= 3) out[d] = c - 2;
     return out;

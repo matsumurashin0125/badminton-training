@@ -639,7 +639,7 @@ async function redateAll() {
 }
 // 起動時に一度だけ：メンバー一覧の集計に「その日にやった種類（色）」を足す
 async function resummarize() {
-  if (!store || !(await store.createDoc('migrations/kinds3', { at: Date.now() }))) return;
+  if (!store || !(await store.createDoc('migrations/kinds4', { at: Date.now() }))) return;
   let n = 0;
   for (const u of await store.listUsers()) {
     const d = await store.getData(u.id);
