@@ -1484,7 +1484,8 @@ async function loadPushState() {
   const id = session.id;
   try {
     const s = await currentSub();
-    const r = await api(userUrl(id) + '/push?ep=' + (s ? await sha256hex(s.endpoint) : ''));
+    const app = window.KosoAndroid ? (() => { try { return KosoAndroid.deviceId(); } catch (e) { return ''; } })() : '';
+    const r = await api(userUrl(id) + '/push?ep=' + (s ? await sha256hex(s.endpoint) : '') + (app ? '&app=' + encodeURIComponent(app) : ''));
     if (online() && session.id === id) pushState = r;
   } catch (e) { pushState = { error: e.message }; }
   if (view === 'history') render();
@@ -1499,6 +1500,12 @@ async function registerThisDevice(id) {
   lsSet('badtore.pushFor', id);
 }
 async function enablePush() {
+  if (window.KosoAndroid) {   // Androidアプリ：アプリの通知を許可して、この人の通知先に登録する
+    try { KosoAndroid.enableNotifications(session.id); } catch (e) {}
+    setTimeout(() => { pushState = null; render(); }, 2500);
+    toast('アプリの通知をオンにしました');
+    return;
+  }
   if (!pushSupported()) {
     toast(isIOS && !isStandalone() ? 'iPhoneは「ホーム画面に追加」したアプリから設定してください' : 'この端末・ブラウザは通知に対応していません');
     return;
@@ -1546,7 +1553,7 @@ function notifCard() {
   const hours = [17, 18, 19, 20, 21, 22];
   let dev;
   if (pushState.thisDevice) {
-    dev = `<div class="card acct"><div style="flex:1"><b>✅ この端末に通知が届きます</b>
+    dev = `<div class="card acct"><div style="flex:1"><b>✅ この端末に通知が届きます</b>${window.KosoAndroid ? '<div class="muted">Androidアプリは15分ごとに確認するので、少し遅れて届くことがあります</div>' : ''}
       <div class="muted">友だちからの「つつく」と、毎日のリマインドが届きます</div></div></div>
       <div class="legacy-btns" style="margin-top:10px"><button class="btn white small" data-act="push-test">テスト通知</button>
       <button class="btn red small" data-act="push-off">オフにする</button></div>`;
@@ -1679,7 +1686,7 @@ app.addEventListener('click', e => {
     }
     case 'nudge': nudge(id); break;
     case 'push-on': enablePush(); break;
-    case 'push-off': disablePush(); break;
+    case 'push-off': if (window.KosoAndroid) { try { KosoAndroid.disableNotifications(session.id); } catch (e) {} setTimeout(() => { pushState = null; render(); }, 2000); toast('通知をオフにしました'); } else disablePush(); break;
     case 'push-test': testPush(); break;
     case 'cal': calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + +id, 1); render(); break;
   }

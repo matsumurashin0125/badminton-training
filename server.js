@@ -241,7 +241,21 @@ function streakOf(days, today) {
 }
 const pushDocName = id => `push/${id}`;
 const NUDGE_GAP_MS = 30 * 1000;
-const emptyPush = () => ({ subs: [], reminder: { enabled: true, hour: 22 }, nudges: {}, lastAutoDay: null });
+const emptyPush = () => ({ subs: [], apps: {}, inbox: [], reminder: { enabled: true, hour: 22 }, nudges: {}, lastAutoDay: null });
+// Androidアプリ：Web Push の代わりに、通知を受け取り箱（inbox）に入れておき、アプリが15分ごとに取りに来る
+const APP_TTL = 21 * 86400000;
+const appDevices = d => Object.entries(d.apps || {}).filter(([, t]) => Date.now() - t < APP_TTL).map(([k]) => k);
+const canNotify = d => d.subs.length > 0 || appDevices(d).length > 0;
+async function deliver(id, payload) {
+  let sent = await sendPush(id, payload).catch(() => 0);
+  const d = await getPush(id);
+  if (appDevices(d).length) {
+    d.inbox = [...(d.inbox || []), { at: Date.now(), title: payload.title, body: payload.body, tag: payload.tag || '' }].slice(-20);
+    await store.putDoc(pushDocName(id), d);
+    sent++;
+  }
+  return sent;
+}
 async function getPush(id) { return Object.assign(emptyPush(), await store.getDoc(pushDocName(id))); }
 // 登録された全端末へ送る。無効になった端末(404/410)は登録から外す
 async function sendPush(id, payload) {
@@ -440,7 +454,7 @@ async function api(req, res, url) {
   // アカウント一覧
   if (p === '/api/users' && M === 'GET') {
     const [users, pushes] = await Promise.all([store.listUsers(), store.listDocs('push/').catch(() => [])]);
-    const pushOn = new Set(pushes.filter(x => x.doc.subs && x.doc.subs.length).map(x => x.name.slice(5)));
+    const pushOn = new Set(pushes.filter(x => canNotify(Object.assign(emptyPush(), x.doc))).map(x => x.name.slice(5)));
     const list = users.map(u => ({ ...publicUser(u), pushOn: pushOn.has(u.id) }))
       .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
     return send(res, 200, { users: list, today: tzNow().day });
@@ -480,14 +494,14 @@ async function api(req, res, url) {
     let checked = 0, sent = 0;
     for (const { name, doc } of await store.listDocs('push/')) {
       const id = name.slice(5), d = Object.assign(emptyPush(), doc);
-      if (!d.reminder.enabled || d.reminder.hour !== atHour || d.lastAutoDay === day || !d.subs.length) continue;
+      if (!d.reminder.enabled || d.reminder.hour !== atHour || d.lastAutoDay === day || !canNotify(d)) continue;
       checked++;
       await store.putDoc(name, { ...d, lastAutoDay: day });
       const u = await store.getUser(id);
       if (!u) continue;
       const days = (u.summary && u.summary.days) || [];
       if (days.includes(day)) continue;               // 今日もう練習した人には送らない
-      sent += await sendPush(id, reminderPayload(effDays(u, day), day));
+      sent += await deliver(id, reminderPayload(effDays(u, day), day));
     }
     return send(res, 200, { ok: true, day, hour: atHour, checked, sent });
   }
@@ -495,7 +509,7 @@ async function api(req, res, url) {
   const m = userPath.exec(p);
   if (m) {
     const id = m[1], sub = m[2] || '', isData = sub === '/data';
-    if (sub && !['/data', '/push', '/push/test', '/reminder', '/nudge'].includes(sub)) throw new HttpError(404, 'Not found');
+    if (sub && !['/data', '/push', '/push/test', '/push/app', '/push/inbox', '/reminder', '/nudge'].includes(sub)) throw new HttpError(404, 'Not found');
     const u = await store.getUser(id);
     if (!u) throw new HttpError(404, 'そのアカウントは見つかりません（削除された可能性があります）');
 
@@ -525,8 +539,30 @@ async function api(req, res, url) {
 
     // ---- 通知 ----
     if (sub === '/push' && M === 'GET') {     // 通知の設定状況（ep = この端末の登録のハッシュ）
-      const d = await getPush(id), ep = url.searchParams.get('ep');
-      return send(res, 200, { devices: d.subs.length, reminder: d.reminder, thisDevice: !!ep && d.subs.some(x => sha(x.endpoint) === ep) });
+      const d = await getPush(id), ep = url.searchParams.get('ep'), app = url.searchParams.get('app');
+      return send(res, 200, { devices: d.subs.length + appDevices(d).length, reminder: d.reminder,
+        thisDevice: (!!ep && d.subs.some(x => sha(x.endpoint) === ep)) || (!!app && appDevices(d).includes(app)) });
+    }
+    if (sub === '/push/app' && M === 'PUT') {     // Androidアプリをこの人の通知先に登録 { device }
+      const b = await readBody(req), dev = str(b.device, 40);
+      if (!/^[\w-]{8,40}$/.test(dev)) throw new HttpError(400, 'bad device');
+      const d = await getPush(id); d.apps = { ...(d.apps || {}), [dev]: Date.now() };
+      await store.putDoc(pushDocName(id), d);
+      return send(res, 200, { ok: true });
+    }
+    if (sub === '/push/app' && M === 'DELETE') {  // Androidアプリの通知をやめる ?device=
+      const dev = url.searchParams.get('device') || '';
+      const d = await getPush(id); if (d.apps) delete d.apps[dev];
+      await store.putDoc(pushDocName(id), d);
+      return send(res, 200, { ok: true });
+    }
+    if (sub === '/push/inbox' && M === 'GET') {   // Androidアプリが取りに来る通知 ?since=ミリ秒&device=
+      const since = Number(url.searchParams.get('since')) || 0, dev = url.searchParams.get('device') || '';
+      const d = await getPush(id);
+      if (/^[\w-]{8,40}$/.test(dev) && d.apps && d.apps[dev] && Date.now() - d.apps[dev] > 3600000) {   // 1時間に1回だけ「まだ使っている」を記録
+        d.apps[dev] = Date.now(); await store.putDoc(pushDocName(id), d);
+      }
+      return send(res, 200, { items: (d.inbox || []).filter(x => x.at > since), now: Date.now() });
     }
     if (sub === '/push' && M === 'PUT') {     // この端末を通知先に登録
       const b = await readBody(req), s = b.subscription || {};
@@ -544,7 +580,7 @@ async function api(req, res, url) {
       return send(res, 200, { ok: true, devices: d.subs.length });
     }
     if (sub === '/push/test' && M === 'POST') {
-      const sent = await sendPush(id, { title: 'KOSO REN TRAINING', body: '通知のテストです。これが届けば設定完了！', tag: 'test', url: '/' });
+      const sent = await deliver(id, { title: 'KOSO REN TRAINING', body: '通知のテストです。これが届けば設定完了！', tag: 'test', url: '/' });
       if (!sent) throw new HttpError(409, '通知を送れる端末がありません。もう一度「通知をオンにする」を押してください');
       return send(res, 200, { ok: true, sent });
     }
@@ -562,12 +598,12 @@ async function api(req, res, url) {
       const { day } = tzNow(), days = effDays(u, day);
       if (days.includes(day)) throw new HttpError(409, `${u.name}さんは今日もう練習済みです 👏`);
       const d = await getPush(id);
-      if (!d.subs.length) throw new HttpError(409, `${u.name}さんは通知をオンにしていません`);
+      if (!canNotify(d)) throw new HttpError(409, `${u.name}さんは通知をオンにしていません`);
       // 何回でもつつける。連打で通知が重ならないよう、同じ相手へは30秒あける
       const last = typeof d.nudges[fromId] === 'number' ? d.nudges[fromId] : 0;
       if (Date.now() - last < NUDGE_GAP_MS) throw new HttpError(429, `${u.name}さんをつついたばかりです。少し待ってからもう一度どうぞ`);
       const st = streakOf(days, day);
-      const sent = await sendPush(id, {
+      const sent = await deliver(id, {
         title: `👉 ${from.name}さんがつついています`,
         body: st > 0 ? `🔥${st + 1}日連続がかかってるよ！今日のコソ練をしよう` : '一緒にコソ練しよう！今日の1メニューから',
         tag: `nudge-${fromId}`, url: '/',

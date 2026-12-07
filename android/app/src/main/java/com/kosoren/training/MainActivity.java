@@ -29,6 +29,7 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);   // ウィジェットから開いてもすぐ声が出るように
         s.setUserAgentString(s.getUserAgentString() + " KosoRenAndroid/1");
         web.addJavascriptInterface(new Bridge(this), "KosoAndroid");
+        if (Notifier.prefs(this).getBoolean("notify", false)) Notifier.schedule(this);
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -66,14 +67,39 @@ public class MainActivity extends Activity {
     // Web版から呼ばれる：いま使っているアカウントを覚えて、ウィジェットを更新する
     static class Bridge {
         private final Context ctx;
-        Bridge(Context c) { ctx = c.getApplicationContext(); }
+        private final Activity act;
+        Bridge(Activity a) { act = a; ctx = a.getApplicationContext(); }
+
+        @JavascriptInterface
+        public String deviceId() { return Notifier.deviceId(ctx); }
+
+        // 通知をオンにする（Android 13以降は許可を聞く）
+        @JavascriptInterface
+        public void enableNotifications(String id) {
+            if (android.os.Build.VERSION.SDK_INT >= 33) act.runOnUiThread(() -> act.requestPermissions(new String[] { "android.permission.POST_NOTIFICATIONS" }, 1));
+            Notifier.enable(ctx, id);
+        }
+
+        @JavascriptInterface
+        public void disableNotifications(String id) { Notifier.disable(ctx, id); }
 
         @JavascriptInterface
         public void setAccount(String id) {
             SharedPreferences p = ctx.getSharedPreferences(KosoWidget.PREFS, Context.MODE_PRIVATE);
+            if (id != null && !p.contains("notify")) {   // 初めてのときは通知をオンにしておく
+                p.edit().putString("id", id).apply();
+                enableNotifications(id);
+                KosoWidget.refreshAll(ctx);
+                return;
+            }
             if (id != null && !id.equals(p.getString("id", null))) {
+                String old = p.getString("id", null);
                 p.edit().putString("id", id).apply();
                 KosoWidget.refreshAll(ctx);
+                if (p.getBoolean("notify", false)) {   // 通知はいまのアカウント宛てに付け替える
+                    if (old != null) Notifier.disable(ctx, old);
+                    Notifier.enable(ctx, id);
+                }
             }
         }
 
