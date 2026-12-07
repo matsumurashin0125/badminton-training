@@ -1,5 +1,5 @@
 // 取り返し：練習できなかった日を、前後1週間以内に体幹・フットワーク系を「余分に」やった分で埋める
-//   余分 = その日の体幹・フットワーク系メニューの2回目以降（1回ごとに1日分）
+//   余分 = その日の体幹・フットワーク系メニューの3つめ以降（1つごとに1日分）
 //   埋められるのは昨日までの空いた日。古い日から順に、使える一番早い余分を1つずつ使う
 (function (root) {
   const WINDOW = 7, LOOKBACK = 60;
@@ -9,7 +9,7 @@
     const n = {};
     for (const e of entries) if ((e.cats || []).some(c => c === 'core' || c === 'foot')) n[e.day] = (n[e.day] || 0) + 1;
     const out = {};
-    for (const [d, c] of Object.entries(n)) if (c > 1) out[d] = c - 1;
+    for (const [d, c] of Object.entries(n)) if (c >= 3) out[d] = c - 2;
     return out;
   }
   // days: 練習した日の一覧 / cred: credits() の結果 / today: 'YYYY-MM-DD'

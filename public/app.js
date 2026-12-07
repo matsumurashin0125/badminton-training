@@ -240,7 +240,7 @@ function dayKinds() {
   }
   return Object.fromEntries(Object.entries(by).map(([d, c]) => [d, kindOf(c)]));
 }
-// 取り返し（makeup.js）：体幹・フットワーク系を同じ日に2回以上やった分で、前後1週間の空いた日を埋める
+// 取り返し（makeup.js）：体幹・フットワーク系を同じ日に3つ以上やった分で、前後1週間の空いた日を埋める
 function catEntries() {
   return db.history.map(h => { const p = db.programs.find(x => x.id === h.programId); return { day: h.day, cats: h.cats || (p ? catsOf(p) : []) }; });
 }
@@ -491,7 +491,7 @@ function renderHome() {
       <img class="mascot ${doneToday ? 'on' : ''}" src="${lionSrc(doneToday, st)}" alt="">
       <div><div class="streak-num">${flameImg(doneToday ? kinds[dayKey()] : (st ? 'o' : 'off'), 'fl big')}${st}<small>日連続</small></div><div class="streak-msg">${msg}</div></div>
     </div>
-    <div class="card week">${week}${Object.keys(mu.filled).length || mu.left ? `<div class="makeup-note">↺ 取り返し：体幹・フットワークを同じ日に2回以上やると、前後1週間の休んだ日を1日ずつ埋められます${mu.left ? `（いま使える分 ${mu.left}日）` : ''}</div>` : ''}</div>
+    <div class="card week">${week}${Object.keys(mu.filled).length || mu.left ? `<div class="makeup-note">↺ 取り返し：体幹・フットワークのメニューを同じ日に3つ以上やると、3つめから1つにつき前後1週間の休んだ日を1日埋められます${mu.left ? `（いま使える分 ${mu.left}日）` : ''}</div>` : ''}</div>
     <div class="sec-title">メニュー（タップで開始）</div>
     <div class="tabs">
       ${[['all', 'すべて'], ['core', '体幹'], ['foot', 'フットワーク'], ['stretch', 'ストレッチ'], ['mix', 'ミックス']].map(([k, l]) =>
