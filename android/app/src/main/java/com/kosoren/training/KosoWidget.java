@@ -25,7 +25,7 @@ import java.util.Calendar;
 // ホーム画面ウィジェット：連続日数・今週・ライオン・すぐはじめる（3つ）・みんな（つつく）
 public class KosoWidget extends AppWidgetProvider {
     static final String PREFS = "koso";
-    static final String BASE = MainActivity.BASE;
+    static final String BASE = "https://badminton-training-698636063892.asia-northeast1.run.app";
     static final int[] LBL = { R.id.lbl0, R.id.lbl1, R.id.lbl2, R.id.lbl3, R.id.lbl4, R.id.lbl5, R.id.lbl6 };
     static final int[] DOT = { R.id.dot0, R.id.dot1, R.id.dot2, R.id.dot3, R.id.dot4, R.id.dot5, R.id.dot6 };
     static final int[] MENU = { R.id.m0, R.id.m1, R.id.m2 };
@@ -53,9 +53,11 @@ public class KosoWidget extends AppWidgetProvider {
     @Override
     public void onAppWidgetOptionsChanged(Context ctx, AppWidgetManager m, int id, Bundle o) { onUpdate(ctx, m, new int[] { id }); }
 
+    // 押したら、そのURLでアプリ（Chrome の中の Web版）を開く
     private static PendingIntent open(Context ctx, String path, int code) {
-        Intent i = new Intent(ctx, MainActivity.class).putExtra(MainActivity.EXTRA_PATH, path)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        Intent i = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(BASE + path))
+                .setClass(ctx, com.google.androidbrowserhelper.trusted.LauncherActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         return PendingIntent.getActivity(ctx, code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
@@ -108,7 +110,7 @@ public class KosoWidget extends AppWidgetProvider {
         boolean showMenus = hdp >= 170, showOthers = hdp >= 260;
         if (id == null) {
             v.setTextViewText(R.id.streak, "コソ練");
-            v.setTextViewText(R.id.msg, "アプリを開いてアカウントを選んでください");
+            v.setTextViewText(R.id.msg, "ウィジェットを長押し →「設定」でアカウントを選んでください");
             v.setViewVisibility(R.id.mtitle, View.GONE); v.setViewVisibility(R.id.menus, View.GONE);
             v.setViewVisibility(R.id.otitle, View.GONE);
             m.updateAppWidget(wid, v);

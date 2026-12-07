@@ -11,4 +11,6 @@
     android:initialLayout="@layout/widget"
     android:previewLayout="@layout/widget"
     android:description="@string/widget_desc"
+    android:configure="com.kosoren.training.WidgetSetup"
+    android:widgetFeatures="reconfigurable"
     android:widgetCategory="home_screen" />
