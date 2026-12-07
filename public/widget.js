@@ -72,9 +72,12 @@ if (me && me.week) {
     const sz = fam === 'small' ? 16 : 22;
     const dot = col.addStack(); dot.size = new Size(sz, sz); dot.cornerRadius = sz / 2; dot.centerAlignContent();
     const today = i === days.length - 1;
-    if (x.done) paintDot(dot, x.kind); else dot.backgroundColor = new Color('#000000', 0.22);
+    if (x.done) paintDot(dot, x.kind);
+    else if (x.filled) { dot.backgroundColor = new Color('#ffffff', 0.92); dot.borderColor = new Color('#ff4b4b'); dot.borderWidth = 2; }   // 取り返した日
+    else dot.backgroundColor = new Color('#000000', 0.22);
     if (today && !x.done) { dot.borderColor = GOLD; dot.borderWidth = 2; }
     if (x.done) { dot.addSpacer(); txt(dot, '✓', sz * 0.55, WHITE); dot.addSpacer(); }
+    else if (x.filled) { dot.addSpacer(); txt(dot, '↺', sz * 0.55, new Color('#ff4b4b')); dot.addSpacer(); }
   });
 }
 row.addSpacer();
