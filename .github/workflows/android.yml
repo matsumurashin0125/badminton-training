@@ -1,0 +1,35 @@
+name: Android app
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+  pull_request:
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: 署名の鍵を用意（リポジトリのシークレットにあれば使う）
+        env: { KS_B64: '${{ secrets.ANDROID_KEYSTORE }}' }
+        run: |
+          if [ -n "$KS_B64" ]; then echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/ks.jks"; echo "KS_FILE=$RUNNER_TEMP/ks.jks" >> "$GITHUB_ENV"; fi
+      - name: APKを作る
+        env: { KS_PASS: '${{ secrets.ANDROID_KS_PASS }}' }
+        run: gradle -p android assembleRelease -PversionCode=${{ github.run_number }} --no-daemon
+      - name: リリースに置く（いつも同じURLで最新をダウンロードできる）
+        if: github.ref == 'refs/heads/main'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk koso-ren.apk
+          gh release delete android-latest -y --cleanup-tag || true
+          gh release create android-latest koso-ren.apk --title "コソ練 Androidアプリ（最新）" --notes "ビルド ${{ github.run_number }}（${{ github.sha }}）" --latest=false
+      - uses: actions/upload-artifact@v4
+        with: { name: koso-ren-apk, path: android/app/build/outputs/apk/release/*.apk }
