@@ -247,7 +247,7 @@ function catEntries() {
 const makeupOf = () => Makeup.fill([...doneDays()], Makeup.credits(catEntries()), dayKey());
 const streakDays = () => new Set([...doneDays(), ...Object.keys(makeupOf().filled)]);
 const memberDays = u => Makeup.allDays(u.summary.days, u.summary.credits || {}, dayKey());
-const flameImg = (k, cls = 'fl') => `<img class="${cls}${k === 'off' ? ' off' : ''}" src="flame/${k && k !== 'off' ? k : 'o'}-anim.png" alt="🔥">`;
+const flameImg = (k, cls = 'fl', sc = 1) => `<img class="${cls}${k === 'off' ? ' off' : ''}"${sc < 1 ? ` style="transform:scale(${sc.toFixed(2)});transform-origin:50% 90%"` : ''} src="flame/${k && k !== 'off' ? k : 'o'}-anim.png" alt="🔥">`;
 // コソ練ライオンの表情：今日やった／連続がかかってる／0日 で選ぶ（同じ日は同じ絵）
 // ライオンの絵（分類は mascot/poses.json、選び方は lion.js）
 let POSES = { a05: { group: 'done' }, h01: { group: 'hello' }, f01: { group: 'rest' } };
@@ -489,7 +489,7 @@ function renderHome() {
       ${online() ? `<button class="me-chip" data-act="switch-acct" aria-label="${esc(session.name)}（アカウント切り替え）">${avatar(session, false, true)}<span class="chip-name">${esc(session.name)}</span><span id="sync" class="sync">☁</span></button>` : `<button class="me-chip" data-act="switch-acct">アカウント</button>`}</div>
     <div class="card streak">
       <img class="mascot ${doneToday ? 'on' : ''}" src="${lionSrc(doneToday, st)}" alt="">
-      <div><div class="streak-num">${flameImg(doneToday ? kinds[dayKey()] : (st ? 'o' : 'off'), 'fl big')}${st}<small>日連続</small></div><div class="streak-msg">${msg}</div></div>
+      <div><div class="streak-num">${flameImg(doneToday ? kinds[dayKey()] : (st ? 'o' : 'off'), 'fl big', Lion.flameScale(doneToday, new Date().getHours()))}${st}<small>日連続</small></div><div class="streak-msg">${msg}</div></div>
     </div>
     <div class="card week">${week}${Object.keys(mu.filled).length || mu.left ? `<div class="makeup-note">↺ 取り返し：体幹・フットワークのメニューを同じ日に3つ以上やると、3つめから1つにつき前後1週間の休んだ日を1日埋められます${mu.left ? `（いま使える分 ${mu.left}日）` : ''}</div>` : ''}</div>
     <div class="sec-title">メニュー（タップで開始）</div>
@@ -1155,7 +1155,7 @@ function renderHistory() {
     <div class="top"><h1>📅 記録</h1></div>
     <div class="wrap">
       <div class="tiles">
-        <div class="card tile"><div class="v" style="color:var(--orange)">${flameImg(dayKinds()[dayKey()])} ${streak()}</div><div class="k">現在の連続日数</div></div>
+        <div class="card tile"><div class="v" style="color:var(--orange)">${flameImg(dayKinds()[dayKey()], 'fl', Lion.flameScale(doneDays().has(dayKey()), new Date().getHours()))} ${streak()}</div><div class="k">現在の連続日数</div></div>
         <div class="card tile"><div class="v">🏆 ${bestStreak()}</div><div class="k">最高連続日数</div></div>
         <div class="card tile"><div class="v">${db.history.length}</div><div class="k">合計トレーニング回数</div></div>
         <div class="card tile"><div class="v">${Math.round(totalS / 60)}<small style="font-size:14px">分</small></div><div class="k">合計時間</div></div>
@@ -1378,7 +1378,7 @@ function renderMemberList() {
       <div class="prog-body"><div class="prog-name">${esc(u.name)} ${u.id === session.id ? '<span class="badge mix">あなた</span>' : ''}</div>
         <div class="prog-meta">@${esc(u.id)}・合計${u.summary.total}回・最終 ${ago(u.summary.lastAt)}</div></div>
       ${nudgeBtn(u)}
-      <div class="m-streak ${st ? '' : 'off'}">${flameImg(new Set(u.summary.days).has(dayKey()) ? ((u.summary.kinds || {})[dayKey()] || 'o') : 'o')}${st}</div>
+      <div class="m-streak ${st ? '' : 'off'}">${flameImg(new Set(u.summary.days).has(dayKey()) ? ((u.summary.kinds || {})[dayKey()] || 'o') : 'o', 'fl', Lion.flameScale(new Set(u.summary.days).has(dayKey()), new Date().getHours()))}${st}</div>
     </div>`;
   }).join('');
   box.innerHTML = `
@@ -1428,7 +1428,7 @@ function renderMember() {
     <div class="wrap">
       <div class="card profile">${avatar(u, true)}<div style="flex:1;min-width:0"><div class="p-name">${esc(u.name)} ${me ? '<span class="badge mix">あなた</span>' : ''}</div><div class="muted">@${esc(u.id)}</div></div>${nudgeBtn({ ...u, pushOn: (members || []).some(x => x.id === u.id && x.pushOn) })}</div>
       <div class="tiles" style="margin-top:12px">
-        <div class="card tile"><div class="v" style="color:var(--orange)">${flameImg((u.summary.kinds || {})[dayKey()])} ${streak(days)}</div><div class="k">現在の連続日数</div></div>
+        <div class="card tile"><div class="v" style="color:var(--orange)">${flameImg((u.summary.kinds || {})[dayKey()], 'fl', Lion.flameScale(real.has(dayKey()), new Date().getHours()))} ${streak(days)}</div><div class="k">現在の連続日数</div></div>
         <div class="card tile"><div class="v">🏆 ${bestStreak(days)}</div><div class="k">最高連続日数</div></div>
         <div class="card tile"><div class="v">${u.summary.total}</div><div class="k">合計トレーニング回数</div></div>
         <div class="card tile"><div class="v">${Math.round(u.summary.totalSec / 60)}<small style="font-size:14px">分</small></div><div class="k">合計時間</div></div>

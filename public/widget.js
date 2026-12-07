@@ -29,6 +29,9 @@ for (const src of [lion.src, `mascot/${pick(FALLBACK.done)}.png`].filter((x, i, 
 const KCOL = { t: '#ff4b4b', s: '#1cb0f6', o: '#ff9600' };
 const flames = {};
 for (const k of ['o', 't', 's', 'r']) flames[k] = await cached(`flame-${k}.png`, () => new Request(`${BASE}/flame/${k}.png`).loadImage(), (f, v) => fm.writeImage(f, v), f => fm.readImage(f));
+// まだの日は夕方にかけて炎が小さくなる（アプリと同じ：12時まで100% → 22時に50%）
+const HOUR = new Date().getHours();
+const fScale = d => d ? 1 : HOUR >= 4 && HOUR < 12 ? 1 : HOUR >= 12 ? Math.max(0.45, 1 - 0.5 * (HOUR - 12) / 10) : 0.45;
 function addFlame(stack, k, size) {
   const im = flames[k || 'o'] || flames.o;
   if (im) { const i = stack.addImage(im); i.imageSize = new Size(size, size); } else txt(stack, '🔥', size * 0.9, GOLD);
@@ -57,7 +60,7 @@ const msg = !me ? '読み込めませんでした'
 const row = w.addStack(); row.layoutHorizontally();
 const L = row.addStack(); L.layoutVertically();
 const head = L.addStack(); head.centerAlignContent();
-addFlame(head, done ? ((me.week || []).slice(-1)[0] || {}).kind : 'o', fam === 'small' ? 22 : 30); head.addSpacer(4);
+addFlame(head, done ? ((me.week || []).slice(-1)[0] || {}).kind : 'o', (fam === 'small' ? 22 : 30) * fScale(done)); head.addSpacer(4);
 txt(head, `${st}日`, fam === 'small' ? 28 : 36, done ? GOLD : WHITE);
 L.addSpacer(2);
 txt(L, msg, fam === 'small' ? 12 : 15, SOFT, 'semi');
@@ -112,7 +115,7 @@ if (fam === 'large' && data && data.others && data.others.length) {
   for (const o of data.others.slice(0, data.menus && data.menus.length ? 3 : 4)) {
     const r = w.addStack(); r.centerAlignContent();
     txt(r, o.name, 15, WHITE); r.addSpacer();
-    addFlame(r, o.today ? o.kind : 'o', 15); txt(r, `${o.streak}`, 14, GOLD); r.addSpacer(10);
+    addFlame(r, o.today ? o.kind : 'o', 15 * fScale(o.today)); txt(r, `${o.streak}`, 14, GOLD); r.addSpacer(10);
     if (o.today) { const d = r.addStack(); d.size = new Size(78, 26); d.centerAlignContent(); txt(d, '✓今日済', 13, GOLD, 'semi'); }
     else if (o.id) {   // まだの人は「👉 つつく」：タップするとアプリが開いてそのままつつく
       const b = r.addStack(); b.size = new Size(78, 26); b.cornerRadius = 13; b.centerAlignContent();
