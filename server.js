@@ -259,30 +259,49 @@ const newId = () => 'u' + crypto.randomBytes(4).toString('hex');
 const sha = v => crypto.createHash('sha256').update(String(v)).digest('hex');
 
 // ---- Android（KWGT）用ウィジェット画像：iPhone版（widget.js）と同じ見た目を SVG で組んで PNG にする ----
+const Lion = require('./public/lion.js');
 let posesCache = null;
-function poseGroups() {
+function poses() {
   if (posesCache) return posesCache;
-  const g = { done: [], pending: [], rest: [], days: {} };
-  try {
-    const m = JSON.parse(fs.readFileSync(path.join(__dirname, 'public', 'mascot', 'poses.json'), 'utf8'));
-    for (const [k, v] of Object.entries(m)) { if (v.group === 'milestone') { if (v.days) (g.days[v.days] ||= []).push(k); continue; } const gr = v.group === 'hello' ? 'pending' : v.group; if (g[gr]) g[gr].push(k); }
-  } catch (e) {}
-  if (!g.done.length) Object.assign(g, { done: ['a01'], pending: ['h01'], rest: ['a08'] });
-  return (posesCache = g);
+  try { posesCache = JSON.parse(fs.readFileSync(path.join(__dirname, 'public', 'mascot', 'poses.json'), 'utf8')); } catch (e) { posesCache = {}; }
+  return posesCache;
+}
+function lionFor(me, seed) {
+  const now = new Date(), hour = tzNow(now).hour;
+  const month = Number(new Intl.DateTimeFormat('en-CA', { timeZone: APP_TZ, month: 'numeric' }).format(now));
+  return Lion.pick(poses(), { done: !!me.today, st: me.streak, seed, month, hour });
+}
+// 看板のライオンに「○日達成！」を書き込んだ画像（作ったものは覚えておく）
+const signCache = new Map();
+async function signPng(id, n) {
+  const key = `${id}/${n}`;
+  if (signCache.has(key)) return signCache.get(key);
+  const v = poses()[id];
+  if (!v || !v.sign) throw new HttpError(404, 'not found');
+  const sharp = require('sharp');
+  const base = fs.readFileSync(path.join(__dirname, 'public', 'mascot', id + '.png'));
+  const { width: W, height: H } = await sharp(base).metadata();
+  const [x, y, w, h] = v.sign, text = `${n}日達成！`;
+  const fs_ = Math.max(10, Math.min(h * 0.55, (w * 0.92) / ([...text].length * 0.98)));
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><text x="${x + w / 2}" y="${y + h / 2}" dominant-baseline="central" text-anchor="middle" font-size="${fs_.toFixed(1)}" font-family="Noto Sans CJK JP, Noto Sans JP, Noto Sans CJK SC, sans-serif" font-weight="900" fill="#1d6e2f">${text}</text></svg>`;
+  const png = await sharp(base).composite([{ input: Buffer.from(svg), top: 0, left: 0 }]).png().toBuffer();
+  if (signCache.size > 500) signCache.clear();
+  signCache.set(key, png);
+  return png;
 }
 const xmlEsc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 async function widgetPng(data, size) {
   const sharp = require('sharp');
   const fam = ['small', 'medium', 'large'].includes(size) ? size : 'medium';
-  const me = data.me, st = me.streak, done = me.today, G = poseGroups();
-  let h = 0; for (const c of data.day + me.name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  const pick = a => a[h % a.length];
-  const mile = done && G.days[st];
-  const pose = mile ? pick(G.days[st]) : done ? pick(G.done) : st > 0 ? pick(G.pending) : pick(G.rest);
+  const me = data.me, st = me.streak, done = me.today;
+  const L = data.lion || lionFor(me, data.day + me.name), mile = done && Lion.isMile(st);
   const theme = mile ? ['#ff9600', '#e03131'] : done ? ['#58cc02', '#2f9e44'] : st > 0 ? ['#6a2bb5', '#e0825a'] : ['#0b1a5c', '#2643c8'];
   const msg = done ? (mile ? `${st}日達成！すごい！` : '今日もナイス！') : st > 0 ? `今日やれば ${st + 1}日！` : '今日から始めよう';
   let lion = '';
-  try { lion = 'data:image/png;base64,' + fs.readFileSync(path.join(__dirname, 'public', 'mascot', pose + '.png')).toString('base64'); } catch (e) {}
+  try {
+    const buf = L.sign ? await signPng(L.id, st) : fs.readFileSync(path.join(__dirname, 'public', 'mascot', L.id + '.png'));
+    lion = 'data:image/png;base64,' + buf.toString('base64');
+  } catch (e) {}
   const W = fam === 'small' ? 400 : 800, H = fam === 'small' ? 400 : fam === 'large' ? 840 : 376;
   const F = `font-family="Noto Sans CJK JP, Noto Sans JP, Noto Sans CJK SC, sans-serif" font-weight="700"`;
   const flame = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -24 C14 -10 22 0 22 12 C22 26 12 34 0 34 C-12 34 -22 26 -22 12 C-22 2 -14 -6 -8 -12 C-6 -4 -2 0 2 0 C6 -8 4 -16 0 -24Z" fill="#ff9600"/><path d="M0 8 C8 14 10 20 10 24 C10 30 6 34 0 34 C-6 34 -10 30 -10 24 C-10 18 -4 14 0 8Z" fill="#ffd43b"/></g>`;
@@ -362,7 +381,8 @@ async function widgetInfo(id) {
   });
   const menus = [...score].sort((a, b) => b[1] - a[1]).slice(0, 3)
     .map(([id]) => ({ id, name: progs.get(id).name, video: !!progs.get(id).video }));
-  return { me: { ...info(me), week }, others, day, menus };
+  const lion = lionFor({ today: info(me).today, streak: info(me).streak }, day + id);
+  return { me: { ...info(me), week }, others, day, menus, lion };
 }
 
 async function api(req, res, url) {
@@ -372,6 +392,13 @@ async function api(req, res, url) {
   // ホーム画面ウィジェット（Scriptable）用：自分の連続日数・今日済み・今週と、ほかのメンバーの状況
   const wm = p.match(/^\/api\/widget\/([\w-]{1,40})$/);
   if (wm && M === 'GET') return send(res, 200, await widgetInfo(wm[1]));
+  // 看板ライオン（○日達成！入り）
+  const sm = p.match(/^\/mascot\/sign\/([a-z]\d{2})\/(\d{1,5})\.png$/);
+  if (sm && M === 'GET') {
+    const png = await signPng(sm[1], Number(sm[2]));
+    res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' });
+    return res.end(png);
+  }
   // Android（KWGT）用：同じ内容を1枚の画像にして返す。?size=small|medium|large
   const wp = p.match(/^\/api\/widget\/([\w-]{1,40})\.png$/);
   if (wp && M === 'GET') {
@@ -553,7 +580,7 @@ function serveStatic(req, res, url) {
 /* ---------------- server ---------------- */
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
-  if (url.pathname.startsWith('/api/')) {
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/mascot/sign/')) {
     try { await api(req, res, url); }
     catch (e) {
       if (!(e instanceof HttpError)) console.error(e);
