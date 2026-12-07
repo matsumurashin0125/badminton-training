@@ -78,9 +78,9 @@ public class KosoWidget extends AppWidgetProvider {
     // まだの日は夕方にかけて炎が小さくなる（アプリと同じ）
     private static float flameScale(boolean done) {
         int h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
-        if (done || (h >= 4 && h < 12)) return 1f;
-        if (h >= 12) return Math.max(0.45f, 1f - 0.5f * (h - 12) / 10f);
-        return 0.45f;
+        if (done || (h >= 1 && h < 12)) return 1f;
+        if (h >= 12) return Math.max(0.6f, 1f - 0.35f * (h - 12) / 10f);
+        return 0.6f;
     }
 
     private static Bitmap shrink(Bitmap b, float sc) {
