@@ -247,7 +247,7 @@ function catEntries() {
 const makeupOf = () => Makeup.fill([...doneDays()], Makeup.credits(catEntries()), dayKey());
 const streakDays = () => new Set([...doneDays(), ...Object.keys(makeupOf().filled)]);
 const memberDays = u => Makeup.allDays(u.summary.days, u.summary.credits || {}, dayKey());
-const flameImg = (k, cls = 'fl') => `<img class="${cls}${k === 'off' ? ' off' : ''}" src="flame/${k && k !== 'off' ? k : 'o'}.svg" alt="🔥">`;
+const flameImg = (k, cls = 'fl') => `<img class="${cls}${k === 'off' ? ' off' : ''}" src="flame/${k && k !== 'off' ? k : 'o'}-anim.png" alt="🔥">`;
 // コソ練ライオンの表情：今日やった／連続がかかってる／0日 で選ぶ（同じ日は同じ絵）
 // ライオンの絵（分類は mascot/poses.json、選び方は lion.js）
 let POSES = { a05: { group: 'done' }, h01: { group: 'hello' }, f01: { group: 'rest' } };

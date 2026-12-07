@@ -324,9 +324,11 @@ async function widgetPng(data, size) {
   const W = fam === 'small' ? 400 : 800, H = fam === 'small' ? 400 : fam === 'large' ? 840 : 376;
   const F = `font-family="Noto Sans CJK JP, Noto Sans JP, Noto Sans CJK SC, sans-serif" font-weight="700"`;
   // 炎とチェックの色：t=体幹・フットワーク（赤） s=ストレッチ（青） r=両方（虹） o=いつもの
-  const KC = { t: ['#ff3b30', '#ffb199'], s: ['#1c8cf6', '#a5e3ff'], r: ['url(#rb)', '#fff6c2'], o: ['#ff9600', '#ffd43b'] };
+  // 炎は public/flame の絵（t=体幹・フットワーク 赤／s=ストレッチ 青／r=両方 虹／o=いつもの）
+  const flameUri = {};
+  for (const k of ['o', 't', 's', 'r']) { try { flameUri[k] = 'data:image/png;base64,' + fs.readFileSync(path.join(__dirname, 'public', 'flame', k + '.png')).toString('base64'); } catch (e) {} }
   const dotFill = k => (k === 'r' ? 'url(#rbd)' : k === 't' ? '#ff4b4b' : k === 's' ? '#1cb0f6' : '#ff9600');
-  const flame = (x, y, s, k = 'o') => { const [a, b] = KC[k] || KC.o; return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -24 C14 -10 22 0 22 12 C22 26 12 34 0 34 C-12 34 -22 26 -22 12 C-22 2 -14 -6 -8 -12 C-6 -4 -2 0 2 0 C6 -8 4 -16 0 -24Z" fill="${a}"/><path d="M0 8 C8 14 10 20 10 24 C10 30 6 34 0 34 C-6 34 -10 30 -10 24 C-10 18 -4 14 0 8Z" fill="${b}"/></g>`; };
+  const flame = (x, y, s, k = 'o') => { const z = 64 * s; return flameUri[k] || flameUri.o ? `<image href="${flameUri[k] || flameUri.o}" x="${x - z / 2}" y="${y - z * 0.6}" width="${z}" height="${z}"/>` : ''; };
   const todayK = done ? (me.week[me.week.length - 1] || {}).kind || 'o' : 'o';
   const gold = '#ffd43b', soft = 'rgba(255,255,255,.85)';
   let o = `<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${theme[0]}"/><stop offset="1" stop-color="${theme[1]}"/></linearGradient><linearGradient id="rb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b44dff"/><stop offset=".25" stop-color="#3b82ff"/><stop offset=".5" stop-color="#22c55e"/><stop offset=".75" stop-color="#facc15"/><stop offset="1" stop-color="#ff3b30"/></linearGradient><linearGradient id="rbd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4b4b"/><stop offset=".25" stop-color="#ffd43b"/><stop offset=".5" stop-color="#58cc02"/><stop offset=".75" stop-color="#1cb0f6"/><stop offset="1" stop-color="#a560f0"/></linearGradient></defs>`;
