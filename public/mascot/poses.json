@@ -1,482 +1,780 @@
 {
- "c05": {
-  "label": "3日連続！",
-  "group": "milestone",
-  "days": 3
- },
- "j01": {
-  "label": "3日連続！",
-  "group": "milestone",
-  "days": 3
- },
- "b10": {
-  "label": "第1週達成！",
-  "group": "milestone",
-  "days": 7
- },
- "j02": {
-  "label": "1週間達成！",
-  "group": "milestone",
-  "days": 7
- },
- "d01": {
-  "label": "10日連続！",
-  "group": "milestone",
-  "days": 10
- },
- "j03": {
-  "label": "10日連続！",
-  "group": "milestone",
-  "days": 10
- },
- "j04": {
-  "label": "2週間突破！",
-  "group": "milestone",
-  "days": 14
- },
- "e01": {
-  "label": "30日連続！",
-  "group": "milestone",
-  "days": 30
- },
- "j05": {
-  "label": "30日連続！",
-  "group": "milestone",
-  "days": 30
- },
- "b11": {
-  "label": "連続50日！",
-  "group": "milestone",
-  "days": 50
- },
- "j06": {
-  "label": "連続50日！",
-  "group": "milestone",
-  "days": 50
- },
- "b12": {
-  "label": "連続100日！",
-  "group": "milestone",
-  "days": 100
- },
- "f01": {
-  "label": "100日連続！",
-  "group": "milestone",
-  "days": 100
- },
- "j07": {
-  "label": "100日達成！",
-  "group": "milestone",
-  "days": 100
- },
- "g01": {
-  "label": "150日連続！",
-  "group": "milestone",
-  "days": 150
- },
- "j08": {
-  "label": "連続200日！",
-  "group": "milestone",
-  "days": 200
- },
- "j09": {
-  "label": "300日達成！",
-  "group": "milestone",
-  "days": 300
- },
- "j10": {
-  "label": "祝・1年達成！！",
-  "group": "milestone",
-  "days": 365
- },
- "j11": {
-  "label": "驚異の500日！",
-  "group": "milestone",
-  "days": 500
- },
- "j12": {
-  "label": "伝説の1000日！",
-  "group": "milestone",
-  "days": 1000
- },
- "a01": {
-  "label": "やった！",
-  "group": "done"
- },
- "a02": {
-  "label": "だいすき",
-  "group": "done"
- },
- "a03": {
-  "label": "グッド！",
-  "group": "done"
- },
- "a04": {
-  "label": "チャンピオン",
-  "group": "done"
- },
- "a07": {
-  "label": "クール！",
+ "a05": {
+  "label": "できた日 1",
   "group": "done"
  },
  "a09": {
-  "label": "わーい！",
-  "group": "done"
- },
- "a10": {
-  "label": "ジャンプ！",
+  "label": "できた日 2",
   "group": "done"
  },
  "a11": {
-  "label": "てれてれ",
+  "label": "できた日 3",
   "group": "done"
  },
- "b05": {
-  "label": "お疲れ様！",
+ "a12": {
+  "label": "できた日 4",
   "group": "done"
  },
- "b06": {
-  "label": "反省会",
+ "a14": {
+  "label": "できた日 5",
   "group": "done"
  },
- "c02": {
-  "label": "リーグ昇格！",
+ "a16": {
+  "label": "できた日 6",
   "group": "done"
  },
- "c07": {
-  "label": "ラッキー！",
+ "c01": {
+  "label": "できた日 7",
+  "group": "done"
+ },
+ "c03": {
+  "label": "できた日 8",
+  "group": "done"
+ },
+ "c04": {
+  "label": "できた日 9",
   "group": "done"
  },
  "c08": {
-  "label": "ミッション完了",
+  "label": "できた日 10",
+  "group": "done"
+ },
+ "c09": {
+  "label": "できた日 11",
   "group": "done"
  },
  "c10": {
-  "label": "大逆転！",
-  "group": "done"
- },
- "c11": {
-  "label": "ストリーク守った",
+  "label": "できた日 12",
   "group": "done"
  },
  "c12": {
-  "label": "また明日ね！",
+  "label": "できた日 13",
   "group": "done"
  },
- "d05": {
-  "label": "新記録！",
+ "e01": {
+  "label": "できた日 14",
   "group": "done"
  },
- "d08": {
-  "label": "新規リーグ！",
+ "e02": {
+  "label": "できた日 15",
   "group": "done"
  },
- "d09": {
-  "label": "クリア！",
+ "e03": {
+  "label": "できた日 16",
   "group": "done"
  },
- "d10": {
-  "label": "次はがんばる！",
-  "group": "done"
- },
- "d12": {
-  "label": "また明日ね！",
+ "e04": {
+  "label": "できた日 17",
   "group": "done"
  },
  "e05": {
-  "label": "ハイスコア！",
+  "label": "できた日 18",
+  "group": "done"
+ },
+ "e06": {
+  "label": "できた日 19",
+  "group": "done"
+ },
+ "e07": {
+  "label": "できた日 20",
+  "group": "done"
+ },
+ "e08": {
+  "label": "できた日 21",
   "group": "done"
  },
  "e09": {
-  "label": "クエスト達成",
+  "label": "できた日 22",
   "group": "done"
  },
- "e12": {
-  "label": "またねー！",
+ "j03": {
+  "label": "できた日 23",
   "group": "done"
  },
- "f03": {
-  "label": "ナイスショット！",
+ "j13": {
+  "label": "できた日 24",
   "group": "done"
  },
- "f05": {
-  "label": "トロフィー獲得！",
+ "j14": {
+  "label": "できた日 25",
   "group": "done"
  },
- "f08": {
-  "label": "新ラケット！",
+ "j15": {
+  "label": "できた日 26",
   "group": "done"
  },
- "f09": {
-  "label": "完全クリア！",
+ "j16": {
+  "label": "できた日 27",
   "group": "done"
  },
- "f12": {
-  "label": "また明日ね！",
+ "j19": {
+  "label": "できた日 28",
   "group": "done"
  },
- "g02": {
-  "label": "クリア！",
+ "j23": {
+  "label": "できた日 29",
   "group": "done"
  },
- "g03": {
-  "label": "ナイスサーブ！",
+ "j24": {
+  "label": "できた日 30",
   "group": "done"
  },
- "g05": {
-  "label": "大会準優勝！",
+ "k04": {
+  "label": "できた日 31",
   "group": "done"
  },
- "g08": {
-  "label": "新シューズ！",
+ "m01": {
+  "label": "できた日 32",
   "group": "done"
  },
- "a05": {
-  "label": "ファイト！",
+ "m02": {
+  "label": "できた日 33",
+  "group": "done"
+ },
+ "m03": {
+  "label": "できた日 34",
+  "group": "done"
+ },
+ "m04": {
+  "label": "できた日 35",
+  "group": "done"
+ },
+ "m05": {
+  "label": "できた日 36",
+  "group": "done"
+ },
+ "m06": {
+  "label": "できた日 37",
+  "group": "done"
+ },
+ "m07": {
+  "label": "できた日 38",
+  "group": "done"
+ },
+ "m08": {
+  "label": "できた日 39",
+  "group": "done"
+ },
+ "m09": {
+  "label": "できた日 40",
+  "group": "done"
+ },
+ "m10": {
+  "label": "できた日 41",
+  "group": "done"
+ },
+ "m11": {
+  "label": "できた日 42",
+  "group": "done"
+ },
+ "a01": {
+  "label": "あいさつ 1",
   "group": "hello"
  },
- "a06": {
-  "label": "がんばるぞ！",
+ "a02": {
+  "label": "あいさつ 2",
   "group": "hello"
  },
- "a12": {
-  "label": "いくぞ！",
+ "a10": {
+  "label": "あいさつ 3",
+  "group": "hello"
+ },
+ "a15": {
+  "label": "あいさつ 4",
+  "group": "hello"
+ },
+ "a18": {
+  "label": "あいさつ 5",
   "group": "hello"
  },
  "b01": {
-  "label": "おはよう！",
-  "group": "hello"
+  "label": "春・あいさつ 6",
+  "group": "hello",
+  "season": "spring"
  },
  "b02": {
-  "label": "準備万端！",
-  "group": "hello"
+  "label": "春・あいさつ 7",
+  "group": "hello",
+  "season": "spring"
  },
- "b03": {
-  "label": "練習中！",
-  "group": "hello"
+ "b04": {
+  "label": "春・あいさつ 8",
+  "group": "hello",
+  "season": "spring"
  },
- "c01": {
-  "label": "クエスト開始！",
-  "group": "hello"
+ "b05": {
+  "label": "春・あいさつ 9",
+  "group": "hello",
+  "season": "spring"
  },
- "c03": {
-  "label": "ドロップ練習",
-  "group": "hello"
+ "b06": {
+  "label": "夏・あいさつ 10",
+  "group": "hello",
+  "season": "summer"
  },
- "c04": {
-  "label": "一緒に練習！",
+ "b07": {
+  "label": "夏・あいさつ 11",
+  "group": "hello",
+  "season": "summer"
+ },
+ "b08": {
+  "label": "夏・あいさつ 12",
+  "group": "hello",
+  "season": "summer"
+ },
+ "b09": {
+  "label": "夏・あいさつ 13",
+  "group": "hello",
+  "season": "summer"
+ },
+ "b10": {
+  "label": "秋・あいさつ 14",
+  "group": "hello",
+  "season": "autumn"
+ },
+ "b11": {
+  "label": "秋・あいさつ 15",
+  "group": "hello",
+  "season": "autumn"
+ },
+ "b12": {
+  "label": "秋・あいさつ 16",
+  "group": "hello",
+  "season": "autumn"
+ },
+ "b13": {
+  "label": "秋・あいさつ 17",
+  "group": "hello",
+  "season": "autumn"
+ },
+ "b14": {
+  "label": "冬・あいさつ 18",
+  "group": "hello",
+  "season": "winter"
+ },
+ "b15": {
+  "label": "冬・あいさつ 19",
+  "group": "hello",
+  "season": "winter"
+ },
+ "b16": {
+  "label": "冬・あいさつ 20",
+  "group": "hello",
+  "season": "winter"
+ },
+ "b17": {
+  "label": "冬・あいさつ 21",
+  "group": "hello",
+  "season": "winter"
+ },
+ "b18": {
+  "label": "夏・あいさつ 22",
+  "group": "hello",
+  "season": "summer"
+ },
+ "c02": {
+  "label": "あいさつ 23",
   "group": "hello"
  },
  "c06": {
-  "label": "ライバルだ！",
+  "label": "あいさつ 24",
   "group": "hello"
+ },
+ "c11": {
+  "label": "あいさつ 25",
+  "group": "hello"
+ },
+ "c13": {
+  "label": "あいさつ 26",
+  "group": "hello"
+ },
+ "c14": {
+  "label": "あいさつ 27",
+  "group": "hello"
+ },
+ "d01": {
+  "label": "朝・あいさつ 28",
+  "group": "hello",
+  "time": "morning"
  },
  "d02": {
-  "label": "フットワーク",
-  "group": "hello"
+  "label": "朝・あいさつ 29",
+  "group": "hello",
+  "time": "morning"
  },
  "d03": {
-  "label": "応援するよ！",
-  "group": "hello"
+  "label": "朝・あいさつ 30",
+  "group": "hello",
+  "time": "morning"
  },
  "d04": {
-  "label": "進捗どう？",
-  "group": "hello"
+  "label": "朝・あいさつ 31",
+  "group": "hello",
+  "time": "morning"
+ },
+ "d05": {
+  "label": "朝・あいさつ 32",
+  "group": "hello",
+  "time": "morning"
+ },
+ "d06": {
+  "label": "朝・あいさつ 33",
+  "group": "hello",
+  "time": "morning"
  },
  "d07": {
-  "label": "道具のお手入れ",
-  "group": "hello"
+  "label": "朝・あいさつ 34",
+  "group": "hello",
+  "time": "morning"
  },
- "d11": {
-  "label": "共に飛ぼう！",
-  "group": "hello"
+ "d08": {
+  "label": "朝・あいさつ 35",
+  "group": "hello",
+  "time": "morning"
  },
- "e02": {
-  "label": "レシーブ！",
-  "group": "hello"
- },
- "e03": {
-  "label": "がんばれー！",
-  "group": "hello"
- },
- "e04": {
-  "label": "準備はいい？",
-  "group": "hello"
- },
- "e07": {
-  "label": "作戦会議",
-  "group": "hello"
- },
- "e08": {
-  "label": "新コート！",
-  "group": "hello"
- },
- "e10": {
-  "label": "あぶない！",
-  "group": "hello"
- },
- "e11": {
-  "label": "共にがんばろう！",
-  "group": "hello"
- },
- "f02": {
-  "label": "サーブ！",
-  "group": "hello"
- },
- "f04": {
-  "label": "何から始める？",
-  "group": "hello"
- },
- "f07": {
-  "label": "研究中",
-  "group": "hello"
- },
- "f10": {
-  "label": "空振り！",
-  "group": "hello"
- },
- "f11": {
-  "label": "一緒に勝とう！",
-  "group": "hello"
- },
- "g04": {
-  "label": "準備OK？",
-  "group": "hello"
- },
- "g06": {
-  "label": "ストレッチ",
-  "group": "hello"
+ "d09": {
+  "label": "朝・あいさつ 36",
+  "group": "hello",
+  "time": "morning"
  },
  "h01": {
-  "label": "練習まだ…？",
-  "group": "pending"
+  "label": "あいさつ 37",
+  "group": "hello"
  },
  "h02": {
-  "label": "ずっと待ってるよ",
-  "group": "pending"
+  "label": "あいさつ 38",
+  "group": "hello"
  },
  "h03": {
-  "label": "忘れちゃうよ…",
-  "group": "pending"
+  "label": "あいさつ 39",
+  "group": "hello"
  },
  "h04": {
-  "label": "さみしいな…",
-  "group": "pending"
+  "label": "あいさつ 40",
+  "group": "hello"
  },
  "h05": {
-  "label": "練習はー？！",
-  "group": "pending"
+  "label": "あいさつ 41",
+  "group": "hello"
  },
  "h06": {
-  "label": "サボり禁止！",
-  "group": "pending"
+  "label": "あいさつ 42",
+  "group": "hello"
  },
  "h07": {
-  "label": "置いていかないで！",
-  "group": "pending"
+  "label": "あいさつ 43",
+  "group": "hello"
  },
  "h08": {
-  "label": "いつやるの？",
+  "label": "あいさつ 44",
+  "group": "hello"
+ },
+ "j01": {
+  "label": "あいさつ 45",
+  "group": "hello"
+ },
+ "j02": {
+  "label": "あいさつ 46",
+  "group": "hello"
+ },
+ "j05": {
+  "label": "あいさつ 47",
+  "group": "hello"
+ },
+ "j06": {
+  "label": "あいさつ 48",
+  "group": "hello"
+ },
+ "j07": {
+  "label": "あいさつ 49",
+  "group": "hello"
+ },
+ "j08": {
+  "label": "あいさつ 50",
+  "group": "hello"
+ },
+ "j09": {
+  "label": "あいさつ 51",
+  "group": "hello"
+ },
+ "j10": {
+  "label": "あいさつ 52",
+  "group": "hello"
+ },
+ "j17": {
+  "label": "あいさつ 53",
+  "group": "hello"
+ },
+ "j18": {
+  "label": "あいさつ 54",
+  "group": "hello"
+ },
+ "j21": {
+  "label": "あいさつ 55",
+  "group": "hello"
+ },
+ "a03": {
+  "label": "まだの日 1",
   "group": "pending"
  },
- "h09": {
-  "label": "練習の時間だよ！",
-  "group": "pending"
- },
- "h10": {
-  "label": "1回だけでも！",
-  "group": "pending"
- },
- "h11": {
-  "label": "時間がないよ！",
-  "group": "pending"
- },
- "h12": {
-  "label": "待ってるからね！",
-  "group": "pending"
- },
- "i03": {
-  "label": "今日もやらないの？",
-  "group": "pending"
- },
- "i05": {
-  "label": "怒ったぞー！",
-  "group": "pending"
- },
- "i06": {
-  "label": "早く練習して！",
-  "group": "pending"
- },
- "i07": {
-  "label": "やるって言ったのに！",
-  "group": "pending"
- },
- "i08": {
-  "label": "またサボり？",
-  "group": "pending"
- },
- "i09": {
-  "label": "ストリークが…！",
-  "group": "pending"
- },
- "i10": {
-  "label": "1回だけでいいから！",
-  "group": "pending"
- },
- "i11": {
-  "label": "通知見てー！",
-  "group": "pending"
- },
- "i12": {
-  "label": "コートで待ってる！",
+ "a04": {
+  "label": "まだの日 2",
   "group": "pending"
  },
  "a08": {
-  "label": "のんびり",
+  "label": "まだの日 3",
+  "group": "pending"
+ },
+ "a17": {
+  "label": "まだの日 4",
+  "group": "pending"
+ },
+ "c16": {
+  "label": "まだの日 5",
+  "group": "pending"
+ },
+ "i01": {
+  "label": "まだの日 6",
+  "group": "pending"
+ },
+ "i02": {
+  "label": "まだの日 7",
+  "group": "pending"
+ },
+ "i03": {
+  "label": "まだの日 8",
+  "group": "pending"
+ },
+ "i04": {
+  "label": "まだの日 9",
+  "group": "pending"
+ },
+ "i05": {
+  "label": "まだの日 10",
+  "group": "pending"
+ },
+ "i06": {
+  "label": "まだの日 11",
+  "group": "pending"
+ },
+ "i07": {
+  "label": "まだの日 12",
+  "group": "pending"
+ },
+ "i08": {
+  "label": "まだの日 13",
+  "group": "pending"
+ },
+ "i09": {
+  "label": "まだの日 14",
+  "group": "pending"
+ },
+ "i10": {
+  "label": "まだの日 15",
+  "group": "pending"
+ },
+ "i11": {
+  "label": "まだの日 16",
+  "group": "pending"
+ },
+ "i12": {
+  "label": "まだの日 17",
+  "group": "pending"
+ },
+ "j04": {
+  "label": "まだの日 18",
+  "group": "pending"
+ },
+ "j20": {
+  "label": "まだの日 19",
+  "group": "pending"
+ },
+ "j22": {
+  "label": "まだの日 20",
+  "group": "pending"
+ },
+ "k01": {
+  "label": "まだの日 21",
+  "group": "pending"
+ },
+ "k02": {
+  "label": "まだの日 22",
+  "group": "pending"
+ },
+ "k03": {
+  "label": "まだの日 23",
+  "group": "pending"
+ },
+ "k05": {
+  "label": "まだの日 24",
+  "group": "pending"
+ },
+ "k06": {
+  "label": "まだの日 25",
+  "group": "pending"
+ },
+ "k07": {
+  "label": "まだの日 26",
+  "group": "pending"
+ },
+ "k08": {
+  "label": "まだの日 27",
+  "group": "pending"
+ },
+ "k09": {
+  "label": "まだの日 28",
+  "group": "pending"
+ },
+ "k10": {
+  "label": "まだの日 29",
+  "group": "pending"
+ },
+ "l01": {
+  "label": "まだの日 30",
+  "group": "pending"
+ },
+ "a06": {
+  "label": "おやすみ 1",
   "group": "rest"
  },
- "b04": {
-  "label": "昼食休憩",
+ "a07": {
+  "label": "おやすみ 2",
   "group": "rest"
  },
- "b07": {
-  "label": "おやすみ",
+ "a13": {
+  "label": "おやすみ 3",
   "group": "rest"
  },
- "b08": {
-  "label": "夢の中",
+ "c05": {
+  "label": "おやすみ 4",
   "group": "rest"
  },
- "b09": {
-  "label": "はじめの一歩",
+ "c07": {
+  "label": "おやすみ 5",
   "group": "rest"
  },
- "c09": {
-  "label": "ちょっと休憩",
+ "c15": {
+  "label": "おやすみ 6",
   "group": "rest"
  },
- "d06": {
-  "label": "水分補給！",
+ "f01": {
+  "label": "おやすみ 7",
   "group": "rest"
  },
- "e06": {
-  "label": "ちょっと一息",
+ "f02": {
+  "label": "おやすみ 8",
+  "group": "rest"
+ },
+ "f03": {
+  "label": "おやすみ 9",
+  "group": "rest"
+ },
+ "f04": {
+  "label": "おやすみ 10",
+  "group": "rest"
+ },
+ "f05": {
+  "label": "おやすみ 11",
   "group": "rest"
  },
  "f06": {
-  "label": "ちょっと休憩",
+  "label": "おやすみ 12",
   "group": "rest"
  },
- "i01": {
-  "label": "もう知らない…",
+ "f07": {
+  "label": "おやすみ 13",
   "group": "rest"
  },
- "i02": {
-  "label": "ぽつん…",
+ "f08": {
+  "label": "おやすみ 14",
   "group": "rest"
  },
- "i04": {
-  "label": "準備したのに…",
+ "f09": {
+  "label": "おやすみ 15",
   "group": "rest"
+ },
+ "f10": {
+  "label": "おやすみ 16",
+  "group": "rest"
+ },
+ "f11": {
+  "label": "おやすみ 17",
+  "group": "rest"
+ },
+ "f12": {
+  "label": "おやすみ 18",
+  "group": "rest"
+ },
+ "f13": {
+  "label": "おやすみ 19",
+  "group": "rest"
+ },
+ "f14": {
+  "label": "おやすみ 20",
+  "group": "rest"
+ },
+ "f15": {
+  "label": "おやすみ 21",
+  "group": "rest"
+ },
+ "f16": {
+  "label": "おやすみ 22",
+  "group": "rest"
+ },
+ "f17": {
+  "label": "おやすみ 23",
+  "group": "rest"
+ },
+ "f18": {
+  "label": "おやすみ 24",
+  "group": "rest"
+ },
+ "f19": {
+  "label": "おやすみ 25",
+  "group": "rest"
+ },
+ "f20": {
+  "label": "おやすみ 26",
+  "group": "rest"
+ },
+ "f21": {
+  "label": "おやすみ 27",
+  "group": "rest"
+ },
+ "f22": {
+  "label": "おやすみ 28",
+  "group": "rest"
+ },
+ "f23": {
+  "label": "おやすみ 29",
+  "group": "rest"
+ },
+ "f24": {
+  "label": "おやすみ 30",
+  "group": "rest"
+ },
+ "f25": {
+  "label": "おやすみ 31",
+  "group": "rest"
+ },
+ "g01": {
+  "label": "看板 1",
+  "group": "sign",
+  "sign": [
+   74,
+   25,
+   162,
+   74
+  ]
+ },
+ "g02": {
+  "label": "看板 2",
+  "group": "sign",
+  "sign": [
+   180,
+   104,
+   92,
+   63
+  ]
+ },
+ "g03": {
+  "label": "看板 3",
+  "group": "sign",
+  "sign": [
+   63,
+   164,
+   143,
+   82
+  ]
+ },
+ "g04": {
+  "label": "看板 4",
+  "group": "sign",
+  "sign": [
+   40,
+   52,
+   78,
+   56
+  ]
+ },
+ "g05": {
+  "label": "看板 5",
+  "group": "sign",
+  "sign": [
+   87,
+   167,
+   126,
+   68
+  ]
+ },
+ "g06": {
+  "label": "看板 6",
+  "group": "sign",
+  "sign": [
+   163,
+   59,
+   111,
+   99
+  ]
+ },
+ "g07": {
+  "label": "看板 7",
+  "group": "sign",
+  "sign": [
+   117,
+   165,
+   158,
+   81
+  ]
+ },
+ "g08": {
+  "label": "看板 8",
+  "group": "sign",
+  "sign": [
+   67,
+   38,
+   162,
+   57
+  ]
+ },
+ "g09": {
+  "label": "看板 9",
+  "group": "sign",
+  "sign": [
+   174,
+   41,
+   77,
+   57
+  ]
+ },
+ "g10": {
+  "label": "看板 10",
+  "group": "sign",
+  "sign": [
+   44,
+   157,
+   200,
+   115
+  ]
+ },
+ "j11": {
+  "label": "看板 11",
+  "group": "sign",
+  "sign": [
+   54,
+   41,
+   193,
+   52
+  ]
+ },
+ "j12": {
+  "label": "看板 12",
+  "group": "sign",
+  "sign": [
+   73,
+   40,
+   138,
+   46
+  ]
  }
 }
