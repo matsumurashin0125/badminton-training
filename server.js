@@ -619,6 +619,8 @@ http.createServer(async (req, res) => {
     return;
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
+  // Androidアプリ（GitHub Actions が作ってリリースに置いた最新のAPK）
+  if (url.pathname === '/android') { res.writeHead(302, { Location: 'https://github.com/matsumurashin0125/badminton-training/releases/download/android-latest/koso-ren.apk' }); return res.end(); }
   serveStatic(req, res, url);
 }).listen(PORT, () => { console.log(`listening on :${PORT}`); redateAll().catch(e => console.error('redate', e)).then(() => resummarize()).catch(e => console.error('resummarize', e)); });
 

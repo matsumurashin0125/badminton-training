@@ -407,6 +407,7 @@ let P = null;   // player state
 
 function render() {
   if (!session && view !== 'accounts') view = 'accounts';
+  if (window.KosoAndroid && session) try { KosoAndroid.setAccount(session.id); } catch (e) {}   // Androidアプリのウィジェットに今のアカウントを伝える
   if (view === 'accounts') renderAccounts();
   else if (view === 'members') renderMembers();
   else if (view === 'member') renderMember();
@@ -1013,6 +1014,7 @@ function finishProgram() {
   db.history.push({ id: uid(), day: dayKey(), at: Date.now(), programId: p.id, name: p.name, sec, items: p.items.length, cats: catsOf(p), ...(signals ? { signals } : {}) });
   save();
   lastDone = { name: p.name, sec, items: p.items.length, newDay: !hadToday, signals };
+  if (window.KosoAndroid) setTimeout(() => { try { KosoAndroid.refreshWidget(); } catch (e) {} }, 5000);   // 記録が届いてからウィジェットを更新
   view = 'done'; render();
 }
 
@@ -1112,6 +1114,7 @@ async function finishVideo() {
   db.history.push({ id: uid(), day: dayKey(), at: Date.now(), programId: p.id, name: p.name, sec, items: p.items.length, cats: catsOf(p), video: true });
   save();
   lastDone = { name: p.name, sec, items: p.items.length, newDay: !hadToday, video: true };
+  if (window.KosoAndroid) setTimeout(() => { try { KosoAndroid.refreshWidget(); } catch (e) {} }, 5000);   // 記録が届いてからウィジェットを更新
   view = 'done'; render();
 }
 
@@ -1289,7 +1292,17 @@ async function showWidgetHelp() {
   const os = await dialog({ title: '📱 ホーム画面ウィジェット', msg: 'お使いのスマホは？', buttons: [
     { label: '🍎 iPhone（Scriptable）', value: 'ios' }, { label: '🤖 Android（KWGT）', value: 'android', style: 'blue' }, { label: '閉じる', value: null, style: 'ghost' } ] });
   if (os === 'ios') return showIosWidgetHelp();
-  if (os === 'android') return showAndroidWidgetHelp();
+  if (os === 'android') {
+    if (window.KosoAndroid) return dialog({ title: '🤖 ウィジェットを置く', msg: '1. ホーム画面の空いているところを長押し\n2. 「ウィジェット」→「コソ練」を選んで置く\n3. 大きさは自由に変えられます（大きくすると「すぐはじめる」「みんな」も出ます）\n\nメニューを押すとすぐ開始、「👉 つつく」でみんなをつつけます。', buttons: [{ label: 'OK', value: null }] });
+    const how = await dialog({ title: '🤖 Android ウィジェット', msg: 'Androidアプリを入れると、メニューを押してすぐ開始・つつくもウィジェットからできます', buttons: [
+      { label: '📲 Androidアプリを入れる（おすすめ）', value: 'app', style: 'blue' }, { label: 'KWGTで置く（画像だけ）', value: 'kwgt' }, { label: '閉じる', value: null, style: 'ghost' }] });
+    if (how === 'kwgt') return showAndroidWidgetHelp();
+    if (how !== 'app') return;
+    const go = await dialog({ title: '📲 Androidアプリ', msg: '1. 下の「ダウンロード」で koso-ren.apk を保存\n2. 開いて「インストール」（初めてのときは「この提供元のアプリを許可」をオンにする）\n3. アプリ「コソ練」を開いてアカウントを選ぶ\n4. ホーム画面を長押し →「ウィジェット」→「コソ練」を置く\n\n※ アプリ内では通知（リマインド・つつかれた通知）は届きません。通知はChromeでホーム画面に追加した方で受け取ってください', buttons: [
+      { label: '⬇ ダウンロード', value: 'dl', style: 'blue' }, { label: '閉じる', value: null, style: 'ghost' }] });
+    if (go === 'dl') location.href = '/android';
+    return;
+  }
 }
 async function showIosWidgetHelp() {
   const code = widgetScript();
