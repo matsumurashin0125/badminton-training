@@ -165,24 +165,40 @@ function cleanData(d) {
       name: str(h.name, 40), sec: num(h.sec, 0, 86400), items: num(h.items, 0, 100),
       ...(h.signals ? { signals: num(h.signals, 0, 100000) } : {}),
       ...(h.video ? { video: true } : {}),
+      ...(Array.isArray(h.cats) ? { cats: [...new Set(h.cats.filter(c => ['core', 'foot', 'stretch'].includes(c)))] } : {}),
     })).map(h => (h.at ? { ...h, day: tzNow(new Date(h.at)).day } : h))   // 練習時刻から日付を付け直す（夜中1時までは前日）
       .filter(h => /^\d{4}-\d{2}-\d{2}$/.test(h.day)),
     settings: { voice: !(d.settings && d.settings.voice === false), fig: d.settings && d.settings.fig === 'pict' ? 'pict' : 'video' },
   };
 }
 // メンバー一覧用の集計（連続日数はクライアント側で days から計算）
+// その日にやった種類：t=体幹・フットワーク r=両方（虹） s=ストレッチ o=不明
+function kindOf(cats) {
+  const t = cats.has('core') || cats.has('foot'), st = cats.has('stretch');
+  return t && st ? 'r' : t ? 't' : st ? 's' : 'o';
+}
+function dayKinds(data, since = '') {
+  const progs = new Map(data.programs.map(p => [p.id, p])), by = {};
+  for (const h of data.history) {
+    if (h.day < since) continue;
+    const cats = h.cats || ((progs.get(h.programId) || {}).items || []).map(i => i.category || 'core');
+    (by[h.day] ||= new Set()); cats.forEach(c => by[h.day].add(c));
+  }
+  return Object.fromEntries(Object.entries(by).map(([d, c]) => [d, kindOf(c)]));
+}
 function summarize(data) {
   const days = [...new Set(data.history.map(h => h.day))].sort().slice(-400);
   const last = data.history.reduce((a, h) => Math.max(a, h.at), 0);
+  const since = days.length ? days[Math.max(0, days.length - 60)] : '';
   return {
-    days, total: data.history.length,
+    days, kinds: dayKinds(data, since), total: data.history.length,
     totalSec: data.history.reduce((a, h) => a + h.sec, 0),
     lastAt: last || null, programCount: data.programs.length,
   };
 }
 const publicUser = u => ({
   id: u.id, name: u.name, createdAt: u.createdAt,
-  summary: u.summary || { days: [], total: 0, totalSec: 0, lastAt: null, programCount: 0 },
+  summary: u.summary || { days: [], kinds: {}, total: 0, totalSec: 0, lastAt: null, programCount: 0 },
 });
 
 /* ---------------- プッシュ通知 ---------------- */
@@ -304,28 +320,32 @@ async function widgetPng(data, size) {
   } catch (e) {}
   const W = fam === 'small' ? 400 : 800, H = fam === 'small' ? 400 : fam === 'large' ? 840 : 376;
   const F = `font-family="Noto Sans CJK JP, Noto Sans JP, Noto Sans CJK SC, sans-serif" font-weight="700"`;
-  const flame = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -24 C14 -10 22 0 22 12 C22 26 12 34 0 34 C-12 34 -22 26 -22 12 C-22 2 -14 -6 -8 -12 C-6 -4 -2 0 2 0 C6 -8 4 -16 0 -24Z" fill="#ff9600"/><path d="M0 8 C8 14 10 20 10 24 C10 30 6 34 0 34 C-6 34 -10 30 -10 24 C-10 18 -4 14 0 8Z" fill="#ffd43b"/></g>`;
+  // 炎とチェックの色：t=体幹・フットワーク（赤） s=ストレッチ（青） r=両方（虹） o=いつもの
+  const KC = { t: ['#ff3b30', '#ffb199'], s: ['#1c8cf6', '#a5e3ff'], r: ['url(#rb)', '#fff6c2'], o: ['#ff9600', '#ffd43b'] };
+  const dotFill = k => (k === 'r' ? 'url(#rbd)' : k === 't' ? '#ff4b4b' : k === 's' ? '#1cb0f6' : '#ff9600');
+  const flame = (x, y, s, k = 'o') => { const [a, b] = KC[k] || KC.o; return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -24 C14 -10 22 0 22 12 C22 26 12 34 0 34 C-12 34 -22 26 -22 12 C-22 2 -14 -6 -8 -12 C-6 -4 -2 0 2 0 C6 -8 4 -16 0 -24Z" fill="${a}"/><path d="M0 8 C8 14 10 20 10 24 C10 30 6 34 0 34 C-6 34 -10 30 -10 24 C-10 18 -4 14 0 8Z" fill="${b}"/></g>`; };
+  const todayK = done ? (me.week[me.week.length - 1] || {}).kind || 'o' : 'o';
   const gold = '#ffd43b', soft = 'rgba(255,255,255,.85)';
-  let o = `<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${theme[0]}"/><stop offset="1" stop-color="${theme[1]}"/></linearGradient></defs>`;
+  let o = `<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${theme[0]}"/><stop offset="1" stop-color="${theme[1]}"/></linearGradient><linearGradient id="rb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b44dff"/><stop offset=".25" stop-color="#3b82ff"/><stop offset=".5" stop-color="#22c55e"/><stop offset=".75" stop-color="#facc15"/><stop offset="1" stop-color="#ff3b30"/></linearGradient><linearGradient id="rbd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4b4b"/><stop offset=".25" stop-color="#ffd43b"/><stop offset=".5" stop-color="#58cc02"/><stop offset=".75" stop-color="#1cb0f6"/><stop offset="1" stop-color="#a560f0"/></linearGradient></defs>`;
   o += `<rect width="${W}" height="${H}" rx="${fam === 'small' ? 44 : 48}" fill="url(#bg)"/>`;
   if (fam === 'small') {
-    o += flame(52, 62, 1.2) + `<text x="88" y="92" font-size="64" ${F} fill="${done ? gold : '#fff'}">${st}日</text>`;
+    o += flame(52, 62, 1.2, todayK) + `<text x="88" y="92" font-size="64" ${F} fill="${done ? gold : '#fff'}">${st}日</text>`;
     o += `<text x="28" y="136" font-size="24" ${F} fill="${soft}">${xmlEsc(msg)}</text>`;
     if (lion) o += `<image href="${lion}" x="150" y="150" width="240" height="240"/>`;
     const days = me.week.slice(-4);
     days.forEach((x, i) => {
       const cx = 40, cy = 186 + i * 52;
       o += `<text x="${cx - 26}" y="${cy + 8}" font-size="20" ${F} fill="#fff">${x.d}</text>`;
-      o += `<circle cx="${cx + 18}" cy="${cy}" r="18" fill="${x.done ? '#ff9600' : 'rgba(0,0,0,.22)'}" ${i === days.length - 1 && !x.done ? `stroke="${gold}" stroke-width="3"` : ''}/>`;
+      o += `<circle cx="${cx + 18}" cy="${cy}" r="18" fill="${x.done ? dotFill(x.kind) : 'rgba(0,0,0,.22)'}" ${i === days.length - 1 && !x.done ? `stroke="${gold}" stroke-width="3"` : ''}/>`;
       if (x.done) o += `<path d="M${cx + 10} ${cy} l6 6 l11 -12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
     });
   } else {
-    o += flame(64, 70, 1.5) + `<text x="104" y="104" font-size="78" ${F} fill="${done ? gold : '#fff'}">${st}日</text>`;
+    o += flame(64, 70, 1.5, todayK) + `<text x="104" y="104" font-size="78" ${F} fill="${done ? gold : '#fff'}">${st}日</text>`;
     o += `<text x="36" y="158" font-size="30" ${F} fill="${soft}">${xmlEsc(msg)}</text>`;
     me.week.forEach((x, i) => {
       const cx = 64 + i * 66, cy = 270;
       o += `<text x="${cx}" y="226" font-size="22" ${F} fill="#fff" text-anchor="middle">${x.d}</text>`;
-      o += `<circle cx="${cx}" cy="${cy}" r="25" fill="${x.done ? '#ff9600' : 'rgba(0,0,0,.22)'}" ${i === 6 && !x.done ? `stroke="${gold}" stroke-width="4"` : ''}/>`;
+      o += `<circle cx="${cx}" cy="${cy}" r="25" fill="${x.done ? dotFill(x.kind) : 'rgba(0,0,0,.22)'}" ${i === 6 && !x.done ? `stroke="${gold}" stroke-width="4"` : ''}/>`;
       if (x.done) o += `<path d="M${cx - 11} ${cy} l8 8 l14 -16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
     });
     if (lion) o += `<image href="${lion}" x="530" y="66" width="260" height="260"/>`;
@@ -348,7 +368,7 @@ async function widgetPng(data, size) {
         data.others.slice(0, data.menus && data.menus.length ? 3 : 4).forEach(x => {
           o += `<text x="36" y="${y}" font-size="30" ${F} fill="#fff">${xmlEsc(x.name.slice(0, 12))}</text>`;
           o += `<text x="560" y="${y}" font-size="24" ${F} fill="${x.today ? gold : soft}" text-anchor="end">${x.today ? '✓今日済' : '—'}</text>`;
-          o += flame(640, y - 14, .7) + `<text x="664" y="${y}" font-size="28" ${F} fill="${gold}">${x.streak}</text>`;
+          o += flame(640, y - 14, .7, x.today ? x.kind : 'o') + `<text x="664" y="${y}" font-size="28" ${F} fill="${gold}">${x.streak}</text>`;
           y += 52;
         });
       }
@@ -368,9 +388,10 @@ async function widgetInfo(id) {
     const days = new Set((u.summary && u.summary.days) || []);
     let k = days.has(day) ? day : shift(day, -1), n = 0;
     while (days.has(k)) { n++; k = shift(k, -1); }
-    return { id: u.id, name: u.name, streak: n, today: days.has(day) };
+    const kinds = (u.summary && u.summary.kinds) || {};
+    return { id: u.id, name: u.name, streak: n, today: days.has(day), kind: days.has(day) ? (kinds[day] || 'o') : null };
   };
-  const week = [...Array(7)].map((_, i) => { const k = shift(day, i - 6); return { d: '日月火水木金土'[new Date(k + 'T00:00:00Z').getUTCDay()], done: new Set((me.summary && me.summary.days) || []).has(k) }; });
+  const week = [...Array(7)].map((_, i) => { const k = shift(day, i - 6); const done = new Set((me.summary && me.summary.days) || []).has(k); return { d: '日月火水木金土'[new Date(k + 'T00:00:00Z').getUTCDay()], done, kind: done ? ((me.summary && me.summary.kinds) || {})[k] || 'o' : null }; });
   const others = users.filter(u => u.id !== me.id).sort((a, b) => ((b.summary && b.summary.lastAt) || 0) - ((a.summary && a.summary.lastAt) || 0)).slice(0, 4).map(info);
   // 最近よく使うメニュー（直近40回を新しいほど重く数えて上位3つ。今もあるメニューだけ）
   const data = (await store.getData(me.id).catch(() => null)) || {};
@@ -590,7 +611,7 @@ http.createServer(async (req, res) => {
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
   serveStatic(req, res, url);
-}).listen(PORT, () => { console.log(`listening on :${PORT}`); redateAll().catch(e => console.error('redate', e)); });
+}).listen(PORT, () => { console.log(`listening on :${PORT}`); redateAll().catch(e => console.error('redate', e)).then(() => resummarize()).catch(e => console.error('resummarize', e)); });
 
 // 起動時に一度だけ：全員の記録を「夜中1時までは前日」の区切りで付け直し、メンバー一覧の集計も作り直す
 // （本人がアプリを開いて保存するまで古い日付のままだった人の分も直す）
@@ -606,4 +627,15 @@ async function redateAll() {
     n++;
   }
   console.log(`redated history for ${n} users`);
+}
+// 起動時に一度だけ：メンバー一覧の集計に「その日にやった種類（色）」を足す
+async function resummarize() {
+  if (!store || !(await store.createDoc('migrations/kinds1', { at: Date.now() }))) return;
+  let n = 0;
+  for (const u of await store.listUsers()) {
+    const d = await store.getData(u.id);
+    if (!d) continue;
+    await store.updateUser(u.id, { summary: summarize(cleanData(d)) }); n++;
+  }
+  console.log(`resummarized ${n} users`);
 }

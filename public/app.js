@@ -228,6 +228,19 @@ const practiceNow = () => new Date(Date.now() - 3600 * 1000);
 const dayKey = (d = practiceNow()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const doneDays = () => new Set(db.history.map(h => h.day));
+// その日にやった種類の色：t=体幹・フットワーク（赤） s=ストレッチ（青） r=両方（虹） o=わからない（オレンジ）
+const catsOf = p => [...new Set(p.items.map(i => CAT[i.category] && i.category !== 'mix' ? i.category : 'core'))];
+function kindOf(cats) { const t = cats.has('core') || cats.has('foot'), st = cats.has('stretch'); return t && st ? 'r' : t ? 't' : st ? 's' : 'o'; }
+function dayKinds() {
+  const by = {};
+  for (const h of db.history) {
+    const p = db.programs.find(x => x.id === h.programId);
+    const cats = h.cats || (p ? catsOf(p) : []);
+    (by[h.day] ||= new Set()); cats.forEach(c => by[h.day].add(c));
+  }
+  return Object.fromEntries(Object.entries(by).map(([d, c]) => [d, kindOf(c)]));
+}
+const flameImg = (k, cls = 'fl') => `<img class="${cls}${k === 'off' ? ' off' : ''}" src="flame/${k && k !== 'off' ? k : 'o'}.svg" alt="🔥">`;
 // コソ練ライオンの表情：今日やった／連続がかかってる／0日 で選ぶ（同じ日は同じ絵）
 // ライオンの絵（分類は mascot/poses.json、選び方は lion.js）
 let POSES = { a05: { group: 'done' }, h01: { group: 'hello' }, f01: { group: 'rest' } };
@@ -407,12 +420,12 @@ function nav(active) {
 
 /* ---------------- home ---------------- */
 function renderHome() {
-  const st = streak(), days = doneDays(), today = practiceNow(), doneToday = days.has(dayKey());
+  const st = streak(), days = doneDays(), today = practiceNow(), doneToday = days.has(dayKey()), kinds = dayKinds();
   const W = '日月火水木金土';
   let week = '';
   for (let i = 6; i >= 0; i--) {
     const d = addDays(today, -i), on = days.has(dayKey(d));
-    week += `<div class="day">${W[d.getDay()]}<div class="dot ${on ? 'on' : ''} ${i === 0 ? 'today' : ''}">${on ? '✓' : ''}</div></div>`;
+    week += `<div class="day">${W[d.getDay()]}<div class="dot ${on ? `on k-${kinds[dayKey(d)] || 'o'}` : ''} ${i === 0 ? 'today' : ''}">${on ? '✓' : ''}</div></div>`;
   }
   const msg = doneToday ? '今日のトレーニング達成！この調子！'
     : st > 0 ? `今日やれば ${st + 1}日連続！記録を途切れさせないで` : '今日から連続記録をスタートしよう';
@@ -468,7 +481,7 @@ function renderHome() {
       ${online() ? `<button class="me-chip" data-act="switch-acct" aria-label="${esc(session.name)}（アカウント切り替え）">${avatar(session, false, true)}<span class="chip-name">${esc(session.name)}</span><span id="sync" class="sync">☁</span></button>` : `<button class="me-chip" data-act="switch-acct">アカウント</button>`}</div>
     <div class="card streak">
       <img class="mascot ${doneToday ? 'on' : ''}" src="${lionSrc(doneToday, st)}" alt="">
-      <div><div class="streak-num">${st}<small>日連続</small></div><div class="streak-msg">${msg}</div></div>
+      <div><div class="streak-num">${flameImg(doneToday ? kinds[dayKey()] : (st ? 'o' : 'off'), 'fl big')}${st}<small>日連続</small></div><div class="streak-msg">${msg}</div></div>
     </div>
     <div class="card week">${week}</div>
     <div class="sec-title">メニュー（タップで開始）</div>
@@ -989,7 +1002,7 @@ function finishProgram() {
   beep(880, 0.15); setTimeout(() => beep(1320, 0.4), 160);
   vib([100, 80, 300]);
   speak('終了。お疲れさまでした');
-  db.history.push({ id: uid(), day: dayKey(), at: Date.now(), programId: p.id, name: p.name, sec, items: p.items.length, ...(signals ? { signals } : {}) });
+  db.history.push({ id: uid(), day: dayKey(), at: Date.now(), programId: p.id, name: p.name, sec, items: p.items.length, cats: catsOf(p), ...(signals ? { signals } : {}) });
   save();
   lastDone = { name: p.name, sec, items: p.items.length, newDay: !hadToday, signals };
   view = 'done'; render();
@@ -1088,7 +1101,7 @@ async function finishVideo() {
   const hadToday = doneDays().has(dayKey());
   closeVideo();
   beep(880, 0.15); setTimeout(() => beep(1320, 0.4), 160); vib([100, 80, 300]);
-  db.history.push({ id: uid(), day: dayKey(), at: Date.now(), programId: p.id, name: p.name, sec, items: p.items.length, video: true });
+  db.history.push({ id: uid(), day: dayKey(), at: Date.now(), programId: p.id, name: p.name, sec, items: p.items.length, cats: catsOf(p), video: true });
   save();
   lastDone = { name: p.name, sec, items: p.items.length, newDay: !hadToday, video: true };
   view = 'done'; render();
@@ -1134,7 +1147,7 @@ function renderHistory() {
     <div class="top"><h1>📅 記録</h1></div>
     <div class="wrap">
       <div class="tiles">
-        <div class="card tile"><div class="v" style="color:var(--orange)">🔥 ${streak()}</div><div class="k">現在の連続日数</div></div>
+        <div class="card tile"><div class="v" style="color:var(--orange)">${flameImg(dayKinds()[dayKey()])} ${streak()}</div><div class="k">現在の連続日数</div></div>
         <div class="card tile"><div class="v">🏆 ${bestStreak()}</div><div class="k">最高連続日数</div></div>
         <div class="card tile"><div class="v">${db.history.length}</div><div class="k">合計トレーニング回数</div></div>
         <div class="card tile"><div class="v">${Math.round(totalS / 60)}<small style="font-size:14px">分</small></div><div class="k">合計時間</div></div>
@@ -1357,7 +1370,7 @@ function renderMemberList() {
       <div class="prog-body"><div class="prog-name">${esc(u.name)} ${u.id === session.id ? '<span class="badge mix">あなた</span>' : ''}</div>
         <div class="prog-meta">@${esc(u.id)}・合計${u.summary.total}回・最終 ${ago(u.summary.lastAt)}</div></div>
       ${nudgeBtn(u)}
-      <div class="m-streak ${st ? '' : 'off'}">🔥${st}</div>
+      <div class="m-streak ${st ? '' : 'off'}">${flameImg(new Set(u.summary.days).has(dayKey()) ? ((u.summary.kinds || {})[dayKey()] || 'o') : 'o')}${st}</div>
     </div>`;
   }).join('');
   box.innerHTML = `
@@ -1378,12 +1391,12 @@ function renderMember() {
     app.innerHTML = back + `<div class="wrap"><div class="${member && member.error ? 'err' : 'empty'}">${esc(member && member.error ? member.error : '読み込み中…')}</div></div>${nav('members')}`;
     return;
   }
-  const u = member.user, days = new Set(u.summary.days), me = u.id === session.id;
+  const u = member.user, days = new Set(u.summary.days), me = u.id === session.id, mk = u.summary.kinds || {};
   const W = '日月火水木金土', today = practiceNow();
   let week = '';
   for (let i = 6; i >= 0; i--) {
     const d = addDays(today, -i), on = days.has(dayKey(d));
-    week += `<div class="day">${W[d.getDay()]}<div class="dot ${on ? 'on' : ''} ${i === 0 ? 'today' : ''}">${on ? '✓' : ''}</div></div>`;
+    week += `<div class="day">${W[d.getDay()]}<div class="dot ${on ? `on k-${mk[dayKey(d)] || 'o'}` : ''} ${i === 0 ? 'today' : ''}">${on ? '✓' : ''}</div></div>`;
   }
   const progs = member.programs.map(p => {
     const c = progCat(p), open = memberOpen[p.id];
@@ -1407,7 +1420,7 @@ function renderMember() {
     <div class="wrap">
       <div class="card profile">${avatar(u, true)}<div style="flex:1;min-width:0"><div class="p-name">${esc(u.name)} ${me ? '<span class="badge mix">あなた</span>' : ''}</div><div class="muted">@${esc(u.id)}</div></div>${nudgeBtn({ ...u, pushOn: (members || []).some(x => x.id === u.id && x.pushOn) })}</div>
       <div class="tiles" style="margin-top:12px">
-        <div class="card tile"><div class="v" style="color:var(--orange)">🔥 ${streak(days)}</div><div class="k">現在の連続日数</div></div>
+        <div class="card tile"><div class="v" style="color:var(--orange)">${flameImg((u.summary.kinds || {})[dayKey()])} ${streak(days)}</div><div class="k">現在の連続日数</div></div>
         <div class="card tile"><div class="v">🏆 ${bestStreak(days)}</div><div class="k">最高連続日数</div></div>
         <div class="card tile"><div class="v">${u.summary.total}</div><div class="k">合計トレーニング回数</div></div>
         <div class="card tile"><div class="v">${Math.round(u.summary.totalSec / 60)}<small style="font-size:14px">分</small></div><div class="k">合計時間</div></div>
