@@ -29,9 +29,9 @@ for (const src of [lion.src, `mascot/${pick(FALLBACK.done)}.png`].filter((x, i, 
 const KCOL = { t: '#ff4b4b', s: '#1cb0f6', o: '#ff9600' };
 const flames = {};
 for (const k of ['o', 't', 's', 'r']) flames[k] = await cached(`flame-${k}.png`, () => new Request(`${BASE}/flame/${k}.png`).loadImage(), (f, v) => fm.writeImage(f, v), f => fm.readImage(f));
-// まだの日は夕方にかけて炎が小さくなる（アプリと同じ：12時まで100% → 22時に50%）
+// まだの日は夕方にかけて炎が小さくなる（アプリと同じ：12時まで100% → 22時に65%）
 const HOUR = new Date().getHours();
-const fScale = d => d ? 1 : HOUR >= 4 && HOUR < 12 ? 1 : HOUR >= 12 ? Math.max(0.45, 1 - 0.5 * (HOUR - 12) / 10) : 0.45;
+const fScale = d => d || (HOUR >= 1 && HOUR < 12) ? 1 : HOUR >= 12 ? Math.max(0.6, 1 - 0.35 * (HOUR - 12) / 10) : 0.6;
 function addFlame(stack, k, size) {
   const im = flames[k || 'o'] || flames.o;
   if (im) { const i = stack.addImage(im); i.imageSize = new Size(size, size); } else txt(stack, '🔥', size * 0.9, GOLD);

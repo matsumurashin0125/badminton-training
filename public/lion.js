@@ -22,12 +22,12 @@
     const id = one(ids(done ? ['done'] : st > 0 ? ['pending', 'hello'] : ['rest'])) || one(Object.keys(poses)) || 'a05';
     return { id, src: `mascot/${id}.png`, sign: false };
   }
-  // まだ練習していない日は、夕方にかけて炎が小さくなる（12時まで100% → 22時に50%、それ以降は45%）
+  // まだ練習していない日は、夕方にかけて炎が小さくなる（12時まで100% → 22時に65%、夜中0時台は60%）
+  // 1日の区切りは夜中1時なので、1時〜12時は新しい日の始まりとして100%
   function flameScale(done, hour) {
-    if (done) return 1;
-    if (hour >= 4 && hour < 12) return 1;
-    if (hour >= 12) return Math.max(0.45, 1 - 0.5 * (hour - 12) / 10);
-    return 0.45;   // 夜中（1時の区切りまで）
+    if (done || (hour >= 1 && hour < 12)) return 1;
+    if (hour >= 12) return Math.max(0.6, 1 - 0.35 * (hour - 12) / 10);
+    return 0.6;
   }
   const api = { pick, isMile, SEASON, flameScale };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Lion = api;
