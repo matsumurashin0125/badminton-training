@@ -150,7 +150,9 @@ public class KosoWidget extends AppWidgetProvider {
                 if (i < nm) {
                     JSONObject mm = menus.getJSONObject(i);
                     v.setViewVisibility(MENU[i], View.VISIBLE);
-                    v.setTextViewText(MENU[i], "▶ " + (mm.optBoolean("video") ? "📺 " : "") + mm.optString("name"));
+                    String cat = mm.optString("cat", "mix");
+                    String emo = "core".equals(cat) ? "🧘" : "foot".equals(cat) ? "🏸" : "stretch".equals(cat) ? "🤸" : "🔥";
+                    v.setTextViewText(MENU[i], emo + (mm.optBoolean("video") ? "📺" : "") + " " + mm.optString("name").replace("（OGATORE）", "").replace("(OGATORE)", ""));
                     v.setOnClickPendingIntent(MENU[i], open(ctx, "/?as=" + enc(id) + "&start=" + enc(mm.optString("id")), wid * 100 + 10 + i));
                 } else v.setViewVisibility(MENU[i], View.INVISIBLE);
             }
@@ -169,13 +171,13 @@ public class KosoWidget extends AppWidgetProvider {
                 Bitmap of = od ? bitmap(BASE + "/flame/" + (o.isNull("kind") ? "o" : o.optString("kind")) + ".png") : flo;
                 if (of != null) v.setImageViewBitmap(OFL[i], shrink(of, flameScale(od)));
                 if (od) {
-                    v.setTextViewText(OBTN[i], "✓今日済");
-                    v.setTextColor(OBTN[i], 0xffffd43b);
-                    v.setInt(OBTN[i], "setBackgroundResource", android.R.color.transparent);
+                    v.setTextViewText(OBTN[i], "✓ できた");
+                    v.setTextColor(OBTN[i], 0xffffffff);
+                    v.setInt(OBTN[i], "setBackgroundResource", R.drawable.pill_green);
                 } else {
                     v.setTextViewText(OBTN[i], "👉 つつく");
-                    v.setTextColor(OBTN[i], 0xffffffff);
-                    v.setInt(OBTN[i], "setBackgroundResource", R.drawable.btn_pill);
+                    v.setTextColor(OBTN[i], 0xff7b4bc2);
+                    v.setInt(OBTN[i], "setBackgroundResource", R.drawable.pill_white);
                     v.setOnClickPendingIntent(OBTN[i], open(ctx, "/?as=" + enc(id) + "&nudge=" + enc(o.optString("id")), wid * 100 + 20 + i));
                 }
             }
