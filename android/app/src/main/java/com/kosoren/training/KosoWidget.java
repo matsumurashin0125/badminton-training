@@ -129,6 +129,7 @@ public class KosoWidget extends AppWidgetProvider {
 
     static void update(Context ctx, AppWidgetManager m, int wid) {
         RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget);
+        try { v.setTextViewText(R.id.ver, "v" + ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0).versionName); } catch (Exception e) { }
         String id = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("id", null);
         v.setOnClickPendingIntent(R.id.root, open(ctx, id != null ? "/?as=" + enc(id) : "/", wid * 100));
         // 大きさに合わせて「すぐはじめる」「みんな」を出し分ける
