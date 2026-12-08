@@ -45,7 +45,7 @@ const THEME = mile ? ['#ff9600', '#e03131']
 const w = new ListWidget();
 const g = new LinearGradient(); g.colors = THEME.map(c => new Color(c)); g.locations = [0, 1];
 g.startPoint = new Point(0, 0); g.endPoint = new Point(1, 1); w.backgroundGradient = g;
-w.url = `${BASE}/?as=${encodeURIComponent(ID)}`;           // 開いても自分のアカウントのまま
+w.url = `${BASE}/?as=${encodeURIComponent(ID)}`;   // ※ホームだけなら Safari でもOK           // 開いても自分のアカウントのまま
 w.setPadding(14, 16, 12, 10);
 w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
 const WHITE = Color.white(), SOFT = new Color('#ffffff', 0.82), GOLD = new Color('#ffd43b');
@@ -101,7 +101,7 @@ if (fam === 'large' && data && data.menus && data.menus.length) {   // よく使
   for (const m of data.menus.slice(0, 3)) {
     const b = ms.addStack(); b.layoutVertically(); b.size = new Size(0, 58);
     b.backgroundColor = new Color('#ffffff', 0.2); b.cornerRadius = 14; b.setPadding(7, 9, 7, 9);
-    b.url = `${BASE}/?as=${encodeURIComponent(ID)}&start=${encodeURIComponent(m.id)}`;
+    b.url = `${BASE}/go?as=${encodeURIComponent(ID)}&start=${encodeURIComponent(m.id)}`;   // ホーム画面のアプリで開く（だめならSafari）
     const top = b.addStack(); txt(top, m.video ? '▶︎ 📺' : '▶︎', 13, GOLD); top.addSpacer();
     b.addSpacer(2);
     const t = b.addText(m.name); t.font = Font.heavyRoundedSystemFont(13); t.textColor = WHITE; t.lineLimit = 2; t.minimumScaleFactor = 0.6;
@@ -120,7 +120,7 @@ if (fam === 'large' && data && data.others && data.others.length) {
     else if (o.id) {   // まだの人は「👉 つつく」：タップするとアプリが開いてそのままつつく
       const b = r.addStack(); b.size = new Size(78, 26); b.cornerRadius = 13; b.centerAlignContent();
       b.backgroundColor = new Color('#ffffff', 0.25);
-      b.url = `${BASE}/?as=${encodeURIComponent(ID)}&nudge=${encodeURIComponent(o.id)}`;
+      b.url = `${BASE}/go?as=${encodeURIComponent(ID)}&nudge=${encodeURIComponent(o.id)}`;
       txt(b, '👉 つつく', 13, WHITE);
     } else { const d = r.addStack(); d.size = new Size(78, 26); d.centerAlignContent(); txt(d, '—', 13, SOFT, 'semi'); }
     w.addSpacer(4);
