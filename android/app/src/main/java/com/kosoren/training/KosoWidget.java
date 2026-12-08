@@ -41,8 +41,35 @@ public class KosoWidget extends AppWidgetProvider {
         ctx.sendBroadcast(i);
     }
 
+    // Android の自動更新は最短30分なので、自分で10分ごとに起こしてもらう（電池にやさしい「だいたい10分」）
+    static final String TICK = "com.kosoren.training.TICK";
+    static final long EVERY = 10 * 60 * 1000L;
+    static void scheduleTick(Context ctx) {
+        android.app.AlarmManager am = (android.app.AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+        android.app.PendingIntent pi = android.app.PendingIntent.getBroadcast(ctx, 7, new Intent(ctx, KosoWidget.class).setAction(TICK),
+                android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
+        am.setInexactRepeating(android.app.AlarmManager.ELAPSED_REALTIME, android.os.SystemClock.elapsedRealtime() + EVERY, EVERY, pi);
+    }
+
+    @Override
+    public void onEnabled(Context ctx) { scheduleTick(ctx); }
+
+    @Override
+    public void onDisabled(Context ctx) {
+        android.app.AlarmManager am = (android.app.AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+        am.cancel(android.app.PendingIntent.getBroadcast(ctx, 7, new Intent(ctx, KosoWidget.class).setAction(TICK),
+                android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE));
+    }
+
+    @Override
+    public void onReceive(Context ctx, Intent intent) {
+        if (TICK.equals(intent.getAction())) { refreshAll(ctx); return; }
+        super.onReceive(ctx, intent);
+    }
+
     @Override
     public void onUpdate(Context ctx, AppWidgetManager m, int[] ids) {
+        scheduleTick(ctx);   // 再起動後なども、更新のたびに予約し直す
         final PendingResult pr = goAsync();
         final Context app = ctx.getApplicationContext();
         new Thread(() -> {
