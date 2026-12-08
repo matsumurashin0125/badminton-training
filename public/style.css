@@ -341,5 +341,4 @@ input{font:inherit}
 /* Scriptable の中で開いたとき：上にある「×」「共有」ボタンとステータスバーの分を空ける */
 html.in-sc{--sc-top:88px}
 html.in-sc body{padding-top:var(--sc-top)}
-html.in-sc .player{padding-top:calc(env(safe-area-inset-top,0px) + 10px + var(--sc-top))}
-html.in-sc .vbar{padding-top:calc(env(safe-area-inset-top,0px) + 8px + var(--sc-top))}
+html.in-sc .player{padding-top:calc(env(safe-area-inset-top,0px) + 10px)}   /* タイマー画面は上の余白をこれ以上足さない（下がりすぎたため） */
