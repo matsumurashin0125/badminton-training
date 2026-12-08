@@ -3,7 +3,7 @@ const Q = (typeof args !== 'undefined' && args.queryParameters) || {};
 if (!config.runsInWidget && Q.go) {
   const qs = ['start', 'nudge'].filter(k => Q[k]).map(k => `&${k}=${encodeURIComponent(Q[k])}`).join('');
   const wv = new WebView();
-  await wv.loadURL(`${BASE}/?as=${encodeURIComponent(ID)}${qs}`);
+  await wv.loadURL(`${BASE}/?as=${encodeURIComponent(ID)}&sc=1${qs}`);
   await wv.present(true);
   return;
 }

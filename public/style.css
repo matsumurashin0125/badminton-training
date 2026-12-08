@@ -337,3 +337,9 @@ input{font:inherit}
 .mascot{width:84px;height:84px;flex:none;filter:grayscale(.15);transition:.3s}
 .mascot.on{filter:none;animation:pop .6s}
 .big-mascot{width:150px;height:150px;animation:pop .6s}
+
+/* Scriptable の中で開いたとき：上にある「×」「共有」ボタンとステータスバーの分を空ける */
+html.in-sc{--sc-top:88px}
+html.in-sc body{padding-top:var(--sc-top)}
+html.in-sc .player{padding-top:calc(env(safe-area-inset-top,0px) + 10px + var(--sc-top))}
+html.in-sc .vbar{padding-top:calc(env(safe-area-inset-top,0px) + 8px + var(--sc-top))}

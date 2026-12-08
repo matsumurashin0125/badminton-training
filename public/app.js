@@ -1,4 +1,6 @@
 'use strict';
+// iPhoneウィジェットから Scriptable の中で開いたとき（?sc=1）は、上の「×」「共有」ボタンの分だけ下げる
+try { if (new URLSearchParams(location.search).get('sc')) sessionStorage.setItem('in-sc', '1'); if (sessionStorage.getItem('in-sc')) document.documentElement.classList.add('in-sc'); } catch (e) {}
 /* =========================================================
    KOSO REN TRAINING — バドミントン基礎トレのカウントダウン＆記録アプリ
    アカウントを選ぶとサーバー(Cloud Storage)に同期、選ばなければ端末だけに保存
