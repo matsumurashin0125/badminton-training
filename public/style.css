@@ -342,3 +342,9 @@ input{font:inherit}
 html.in-sc{--sc-top:88px}
 html.in-sc body{padding-top:var(--sc-top)}
 html.in-sc .player{padding-top:calc(env(safe-area-inset-top,0px) + 10px)}   /* タイマー画面は上の余白をこれ以上足さない（下がりすぎたため） */
+
+/* 動くライオン */
+.pl-anim{position:absolute;right:10px;bottom:calc(var(--safe-b) + 110px);width:min(26vw,110px);height:auto;pointer-events:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.15))}
+.m-cheer{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:8px 14px 8px 8px;margin-bottom:12px;box-shadow:0 2px 0 rgba(0,0,0,.06);font-weight:900;color:var(--ink);line-height:1.4}
+.m-cheer img{width:76px;height:76px}
+.m-cheer small{font-weight:700;color:#888;font-size:12px}

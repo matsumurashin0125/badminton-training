@@ -29,6 +29,14 @@
     if (hour >= 12) return Math.max(0.6, 1 - 0.35 * (hour - 12) / 10);
     return 0.6;
   }
-  const api = { pick, isMile, SEASON, flameScale };
+  // 動くライオン（mascot/anim/anim.json）から、指定した用途のものを1つ選ぶ（季節もの・朝ものはその時だけ）
+  function pickAnim(anim, groups, opts = {}) {
+    const { seed = '', month = 1, hour = 12 } = opts;
+    const season = SEASON(month), morning = hour >= 4 && hour < 11;
+    const ok = v => (!v.season || v.season === season) && (!v.time || (v.time === 'morning' && morning));
+    const ids = Object.keys(anim || {}).filter(k => groups.includes(anim[k].group) && ok(anim[k]));
+    return ids.length ? `mascot/anim/${ids[hash(seed) % ids.length]}.webp` : null;
+  }
+  const api = { pick, pickAnim, isMile, SEASON, flameScale };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Lion = api;
 })(typeof window !== 'undefined' ? window : globalThis);

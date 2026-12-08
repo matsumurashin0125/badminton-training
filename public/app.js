@@ -254,9 +254,18 @@ const flameImg = (k, cls = 'fl', sc = 1) => `<img class="${cls}${k === 'off' ? '
 // ライオンの絵（分類は mascot/poses.json、選び方は lion.js）
 let POSES = { a05: { group: 'done' }, h01: { group: 'hello' }, f01: { group: 'rest' } };
 fetch('mascot/poses.json').then(r => r.json()).then(m => { POSES = m; if (view === 'home') render(); }).catch(() => {});
+// 動くライオン：アプリの中（ホーム・完了・インターバル・みんな）はこちら。ウィジェットと記念日の看板は止まった絵
+let ANIM = {};
+fetch('mascot/anim/anim.json').then(r => r.json()).then(m => { ANIM = m; if (view === 'home' || view === 'members') render(); }).catch(() => {});
+function animSrc(groups, seed = dayKey() + (session && session.id || '')) {
+  const now = new Date();
+  return Lion.pickAnim(ANIM, groups, { seed, month: now.getMonth() + 1, hour: now.getHours() });
+}
 function lionSrc(done, st, sign = false, seed = dayKey() + (session && session.id || '')) {
   const now = new Date();
-  return Lion.pick(POSES, { done, st, seed, month: now.getMonth() + 1, hour: now.getHours(), sign }).src;
+  const L = Lion.pick(POSES, { done, st, seed, month: now.getMonth() + 1, hour: now.getHours(), sign });
+  if (L.sign) return L.src;   // 記念日は「○日達成！」の看板
+  return animSrc(done ? ['done', 'cheer'] : st > 0 ? ['pending', 'hello'] : ['rest'], seed) || L.src;
 }
 function streak(s = streakDays()) {
   let d = practiceNow();
@@ -754,6 +763,7 @@ function startProgram(id) {
       <div class="ph-label" id="pl-label">準備</div>
       <div class="ph-name" id="pl-name"></div>
       <div class="pl-fig" id="pl-fig"></div>
+      <img class="pl-anim" id="pl-anim" alt="" hidden>
       <div class="ring">
         <svg viewBox="0 0 300 300"><circle cx="150" cy="150" r="140" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="16"/>
           <circle id="pl-ring" cx="150" cy="150" r="140" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"
@@ -792,6 +802,13 @@ function enterPhase(i) {
   document.getElementById('pl-name').textContent = r6 ? `SET ${ph.set}/${ph.sets}` : ph.setRest ? `次は SET ${ph.set + 1}/${ph.sets}` : ph.type === 'rest' ? '休憩' : ph.item.name;
   const nextWork = P.p.items[ph.type === 'work' || ph.setRest ? ph.idx + 1 : ph.idx];
   const descr = it => isR6(it) ? `${it.sets}セット×${it.sec}秒` : `${it.sec}秒`;
+  // インターバル中は、動くライオン（ラケットを振る・水を飲むなど）を小さく出す
+  const pa = document.getElementById('pl-anim');
+  if (pa) {
+    const show = ph.type === 'rest' && !r6;
+    if (show) { const src = animSrc(['interval'], String(P.i) + P.p.id); if (src && !pa.src.endsWith(src)) pa.src = src; }
+    pa.hidden = !show || !pa.getAttribute('src');
+  }
   // ピクトグラムと意識する筋肉（準備・インターバル中は次の種目を出す）
   const figItem = r6 || ph.setRest ? null : ph.type === 'work' || ph.type === 'prep' ? ph.item : nextWork;
   renderPlFig(figItem);
@@ -1376,6 +1393,7 @@ function renderMembers() {
   app.innerHTML = `
     <div class="top"><h1>👥 みんな</h1><button class="tab" data-act="reload-members">更新</button></div>
     <div class="wrap">
+      ${animSrc(['cheer']) ? `<div class="m-cheer"><img src="${animSrc(['cheer'], String(Math.floor(Date.now() / 60000)))}" alt=""><div>みんなでコソ練！<br><small>まだの人は 👉 でつついて応援しよう</small></div></div>` : ''}
       <input id="m-q" class="input" placeholder="IDか名前で探す" value="${esc(memberQuery)}" autocapitalize="off">
       <div id="m-list"></div>
     </div>${nav('members')}`;

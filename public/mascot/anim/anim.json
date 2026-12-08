@@ -1,0 +1,282 @@
+{
+"a01": {
+"group": "done"
+},
+"a02": {
+"group": "done"
+},
+"a03": {
+"group": "cheer"
+},
+"a05": {
+"group": "done"
+},
+"a06": {
+"group": "cheer"
+},
+"a07": {
+"group": "cheer"
+},
+"a12": {
+"group": "done"
+},
+"a16": {
+"group": "cheer"
+},
+"b04": {
+"group": "done"
+},
+"b05": {
+"group": "done"
+},
+"b06": {
+"group": "cheer"
+},
+"b08": {
+"group": "done"
+},
+"b12": {
+"group": "done"
+},
+"c03": {
+"group": "done"
+},
+"c07": {
+"group": "done"
+},
+"e10": {
+"group": "done"
+},
+"h04": {
+"group": "done"
+},
+"a10": {
+"group": "interval"
+},
+"b03": {
+"group": "interval"
+},
+"b07": {
+"group": "interval"
+},
+"c01": {
+"group": "interval"
+},
+"c02": {
+"group": "interval"
+},
+"c04": {
+"group": "interval"
+},
+"c06": {
+"group": "interval"
+},
+"c08": {
+"group": "interval"
+},
+"c09": {
+"group": "interval"
+},
+"a11": {
+"group": "interval"
+},
+"h08": {
+"group": "interval"
+},
+"b01": {
+"group": "interval"
+},
+"a08": {
+"group": "interval"
+},
+"a04": {
+"group": "cheer"
+},
+"b02": {
+"group": "pending"
+},
+"b11": {
+"group": "pending"
+},
+"g01": {
+"group": "pending"
+},
+"g02": {
+"group": "pending"
+},
+"g03": {
+"group": "pending"
+},
+"g04": {
+"group": "pending"
+},
+"g07": {
+"group": "pending"
+},
+"g08": {
+"group": "pending"
+},
+"g09": {
+"group": "pending"
+},
+"g10": {
+"group": "pending"
+},
+"h01": {
+"group": "pending"
+},
+"h02": {
+"group": "pending"
+},
+"h03": {
+"group": "pending"
+},
+"h05": {
+"group": "pending"
+},
+"h06": {
+"group": "pending"
+},
+"h07": {
+"group": "pending"
+},
+"h10": {
+"group": "pending"
+},
+"a09": {
+"group": "rest"
+},
+"a14": {
+"group": "rest"
+},
+"b10": {
+"group": "rest"
+},
+"e04": {
+"group": "rest"
+},
+"e05": {
+"group": "rest"
+},
+"e06": {
+"group": "rest"
+},
+"e07": {
+"group": "rest"
+},
+"e08": {
+"group": "rest"
+},
+"e09": {
+"group": "rest"
+},
+"e11": {
+"group": "rest"
+},
+"e12": {
+"group": "rest"
+},
+"e13": {
+"group": "rest"
+},
+"g05": {
+"group": "rest"
+},
+"g06": {
+"group": "rest"
+},
+"h09": {
+"group": "rest"
+},
+"f07": {
+"group": "rest"
+},
+"f01": {
+"group": "hello",
+"time": "morning"
+},
+"f02": {
+"group": "hello",
+"time": "morning"
+},
+"f03": {
+"group": "hello",
+"time": "morning"
+},
+"f04": {
+"group": "hello",
+"time": "morning"
+},
+"f05": {
+"group": "hello",
+"time": "morning"
+},
+"f06": {
+"group": "hello",
+"time": "morning"
+},
+"f09": {
+"group": "hello",
+"time": "morning"
+},
+"d02": {
+"group": "hello",
+"season": "spring"
+},
+"d03": {
+"group": "hello",
+"season": "spring"
+},
+"d04": {
+"group": "hello",
+"season": "spring"
+},
+"d05": {
+"group": "hello",
+"season": "summer"
+},
+"d06": {
+"group": "hello",
+"season": "summer"
+},
+"d14": {
+"group": "hello",
+"season": "summer"
+},
+"d15": {
+"group": "hello",
+"season": "summer"
+},
+"a15": {
+"group": "hello",
+"season": "summer"
+},
+"d07": {
+"group": "hello",
+"season": "autumn"
+},
+"d08": {
+"group": "hello",
+"season": "autumn"
+},
+"d09": {
+"group": "hello",
+"season": "autumn"
+},
+"d10": {
+"group": "hello",
+"season": "winter"
+},
+"d11": {
+"group": "hello",
+"season": "winter"
+},
+"d12": {
+"group": "hello",
+"season": "winter"
+},
+"d13": {
+"group": "hello",
+"season": "winter"
+}
+}
