@@ -666,16 +666,9 @@ http.createServer(async (req, res) => {
     const clean = v => (v && /^[\w-]{1,40}$/.test(v) ? v : null);
     const action = { start: clean(q.get('start')), nudge: clean(q.get('nudge')), pick: q.get('pick') === '1', at: Date.now() };
     const fb = '/?' + new URLSearchParams(Object.fromEntries([['as', as], ...['start', 'nudge', 'pick'].filter(k => q.get(k)).map(k => [k, q.get(k)])])).toString();
-    if (ID_RE.test(as) && (action.start || action.nudge || action.pick)) { try { await store.putDoc('handoff/' + as, action); } catch (e) {} }
-    const host = req.headers.host || '';
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-    return res.end(`<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KOSO REN</title>
-<body style="margin:0;font-family:-apple-system,sans-serif;text-align:center;padding-top:35vh;color:#58cc02;font-weight:800">🦁 アプリを開いています…
-<script>
-var fb = ${JSON.stringify(fb)};
-try { location.href = 'webapp://' + ${JSON.stringify(host)} + '/'; } catch (e) {}
-setTimeout(function () { if (!document.hidden) location.replace(fb); }, 1600);
-</script></body></html>`);
+    // iPhoneでは webapp:// が「アドレスが無効」になって開けなかったので、そのまま Safari で続ける
+    res.writeHead(302, { Location: fb, 'Cache-Control': 'no-store' });
+    return res.end();
   }
   // Androidアプリがこのサイトを自分のものとして開くための証明（Trusted Web Activity）
   if (url.pathname === '/.well-known/assetlinks.json') {
