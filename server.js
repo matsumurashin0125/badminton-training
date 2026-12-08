@@ -424,7 +424,10 @@ async function widgetInfo(id) {
     if (progs.has(h.programId)) score.set(h.programId, (score.get(h.programId) || 0) + 1 / (1 + i * 0.15));
   });
   const menus = [...score].sort((a, b) => b[1] - a[1]).slice(0, 3)
-    .map(([id]) => ({ id, name: progs.get(id).name, video: !!progs.get(id).video }));
+    .map(([id]) => {
+      const pr = progs.get(id), cs = [...new Set((pr.items || []).map(i => i.category).filter(c => ['core', 'foot', 'stretch'].includes(c)))];
+      return { id, name: pr.name, video: !!pr.video, cat: cs.length === 1 ? cs[0] : 'mix' };
+    });
   const lion = lionFor({ today: info(me).today, streak: info(me).streak }, day + id);
   return { me: { ...info(me), week }, others, day, menus, lion };
 }

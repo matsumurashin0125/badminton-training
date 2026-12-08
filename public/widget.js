@@ -108,34 +108,48 @@ row.addSpacer();
 }
 if (fam === 'large' && data && data.menus && data.menus.length) {   // よく使うメニューをタップですぐ開始
   w.addSpacer(10);
-  txt(w, 'すぐはじめる', 12, SOFT, 'semi'); w.addSpacer(5);
+  txt(w, '▶ すぐはじめる', 12, SOFT, 'semi'); w.addSpacer(5);
+  // 種類ごとの色とアイコン
+  const CATS = { core: ['🧘', '#a560f0', '#f3e8ff'], foot: ['🏸', '#1cb0f6', '#e0f5ff'], stretch: ['🤸', '#58cc02', '#e9f9dc'], mix: ['🔥', '#ff9600', '#fff1dc'] };
   const ms = w.addStack(); ms.spacing = 8;
   for (const m of data.menus.slice(0, 3)) {
-    const b = ms.addStack(); b.layoutVertically(); b.size = new Size(0, 58);
-    b.backgroundColor = new Color('#ffffff', 0.2); b.cornerRadius = 14; b.setPadding(7, 9, 7, 9);
+    const [emo, col, pale] = CATS[m.cat] || CATS.mix;
+    const b = ms.addStack(); b.layoutVertically(); b.size = new Size(0, 66);
+    b.backgroundColor = new Color('#ffffff', 0.96); b.cornerRadius = 16; b.setPadding(7, 8, 7, 8);
     b.url = openUrl(`&start=${encodeURIComponent(m.id)}`);
-    const top = b.addStack(); txt(top, m.video ? '▶︎ 📺' : '▶︎', 13, GOLD); top.addSpacer();
-    b.addSpacer(2);
-    const t = b.addText(m.name); t.font = Font.heavyRoundedSystemFont(13); t.textColor = WHITE; t.lineLimit = 2; t.minimumScaleFactor = 0.6;
+    const top = b.addStack(); top.centerAlignContent();
+    const ic = top.addStack(); ic.size = new Size(24, 24); ic.cornerRadius = 12; ic.backgroundColor = new Color(pale); ic.centerAlignContent();
+    const et = ic.addText(emo); et.font = Font.systemFont(13);
+    if (m.video) { top.addSpacer(3); const v = top.addText('📺'); v.font = Font.systemFont(10); }
+    top.addSpacer();
+    const pl = top.addStack(); pl.size = new Size(22, 22); pl.cornerRadius = 11; pl.backgroundColor = new Color(col); pl.centerAlignContent();
+    const pt = pl.addText('▶'); pt.font = Font.heavySystemFont(9); pt.textColor = WHITE;
+    b.addSpacer(4);
+    const t = b.addText(m.name.replace(/（OGATORE）|\(OGATORE\)/, '')); t.font = Font.heavyRoundedSystemFont(12); t.textColor = new Color('#3c3c3c'); t.lineLimit = 2; t.minimumScaleFactor = 0.7;
     b.addSpacer();
   }
   if (data.menus.length < 3) ms.addSpacer();
 }
 if (fam === 'large' && data && data.others && data.others.length) {
   w.addSpacer(10);
-  txt(w, 'みんな', 12, SOFT, 'semi'); w.addSpacer(4);
+  txt(w, '👥 みんな', 12, SOFT, 'semi'); w.addSpacer(5);
+  const AV = ['#ff9600', '#1cb0f6', '#58cc02', '#a560f0', '#ff4b8b', '#00c2a8'];
+  const avCol = id => { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return AV[h % AV.length]; };
   for (const o of data.others.slice(0, data.menus && data.menus.length ? 3 : 4)) {
-    const r = w.addStack(); r.centerAlignContent();
+    const r = w.addStack(); r.centerAlignContent(); r.setPadding(5, 6, 5, 6); r.cornerRadius = 16;
+    r.backgroundColor = new Color('#ffffff', 0.16);
+    const av = r.addStack(); av.size = new Size(26, 26); av.cornerRadius = 13; av.backgroundColor = new Color(avCol(o.id || o.name)); av.centerAlignContent();
+    const at = av.addText([...(o.name || '?')][0]); at.font = Font.heavyRoundedSystemFont(13); at.textColor = WHITE;
+    r.addSpacer(8);
     txt(r, o.name, 15, WHITE); r.addSpacer();
-    addFlame(r, o.today ? o.kind : 'o', 15 * fScale(o.today)); txt(r, `${o.streak}`, 14, GOLD); r.addSpacer(10);
-    if (o.today) { const d = r.addStack(); d.size = new Size(78, 26); d.centerAlignContent(); txt(d, '✓今日済', 13, GOLD, 'semi'); }
+    addFlame(r, o.today ? o.kind : 'o', 16 * fScale(o.today)); r.addSpacer(2); txt(r, `${o.streak}`, 14, GOLD); r.addSpacer(8);
+    const pill = r.addStack(); pill.size = new Size(76, 26); pill.cornerRadius = 13; pill.centerAlignContent();
+    if (o.today) { pill.backgroundColor = new Color('#58cc02'); const p = pill.addText('✓ できた'); p.font = Font.heavyRoundedSystemFont(12); p.textColor = WHITE; }
     else if (o.id) {   // まだの人は「👉 つつく」：タップするとアプリが開いてそのままつつく
-      const b = r.addStack(); b.size = new Size(78, 26); b.cornerRadius = 13; b.centerAlignContent();
-      b.backgroundColor = new Color('#ffffff', 0.25);
-      b.url = openUrl(`&nudge=${encodeURIComponent(o.id)}`);
-      txt(b, '👉 つつく', 13, WHITE);
-    } else { const d = r.addStack(); d.size = new Size(78, 26); d.centerAlignContent(); txt(d, '—', 13, SOFT, 'semi'); }
-    w.addSpacer(4);
+      pill.backgroundColor = new Color('#ffffff'); pill.url = openUrl(`&nudge=${encodeURIComponent(o.id)}`);
+      const p = pill.addText('👉 つつく'); p.font = Font.heavyRoundedSystemFont(12); p.textColor = new Color('#7b4bc2');
+    } else { const p = pill.addText('—'); p.font = Font.semiboldSystemFont(12); p.textColor = SOFT; }
+    w.addSpacer(5);
   }
 }
 w.addSpacer();
