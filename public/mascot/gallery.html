@@ -36,27 +36,36 @@
 </header>
 <main id="list"></main>
 <script>
-const GROUPS = [['all', 'ぜんぶ'], ['sign', '看板'], ['done', 'できた日'], ['hello', 'あいさつ'], ['pending', 'まだの日'], ['rest', 'おやすみ']];
+const GROUPS = [['all', 'ぜんぶ'], ['anim', '🎞 動く'], ['sign', '看板'], ['done', 'できた日'], ['hello', 'あいさつ'], ['pending', 'まだの日'], ['rest', 'おやすみ']];
 const GL = Object.fromEntries(GROUPS);
+// 動くライオンの用途
+const AL = { done: 'できた日', cheer: '応援', interval: 'インターバル', pending: 'まだの日', rest: 'おやすみ', hello: 'あいさつ' };
+const SL = { spring: '春', summer: '夏', autumn: '秋', winter: '冬' };
+const srcOf = (k, v) => v.anim ? `anim/${k}.webp` : v.sign ? `sign/${k}/30.png` : `${k}.png`;
+const subOf = v => v.anim ? `🎞 ${AL[v.group] || ''}${v.season ? '・' + SL[v.season] : ''}${v.time ? '・朝' : ''}` : (GL[v.group] || '');
 let poses = [], group = 'all', q = '';
 const tabs = document.getElementById('tabs'), list = document.getElementById('list');
 function draw() {
   tabs.innerHTML = GROUPS.map(([k, l]) => `<button data-g="${k}" class="${k === group ? 'on' : ''}">${l}</button>`).join('');
-  const shown = poses.filter(([k, v]) => (group === 'all' || v.group === group) && (!q || v.label.includes(q) || k.includes(q)));
+  const shown = poses.filter(([k, v]) => (group === 'all' || (group === 'anim' ? v.anim : !v.anim && v.group === group)) && (!q || v.label.includes(q) || k.includes(q) || subOf(v).includes(q)));
   document.getElementById('count').textContent = `${shown.length} / ${poses.length} 種類`;
   list.innerHTML = shown.map(([k, v], i) =>
-    `<figure data-k="${k}"><img loading="lazy" src="${v.sign ? `sign/${k}/30.png` : `${k}.png`}" alt=""><figcaption>${v.label}<small>${GL[v.group] || ''}</small></figcaption></figure>`).join('');
+    `<figure data-k="${k}" data-a="${!!v.anim}"><img loading="lazy" src="${srcOf(k, v)}" alt=""><figcaption>${v.label}<small>${subOf(v)}</small></figcaption></figure>`).join('');
 }
 tabs.onclick = e => { const b = e.target.closest('button'); if (b) { group = b.dataset.g; draw(); } };
 document.getElementById('q').oninput = e => { q = e.target.value.trim(); draw(); };
 list.onclick = e => {
   const f = e.target.closest('figure'); if (!f) return;
-  const [k, v] = poses.find(p => p[0] === f.dataset.k);
+  const [k, v] = poses.find(p => p[0] === f.dataset.k && String(!!p[1].anim) === f.dataset.a);
   const d = document.createElement('div'); d.className = 'big';
-  d.innerHTML = `<div><img src="${v.sign ? `sign/${k}/30.png` : `${k}.png`}" alt=""><p>${v.label}</p><small>${GL[v.group] || ''}・${k}</small></div>`;
+  d.innerHTML = `<div><img src="${srcOf(k, v)}" alt=""><p>${v.label}</p><small>${subOf(v)}・${k}</small></div>`;
   d.onclick = () => d.remove(); document.body.append(d);
 };
-fetch('poses.json').then(r => r.json()).then(m => { poses = Object.entries(m); draw(); });
+Promise.all([fetch('poses.json').then(r => r.json()), fetch('anim/anim.json').then(r => r.json()).catch(() => ({}))]).then(([m, a]) => {
+  poses = [...Object.entries(a).map(([k, v]) => [k, { ...v, anim: true, label: '動く ' + k }]), ...Object.entries(m)];
+  if (location.hash === '#anim') group = 'anim';
+  draw();
+});
 </script>
 </body>
 </html>
