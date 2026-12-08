@@ -62,16 +62,10 @@
 "c01": {
 "group": "interval"
 },
-"c02": {
-"group": "interval"
-},
 "c04": {
 "group": "interval"
 },
 "c06": {
-"group": "interval"
-},
-"c08": {
 "group": "interval"
 },
 "c09": {
@@ -240,10 +234,6 @@
 "season": "summer"
 },
 "d14": {
-"group": "hello",
-"season": "summer"
-},
-"d15": {
 "group": "hello",
 "season": "summer"
 },
