@@ -1717,13 +1717,35 @@ render();
 if (!session) loadAccounts();
 const pulled = pullFromServer();
 // ウィジェットの「👉」から開いたとき（?nudge=相手ID）は、そのままつついて結果を出す
-if (nudgeFromWidget && session) (async () => {
-  history.replaceState(null, '', location.pathname);
-  if (!members) await loadMembers();
-  view = 'members'; render();
-  nudge(nudgeFromWidget);
-})();
-// Android（KWGT）ウィジェットは1枚の画像なので、タップしたら「すぐはじめる」を選べる画面を出す（?pick=1）
+// ウィジェットからの「すぐはじめる」「つつく」「選ぶ」をする（URLで来たときも、ホーム画面のアプリへの引き継ぎでも）
+async function widgetAction(a) {
+  if (a.nudge) {
+    if (!members) await loadMembers();
+    view = 'members'; render();
+    return nudge(a.nudge);
+  }
+  if (a.start) {
+    const find = () => db.programs.find(x => x.id === a.start);
+    if (!find()) await pulled;
+    if (!find()) return;
+    startOrChoose(a.start);
+    // 音声・画面の点灯はタップがないと有効にならないので、最初に画面に触れたときに有効にする
+    document.addEventListener('pointerdown', () => { unlockAudio(); requestWake(); }, { once: true, capture: true });
+    return;
+  }
+  if (a.pick) {
+    if (!frequentMenus().length) await pulled;
+    const list = frequentMenus();
+    if (!list.length) return;
+    const id = await dialog({ title: '▶ すぐはじめる', msg: 'よく使うメニュー', buttons: [
+      ...list.map((p, i) => ({ label: `${p.video ? '📺 ' : ''}${p.name}`, value: p.id, style: i ? '' : 'blue' })),
+      { label: 'アプリを開く', value: null, style: 'ghost' }] });
+    if (!id) return;
+    unlockAudio(); requestWake();
+    startOrChoose(id);
+  }
+}
+// よく使うメニュー（Androidの「選ぶ」画面用）
 function frequentMenus(n = 3) {
   const score = new Map();
   db.history.slice(-40).reverse().forEach((h, i) => {
@@ -1731,29 +1753,24 @@ function frequentMenus(n = 3) {
   });
   return [...score].sort((a, b) => b[1] - a[1]).slice(0, n).map(([id]) => db.programs.find(p => p.id === id));
 }
-if (pickFromWidget && !startFromWidget && session) (async () => {
+// iPhoneのウィジェットは /go を経由してホーム画面のアプリを開く。アプリ側はサーバーに預けた操作を受け取って続ける
+let handoffBusy = false;
+async function takeHandoff() {
+  if (handoffBusy || !session || !online()) return;
+  handoffBusy = true;
+  try {
+    const r = await api(userUrl(session.id) + '/handoff');
+    if (r && r.action) await widgetAction(r.action);
+  } catch (e) {} finally { handoffBusy = false; }
+}
+if (session && (nudgeFromWidget || startFromWidget || pickFromWidget)) {
   history.replaceState(null, '', location.pathname);
-  if (!frequentMenus().length) await pulled;
-  const list = frequentMenus();
-  if (!list.length) return;
-  const id = await dialog({ title: '▶ すぐはじめる', msg: 'よく使うメニュー', buttons: [
-    ...list.map((p, i) => ({ label: `${p.video ? '📺 ' : ''}${p.name}`, value: p.id, style: i ? '' : 'blue' })),
-    { label: 'アプリを開く', value: null, style: 'ghost' }] });
-  if (!id) return;
-  unlockAudio(); requestWake();
-  startOrChoose(id);
-})();
-if (startFromWidget && session) (async () => {
-  history.replaceState(null, '', location.pathname);
-  const find = () => db.programs.find(x => x.id === startFromWidget);
-  if (!find()) await pulled;
-  const p = find();
-  if (!p) return;
-  startOrChoose(p.id);
-  // 音声・画面の点灯はタップがないと有効にならないので、最初に画面に触れたときに有効にする
-  const wake = () => { unlockAudio(); requestWake(); };
-  document.addEventListener('pointerdown', wake, { once: true, capture: true });
-})();
+  if (online()) api(userUrl(session.id) + '/handoff').catch(() => {});   // URLで来たので、預けた分は捨てる
+  widgetAction({ nudge: nudgeFromWidget, start: startFromWidget, pick: !startFromWidget && pickFromWidget });
+} else if (session && isStandalone()) {
+  takeHandoff();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && isStandalone()) takeHandoff(); });
 // 通知を許可済みの端末は、起動のたびに届け先を最新にしておく
 if (online() && lsGet('badtore.pushFor') === session.id && pushSupported() && Notification.permission === 'granted') {
   registerThisDevice(session.id).catch(() => {});
