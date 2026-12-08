@@ -426,6 +426,7 @@ function render() {
   else if (view === 'editor') renderEditor();
   else if (view === 'history') renderHistory();
   else if (view === 'done') renderDone();
+  else if (view === 'android') renderAndroidGuide();
   else if (view === 'video') { renderVideo(); return; }
   window.scrollTo(0, 0);
 }
@@ -1319,12 +1320,45 @@ async function showWidgetHelp() {
       { label: '📲 Androidアプリを入れる（おすすめ）', value: 'app', style: 'blue' }, { label: 'KWGTで置く（画像だけ）', value: 'kwgt' }, { label: '閉じる', value: null, style: 'ghost' }] });
     if (how === 'kwgt') return showAndroidWidgetHelp();
     if (how !== 'app') return;
-    const go = await dialog({ title: '📲 Androidアプリ', msg: '1. 下の「ダウンロード」で koso-ren.apk を保存\n2. 開いて「インストール」（初めてのときは「この提供元のアプリを許可」をオンにする）\n3. アプリ「コソ練」を開いてアカウントを選び、「記録」→「通知をオンにする」\n4. ホーム画面を長押し →「ウィジェット」→「コソ練」を置いて、アカウントを選ぶ\n\n※ Chromeが入っている必要があります', buttons: [
-      { label: '⬇ ダウンロード', value: 'dl', style: 'blue' }, { label: '閉じる', value: null, style: 'ghost' }] });
-    if (go === 'dl') location.href = '/android';
+    view = 'android'; render();
     return;
   }
 }
+/* ---------------- Androidアプリの入れ方（手順を1つずつ） ---------------- */
+const isAndroid = /Android/i.test(navigator.userAgent);
+const AND_STEP_KEY = 'badtore.androidStep';
+function andStep() { return isAndroidApp() ? Math.max(3, Number(lsGet(AND_STEP_KEY)) || 3) : Number(lsGet(AND_STEP_KEY)) || 0; }
+function setAndStep(n) { try { localStorage.setItem(AND_STEP_KEY, String(n)); } catch (e) {} render(); }
+function renderAndroidGuide() {
+  const cur = andStep(), inApp = isAndroidApp();
+  const appUrl = `intent://${location.host}/?as=${encodeURIComponent(session.id)}&android=1#Intent;scheme=https;package=com.kosoren.training;end`;
+  const steps = [
+    { t: 'アプリをダウンロード', d: 'ボタンを押すと koso-ren.apk のダウンロードが始まります。「ダウンロードしますか？」と出たら「ダウンロード」。',
+      b: `<a class="btn blue" href="/android" data-act="and-next" data-n="1">⬇ ダウンロード</a>` },
+    { t: 'インストール', d: '画面の上から通知を引き下げて「koso-ren.apk」をタップ →「インストール」。<br>「この提供元のアプリは許可されていません」と出たら「設定」→「この提供元のアプリを許可」をオン → 戻って「インストール」。<br>「Playプロテクト」の確認が出たら「インストール」を選んでください。',
+      b: `<button class="btn blue" data-act="and-next" data-n="2">インストールできた</button>` },
+    { t: 'アプリで開く', d: '下のボタンでアプリ「コソ練」が開きます。いまのアカウントのまま続きの手順が出ます。<br><small>開かないときは、ホーム画面の「コソ練」アイコンから開いてください。</small>',
+      b: `<a class="btn blue" href="${appUrl}">📲 アプリで開く</a>` },
+    { t: '通知をオンにする', d: 'つつかれたとき・毎日のリマインドが届くようにします。「通知を許可しますか？」と出たら「許可」。',
+      b: inApp ? `<button class="btn blue" data-act="and-push">🔔 通知をオンにする</button> <button class="btn white small" data-act="and-next" data-n="4">あとで</button>` : '<div class="muted">アプリの中で行います</div>' },
+    { t: 'ウィジェットを置く', d: '① ホーム画面の何もないところを長押し<br>② 「ウィジェット」→ 一覧から「コソ練」を探して長押し → ホーム画面に置く<br>③ 「どのアカウントを表示しますか？」で自分を選ぶ<br>④ ウィジェットを長押しすると大きさを変えられます（大きくすると「すぐはじめる」「みんな」も出ます）',
+      b: inApp ? `<button class="btn blue" data-act="and-next" data-n="5">置けた！</button>` : '<div class="muted">アプリを入れたあとで行います</div>' },
+  ];
+  const list = steps.map((x, i) => {
+    const st = i < cur ? 'done' : i === cur ? 'now' : 'todo';
+    return `<div class="card and-step ${st}"><div class="and-num">${i < cur ? '✓' : i + 1}</div><div style="flex:1">
+      <b>${x.t}</b>${st === 'now' ? `<div class="and-desc">${x.d}</div><div class="and-btns">${x.b}</div>` : ''}</div></div>`;
+  }).join('');
+  const notAndroid = !isAndroid ? `<div class="card" style="background:#fff7e6"><b>この手順は Android のスマホで開いてください</b>
+    <div class="muted" style="margin-top:6px">Androidの人に、このアプリのURLを送って「記録」→「📱 ホーム画面ウィジェット」→「Android」から進めてもらってください。</div>
+    <div style="margin-top:10px"><button class="btn white small" data-act="and-share">URLを送る</button></div></div>` : '';
+  const finished = cur >= steps.length ? `<div class="card" style="text-align:center"><div style="font-size:40px">🎉</div><b>準備完了！</b><div class="muted">ウィジェットのメニューを押すとすぐ始まります</div></div>` : '';
+  app.innerHTML = `<div class="top"><button class="tab" data-act="go-history">‹ 戻る</button><h1 style="font-size:20px">📲 Androidアプリを入れる</h1></div>
+    <div class="wrap">${notAndroid}${finished}${list}
+      <div style="text-align:center;margin-top:8px"><button class="btn white small" data-act="and-reset">最初からやり直す</button></div>
+    </div>`;
+}
+
 async function showIosWidgetHelp() {
   const code = widgetScript();
   const copied = await copyText(code);
@@ -1708,6 +1742,10 @@ app.addEventListener('click', e => {
     }
     case 'nudge': nudge(id); break;
     case 'push-on': enablePush(); break;
+    case 'and-next': setTimeout(() => setAndStep(Number(t.dataset.n)), t.tagName === 'A' ? 600 : 0); break;
+    case 'and-reset': setAndStep(0); break;
+    case 'and-push': enablePush().then(() => setAndStep(4)); break;
+    case 'and-share': { const u = location.origin + '/'; if (navigator.share) navigator.share({ title: 'KOSO REN TRAINING', text: 'Androidアプリとウィジェットの入れ方：アプリを開いて「記録」→「📱 ホーム画面ウィジェット」→「Android」', url: u }).catch(() => {}); else copyText(u).then(ok => toast(ok ? 'URLをコピーしました' : 'コピーできませんでした')); break; }
     case 'push-off': if (window.KosoAndroid) { try { KosoAndroid.disableNotifications(session.id); } catch (e) {} setTimeout(() => { pushState = null; render(); }, 2000); toast('通知をオフにしました'); } else disablePush(); break;
     case 'push-test': testPush(); break;
     case 'cal': calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + +id, 1); render(); break;
@@ -1723,6 +1761,7 @@ app.addEventListener('change', e => {
 const startFromWidget = new URLSearchParams(location.search).get('start');
 const nudgeFromWidget = new URLSearchParams(location.search).get('nudge');
 const pickFromWidget = new URLSearchParams(location.search).get('pick');
+if (new URLSearchParams(location.search).get('android') && session) { try { if (Number(localStorage.getItem('badtore.androidStep') || 0) < 3) localStorage.setItem('badtore.androidStep', '3'); } catch (e) {} view = 'android'; history.replaceState(null, '', location.pathname); }
 (() => {
   const asId = new URLSearchParams(location.search).get('as');
   if (!asId) return;

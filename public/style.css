@@ -348,3 +348,15 @@ html.in-sc .player{padding-top:calc(env(safe-area-inset-top,0px) + 10px)}   /* �
 .m-cheer{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:8px 14px 8px 8px;margin-bottom:12px;box-shadow:0 2px 0 rgba(0,0,0,.06);font-weight:900;color:var(--ink);line-height:1.4}
 .m-cheer img{width:76px;height:76px}
 .m-cheer small{font-weight:700;color:#888;font-size:12px}
+
+/* Androidアプリの入れ方 */
+.and-step{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:14px 16px !important;margin-bottom:10px}
+.and-step.todo{opacity:.5}
+.and-step.done b{color:#888}
+.and-num{flex:none;width:30px;height:30px;border-radius:50%;background:#e5e5e5;color:#777;display:flex;align-items:center;justify-content:center;font-weight:900}
+.and-step.now .and-num{background:var(--blue,#1cb0f6);color:#fff}
+.and-step.done .and-num{background:#58cc02;color:#fff}
+.and-desc{margin-top:6px;font-size:14px;line-height:1.7;color:#555}
+.and-desc small{color:#888}
+.and-btns{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.and-btns .btn{text-decoration:none;display:inline-block;width:auto;padding-left:18px;padding-right:18px}
