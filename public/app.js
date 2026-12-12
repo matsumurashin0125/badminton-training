@@ -462,6 +462,13 @@ function nav(active) {
 // オガトレのメニュー（おすすめから追加したもの・名前に OGATORE / オガトレ）
 const isOga = p => /OGATORE|オガトレ/.test(p.name || '') || String(p.tpl || '').startsWith('og-');
 const tabOf = p => isOga(p) ? 'oga' : progCat(p);
+// オガトレの系統（メニュー名から）
+const OGA_GROUPS = [['body', '🧍 全身'], ['shoulder', '💪 肩・肩甲骨・首'], ['hip', '🦵 股関節・開脚'], ['pelvis', '🌀 骨盤・腰・背中'], ['leg', '🦶 脚'], ['other', '✨ そのほか']];
+function ogaGroup(p) {
+  const n = String(p.name || '');
+  return /全身|朝|夜|硬い人の/.test(n) && !/肩|股関節|骨盤|脚/.test(n) ? 'body'
+    : /肩|首/.test(n) ? 'shoulder' : /股関節|開脚/.test(n) ? 'hip' : /骨盤|腰|背/.test(n) ? 'pelvis' : /脚|ふくらはぎ|足/.test(n) ? 'leg' : 'other';
+}
 // 最近よくやったメニュー（新しい記録ほど重く数える）。足りない分は登録順で埋める
 function oftenUsed(n) {
   const score = new Map();
@@ -513,7 +520,7 @@ function renderHome() {
   // 「よく使う」は最近よくやったメニューを5つまで。ほかは種類のタブ（オガトレはオガトレのタブ）
   const list = homeFilter === 'all' ? oftenUsed(5) : db.programs.filter(p => tabOf(p) === homeFilter);
   const rest = homeFilter === 'all' ? db.programs.length - list.length : 0;
-  const progs = list.length ? list.map(p => {
+  const progCard = p => {
     const c = progCat(p);
     return `<div class="card prog" data-act="start" data-id="${p.id}">
       <div class="prog-ic ${c}">${CAT[c].emoji}</div>
@@ -524,16 +531,23 @@ function renderHome() {
       <button class="edit" data-act="more" data-id="${p.id}" aria-label="編集・削除">⋯</button>
       <div class="play">▶</div>
     </div>`;
-  }).join('') + (rest > 0 ? `<div class="more-note">ほかに ${rest} 個のメニューがあります。上のタブから開けます</div>` : '')
-    : homeFilter === 'all' ? `<div class="empty">メニューがありません。<br>右下の＋から作成しよう</div>`
-    : `<div class="empty">${homeFilter === 'oga' ? '下のおすすめからオガトレのメニューを追加できます' : 'この種類のメニューはまだありません'}</div>`;
-  const sugg = homeFilter === 'all' || homeFilter === 'mix' ? [] : samples().map((sp, i) => ({ sp, i })).filter(({ sp }) => tabOf(sp) === homeFilter && !db.programs.some(q => q.name === sp.name));
-  const suggHtml = sugg.length ? `<div class="sec-title">おすすめ<span class="muted">タップで自分のメニューに追加</span></div><div class="wrap">${sugg.map(({ sp, i }) => `
+  };
+  const sampleCard = ({ sp, i }) => `
     <div class="card prog sample-card" data-act="add-sample" data-id="${i}">
       <div class="prog-ic ${progCat(sp)}">${CAT[progCat(sp)].emoji}</div>
       <div class="prog-body"><div class="prog-name">${esc(shown(sp))}</div>
         <div class="prog-meta">${sp.items.length}種目・約${fmt(totalSec(sp))}</div></div>
-      <div class="add-pill">＋追加</div></div>`).join('')}</div>` : '';
+      <div class="add-pill">＋追加</div></div>`;
+  const sugg = homeFilter === 'all' || homeFilter === 'mix' ? [] : samples().map((sp, i) => ({ sp, i })).filter(({ sp }) => tabOf(sp) === homeFilter && !db.programs.some(q => q.name === sp.name));
+  // オガトレは系統ごと（全身・肩・股関節…）に、追加済みとおすすめをまとめて並べる
+  const ogaHtml = () => OGA_GROUPS.map(([g, label]) => {
+    const own = list.filter(p => ogaGroup(p) === g), sp = sugg.filter(x => ogaGroup(x.sp) === g);
+    return own.length || sp.length ? `<div class="oga-group">${label}</div>${own.map(progCard).join('')}${sp.map(sampleCard).join('')}` : '';
+  }).join('') + (sugg.length ? `<div class="more-note">＋追加 を押すと自分のメニューに入ります</div>` : '');
+  const progs = homeFilter === 'oga' ? ogaHtml() : list.length ? list.map(progCard).join('') + (rest > 0 ? `<div class="more-note">ほかに ${rest} 個のメニューがあります。上のタブから開けます</div>` : '')
+    : homeFilter === 'all' ? `<div class="empty">メニューがありません。<br>右下の＋から作成しよう</div>`
+    : `<div class="empty">${homeFilter === 'oga' ? '下のおすすめからオガトレのメニューを追加できます' : 'この種類のメニューはまだありません'}</div>`;
+  const suggHtml = sugg.length && homeFilter !== 'oga' ? `<div class="sec-title">おすすめ<span class="muted">タップで自分のメニューに追加</span></div><div class="wrap">${sugg.map(sampleCard).join('')}</div>` : '';
 
   app.innerHTML = `
     <div class="top"><h1 class="brand"><img src="icon-192.png" alt="" width="34" height="34">KOSO REN <span>TRAINING</span></h1>
@@ -545,7 +559,7 @@ function renderHome() {
     <div class="card week">${week}${Object.keys(mu.filled).length || mu.left ? `<div class="makeup-note">↺ 取り返し：同じ日にメニューを3つ以上やると（ストレッチもOK）、3つめから1つにつき前後1週間の休んだ日を1日埋められます${mu.left ? `（いま使える分 ${mu.left}日）` : ''}</div>` : ''}</div>
     <div class="sec-title">メニュー（タップで開始）</div>
     <div class="tabs">
-      ${[['all', '⭐ よく使う'], ['core', '体幹'], ['foot', 'フットワーク'], ['stretch', 'ストレッチ'], ['mix', 'ミックス'], ['oga', 'オガトレ']].map(([k, l]) =>
+      ${[['all', '⭐ よく使う'], ['oga', 'オガトレ'], ['core', '体幹'], ['stretch', 'ストレッチ'], ['foot', 'フットワーク'], ['mix', 'ミックス']].map(([k, l]) =>
         `<button class="tab ${homeFilter === k ? 'on' : ''}" data-act="filter" data-id="${k}">${l}</button>`).join('')}
     </div>
     <div class="wrap">${progs}</div>
