@@ -8,7 +8,7 @@
   const MODEL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task';
   // 鼻, 肩L R, 肘L R, 手首L R, 腰L R, 膝L R, 足首L R（MediaPipe の番号）
   const IDX = [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28];
-  const FPS = 10, MAX_SEC = 90, GROUND = 94;
+  const FPS = 10, MAX_SEC = 5, GROUND = 94;
   const LS_IDX = 'badtore.poseIdx', LS_ONE = 'badtore.pose.';
   let C = null;            // init で受け取る { api, esc, toast, menus(), back(), who() }
   let index = {};          // { 名前: { at, by, sec } }
@@ -158,6 +158,7 @@
       <p class="pose-meta">${src && src.flip ? `「${C.esc(src.name)}」を左右反転して使っています` : index[S.name] ? `${C.esc(index[S.name].by || '')} が登録・${index[S.name].sec}秒` : ''}</p>
       <div class="pose-btns">
         <button class="btn primary" data-pact="cam">🎥 ${src && !src.flip ? '撮り直す' : 'この種目で撮る'}</button>
+        ${src ? `<button class="btn white" data-pact="gif">⬇ GIFでダウンロード</button>` : ''}
         ${src && !src.flip ? `<button class="btn red" data-pact="del">登録を削除</button>` : ''}
       </div>`;
     if (src) load(src.name).then(d => play(document.getElementById('pose-prev'), d, src.flip)).catch(e => C.toast(e.message));
@@ -197,7 +198,7 @@
         <button class="btn primary big" id="pose-rec" data-pact="rec" disabled>● 撮影開始</button>
         <button class="btn ghost" data-pact="flipcam">🔄 カメラ切替</button>
       </div>
-      <p class="pose-lead small">撮影開始を押すと5秒後に記録が始まります。動き終わったら ■ 停止。最長${MAX_SEC}秒。前後の余分な部分はあとで切れます。</p>`;
+      <p class="pose-lead small"><b>体を横向きにして</b>（カメラに体の側面を向けて）全身が映る位置に立ちます。撮影開始を押すと5秒のカウントダウンのあと、${MAX_SEC}秒間記録して自動で止まります。</p>`;
     startCam();
   }
   async function startCam() {
@@ -217,7 +218,7 @@
     await video.play().catch(() => {});
     status('骨格の検出を準備しています…（初回は少し時間がかかります）');
     try { await loadLandmarker(); } catch (e) { status('骨格の検出を読み込めませんでした。電波の良いところでもう一度開いてください'); return; }
-    status('全身が映るように立ってください');
+    status('体を横向きにして、全身が映るように立ってください');
     const btn = document.getElementById('pose-rec');
     if (btn) btn.disabled = false;
     const cvs = document.getElementById('pose-canvas');
@@ -238,7 +239,7 @@
       if (R.state === 'idle') status(lms ? (visibleAll(lms) ? '✓ 全身が映っています' : '手足の一部が映っていません') : '人が映っていません');
       if (R.state !== 'rec') return;
       const t = (now - R.t0) / 1000;
-      status(`● 記録中 ${t.toFixed(1)}秒`);
+      status(`● 記録中 あと${Math.max(0, MAX_SEC - t).toFixed(1)}秒`);
       const slot = Math.floor(t * FPS);
       if (slot > R.last) { R.last = slot; R.frames.push(lms ? raw(lms, video.videoWidth / video.videoHeight) : null); }
       if (t >= MAX_SEC) stopRec();
@@ -342,10 +343,11 @@
       <div class="pose-trim">
         <label>はじめ <b id="trim-a">${sec(S.trim[0])}秒</b><input type="range" id="trim-a-in" min="0" max="${n - 1}" step="1" value="${S.trim[0]}"></label>
         <label>おわり <b id="trim-b">${sec(S.trim[1])}秒</b><input type="range" id="trim-b-in" min="1" max="${n}" step="1" value="${S.trim[1]}"></label>
-        <p class="pose-lead small">0.1秒きざみで、スマホの前に戻る動きなどを切り落とせます</p>
+        <p class="pose-lead small">0.1秒きざみで前後を切り落とせます</p>
       </div>
       <div class="pose-btns">
         <button class="btn primary big" data-pact="save">✓ この動きで登録</button>
+        <button class="btn white" data-pact="gif">⬇ GIFでダウンロード</button>
         <button class="btn ghost" data-pact="cam">🎥 撮り直す</button>
       </div>`;
     const el = document.getElementById('pose-prev'), tm = document.getElementById('pose-time');
@@ -387,6 +389,94 @@
     } catch (e) { C.toast(e.message); }
   }
 
+  /* ---- GIF 書き出し（別のAIに渡してキャラクター版にする用） ---- */
+  // 1コマを canvas に描く（frameSvg と同じ形）。白背景・グレーだけなので256階調のグレーでそのまま GIF にできる
+  function drawFrame(ctx, f, flip, k) {
+    const pt = i => [(flip ? 120 - f[i * 2] : f[i * 2]) * k, f[i * 2 + 1] * k];
+    const ns = f[26] ? 1 : 0, fs = 1 - ns;
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 120 * k, 100 * k);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const line = (ps, c, w) => { ctx.strokeStyle = c; ctx.lineWidth = w * k; ctx.beginPath(); ps.forEach((q, j) => j ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke(); };
+    const arm = s => [pt(L.sh[s]), pt(L.el[s]), pt(L.wr[s])];
+    const leg = s => [pt(L.hip[s]), pt(L.kn[s]), pt(L.an[s])];
+    const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    const neck = mid(pt(1), pt(2)), pelvis = mid(pt(7), pt(8));
+    const r = Math.max(5 * k, Math.min(9 * k, Math.hypot(neck[0] - pelvis[0], neck[1] - pelvis[1]) * 0.25));
+    line([[4 * k, 95.5 * k], [116 * k, 95.5 * k]], '#d9d9d9', 3);
+    line(leg(fs), '#b9b9b9', 7); line(arm(fs), '#b9b9b9', 7);
+    line([pt(1), pt(2)], '#3c3c3c', 6); line([pt(7), pt(8)], '#3c3c3c', 6);
+    line([neck, pelvis], '#3c3c3c', 9);
+    const h = pt(0); ctx.fillStyle = '#3c3c3c'; ctx.beginPath(); ctx.arc(h[0], h[1], r, 0, Math.PI * 2); ctx.fill();
+    line(leg(ns), '#3c3c3c', 7); line(arm(ns), '#3c3c3c', 7);
+  }
+  function lzw(px) {
+    const out = [];
+    let cur = 0, bits = 0, size = 9, next = 258;
+    const dict = new Map();
+    const emit = c => { cur |= c << bits; bits += size; while (bits >= 8) { out.push(cur & 255); cur >>>= 8; bits -= 8; } };
+    emit(256);
+    let prefix = px[0];
+    for (let i = 1; i < px.length; i++) {
+      const k = px[i], key = prefix << 8 | k, v = dict.get(key);
+      if (v !== undefined) { prefix = v; continue; }
+      emit(prefix);
+      if (next < 4096) { dict.set(key, next++); if (next > (1 << size) && size < 12) size++; }
+      else { emit(256); dict.clear(); next = 258; size = 9; }
+      prefix = k;
+    }
+    emit(prefix); emit(257);
+    if (bits > 0) out.push(cur & 255);
+    return out;
+  }
+  function makeGif(frames, fps, flip) {
+    const k = 4, W = 480, H = 400;
+    const cvs = document.createElement('canvas'); cvs.width = W; cvs.height = H;
+    const ctx = cvs.getContext('2d', { willReadFrequently: true });
+    const b = [];
+    const w16 = v => b.push(v & 255, v >> 8 & 255);
+    'GIF89a'.split('').forEach(c => b.push(c.charCodeAt(0)));
+    w16(W); w16(H); b.push(0xF7, 0, 0);
+    for (let i = 0; i < 256; i++) b.push(i, i, i);
+    b.push(0x21, 0xFF, 11, ...'NETSCAPE2.0'.split('').map(c => c.charCodeAt(0)), 3, 1, 0, 0, 0);   // くり返し再生
+    const delay = Math.round(100 / (fps || FPS));
+    const px = new Uint8Array(W * H);
+    frames.forEach(f => {
+      drawFrame(ctx, f, flip, k);
+      const d = ctx.getImageData(0, 0, W, H).data;
+      for (let i = 0; i < px.length; i++) px[i] = d[i * 4];
+      b.push(0x21, 0xF9, 4, 0); w16(delay); b.push(0, 0);
+      b.push(0x2C); w16(0); w16(0); w16(W); w16(H); b.push(0, 8);
+      const data = lzw(px);
+      for (let i = 0; i < data.length; i += 255) { const n = Math.min(255, data.length - i); b.push(n); for (let j = 0; j < n; j++) b.push(data[i + j]); }
+      b.push(0);
+    });
+    b.push(0x3B);
+    return new Blob([new Uint8Array(b)], { type: 'image/gif' });
+  }
+  async function downloadGif(btn) {
+    const label = btn.textContent;
+    btn.disabled = true; btn.textContent = 'GIFを作っています…';
+    await new Promise(r => setTimeout(r, 30));
+    try {
+      let frames, fps, flip = false;
+      if (S.step === 'review') { frames = S.rec.frames.slice(S.trim[0], S.trim[1]); fps = S.rec.fps; }
+      else { const src = source(S.name); const d = await load(src.name); frames = d.frames; fps = d.fps; flip = src.flip; }
+      const blob = makeGif(frames, fps, flip);
+      const fname = `${S.name.replace(/[\\/:*?"<>|]/g, '_')}.gif`;
+      const file = new File([blob], fname, { type: 'image/gif' });
+      // iPhone は共有シートから「画像を保存」やAIアプリに直接送れる
+      if (/iP(hone|ad|od)/.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file] }).catch(() => {});
+      } else {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = fname;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      }
+    } catch (e) { C.toast('GIFを作れませんでした'); }
+    btn.disabled = false; btn.textContent = label;
+  }
+
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-pact]');
     if (!t || !C) return;
@@ -401,11 +491,12 @@
     else if (a === 'stop') stopRec();
     else if (a === 'save') save();
     else if (a === 'del') del();
+    else if (a === 'gif') downloadGif(t);
   });
 
   window.Pose = {
     init(ctx) { C = ctx; if (navigator.onLine !== false) refresh().catch(() => {}); },
-    _finish: finish, _review: d => { S.rec = d; S.trim = [0, d.frames.length]; S.step = "review"; render(); },
+    _finish: finish, _gif: makeGif, _review: d => { S.rec = d; S.trim = [0, d.frames.length]; S.step = "review"; render(); },
     has, figHtml, start, open, render, stop: () => { stopCam(); R = null; },
   };
 })();
