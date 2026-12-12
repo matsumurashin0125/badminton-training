@@ -459,6 +459,18 @@ function nav(active) {
 }
 
 /* ---------------- home ---------------- */
+// オガトレのメニュー（おすすめから追加したもの・名前に OGATORE / オガトレ）
+const isOga = p => /OGATORE|オガトレ/.test(p.name || '') || String(p.tpl || '').startsWith('og-');
+const tabOf = p => isOga(p) ? 'oga' : progCat(p);
+// 最近よくやったメニュー（新しい記録ほど重く数える）。足りない分は登録順で埋める
+function oftenUsed(n) {
+  const score = new Map();
+  db.history.slice(-60).reverse().forEach((h, i) => {
+    if (db.programs.some(p => p.id === h.programId)) score.set(h.programId, (score.get(h.programId) || 0) + 1 / (1 + i * 0.1));
+  });
+  const used = [...score].sort((a, b) => b[1] - a[1]).map(([id]) => db.programs.find(p => p.id === id));
+  return [...used, ...db.programs.filter(p => !score.has(p.id))].slice(0, n);
+}
 function renderHome() {
   const st = streak(), days = doneDays(), today = practiceNow(), doneToday = days.has(dayKey()), kinds = dayKinds(), mu = makeupOf();
   const W = '日月火水木金土';
@@ -475,7 +487,8 @@ function renderHome() {
   samples().forEach(sp => { if (sp.video) db.programs.forEach(q => { if (q.name === sp.name && !q.video) { q.video = sp.video; filled = true; } }); });
   // おすすめのオガトレメニューを最新の秒数に更新（自分で編集したものは tpl が外れるので触らない）
   const TPL = { '開脚ストレッチ（OGATORE）': ['og-split', 6, ogatoreItems], '肩甲骨ストレッチ（OGATORE）': ['og-shoulder', 5, ogatoreShoulderItems], '朝ストレッチ（OGATORE）': ['og-morning', 4, ogatoreMorningItems],
-    '股関節ストレッチ（OGATORE）': ['og-hip', 3, ogatoreHipItems], '骨盤矯正（OGATORE）': ['og-pelvis', 3, ogatorePelvisItems], '肩甲骨・超超硬い人向け（OGATORE）': ['og-shoulder2', 3, ogatoreShoulder2Items] };
+    '股関節ストレッチ（OGATORE）': ['og-hip', 3, ogatoreHipItems], '骨盤矯正（OGATORE）': ['og-pelvis', 3, ogatorePelvisItems], '肩甲骨・超超硬い人向け（OGATORE）': ['og-shoulder2', 3, ogatoreShoulder2Items],
+    '脚のむくみ解消・寝る前（OGATORE）': ['og-legs', 1, ogatoreLegItems], '体が硬い人の全身ストレッチ2026（OGATORE）': ['og-2026', 1, ogatore2026Items] };
   db.programs.forEach(q => {
     const t = TPL[q.name]; if (!t) return;
     const [key, ver, make] = t;
@@ -496,24 +509,29 @@ function renderHome() {
     q.fix5 = true; filled = true;
   });
   if (filled) save();
-  const list = db.programs.filter(p => homeFilter === 'all' || progCat(p) === homeFilter);
+  const shown = p => homeFilter === 'oga' ? p.name.replace(/[（(]OGATORE[)）]/, '').trim() : p.name;   // オガトレのタブでは（OGATORE）を省く
+  // 「よく使う」は最近よくやったメニューを5つまで。ほかは種類のタブ（オガトレはオガトレのタブ）
+  const list = homeFilter === 'all' ? oftenUsed(5) : db.programs.filter(p => tabOf(p) === homeFilter);
+  const rest = homeFilter === 'all' ? db.programs.length - list.length : 0;
   const progs = list.length ? list.map(p => {
     const c = progCat(p);
     return `<div class="card prog" data-act="start" data-id="${p.id}">
       <div class="prog-ic ${c}">${CAT[c].emoji}</div>
       <div class="prog-body">
-        <div class="prog-name">${esc(p.name)}</div>
+        <div class="prog-name">${esc(shown(p))}</div>
         <div class="prog-meta"><span class="badge ${c}">${CAT[c].label}</span>　${p.items.length ? `${p.items.length}種目・約${fmt(totalSec(p))}` : '動画のみ'}${p.video ? '・📺' : ''}${p.from ? `・👤${esc(p.from.name)}` : ''}</div>
       </div>
       <button class="edit" data-act="more" data-id="${p.id}" aria-label="編集・削除">⋯</button>
       <div class="play">▶</div>
     </div>`;
-  }).join('') : `<div class="empty">メニューがありません。<br>右下の＋から作成しよう</div>`;
-  const sugg = homeFilter === 'all' || homeFilter === 'mix' ? [] : samples().map((sp, i) => ({ sp, i })).filter(({ sp }) => progCat(sp) === homeFilter && !db.programs.some(q => q.name === sp.name));
+  }).join('') + (rest > 0 ? `<div class="more-note">ほかに ${rest} 個のメニューがあります。上のタブから開けます</div>` : '')
+    : homeFilter === 'all' ? `<div class="empty">メニューがありません。<br>右下の＋から作成しよう</div>`
+    : `<div class="empty">${homeFilter === 'oga' ? '下のおすすめからオガトレのメニューを追加できます' : 'この種類のメニューはまだありません'}</div>`;
+  const sugg = homeFilter === 'all' || homeFilter === 'mix' ? [] : samples().map((sp, i) => ({ sp, i })).filter(({ sp }) => tabOf(sp) === homeFilter && !db.programs.some(q => q.name === sp.name));
   const suggHtml = sugg.length ? `<div class="sec-title">おすすめ<span class="muted">タップで自分のメニューに追加</span></div><div class="wrap">${sugg.map(({ sp, i }) => `
     <div class="card prog sample-card" data-act="add-sample" data-id="${i}">
-      <div class="prog-ic ${homeFilter}">${CAT[homeFilter].emoji}</div>
-      <div class="prog-body"><div class="prog-name">${esc(sp.name)}</div>
+      <div class="prog-ic ${progCat(sp)}">${CAT[progCat(sp)].emoji}</div>
+      <div class="prog-body"><div class="prog-name">${esc(shown(sp))}</div>
         <div class="prog-meta">${sp.items.length}種目・約${fmt(totalSec(sp))}</div></div>
       <div class="add-pill">＋追加</div></div>`).join('')}</div>` : '';
 
@@ -527,7 +545,7 @@ function renderHome() {
     <div class="card week">${week}${Object.keys(mu.filled).length || mu.left ? `<div class="makeup-note">↺ 取り返し：同じ日にメニューを3つ以上やると（ストレッチもOK）、3つめから1つにつき前後1週間の休んだ日を1日埋められます${mu.left ? `（いま使える分 ${mu.left}日）` : ''}</div>` : ''}</div>
     <div class="sec-title">メニュー（タップで開始）</div>
     <div class="tabs">
-      ${[['all', 'すべて'], ['core', '体幹'], ['foot', 'フットワーク'], ['stretch', 'ストレッチ'], ['mix', 'ミックス']].map(([k, l]) =>
+      ${[['all', '⭐ よく使う'], ['core', '体幹'], ['foot', 'フットワーク'], ['stretch', 'ストレッチ'], ['mix', 'ミックス'], ['oga', 'オガトレ']].map(([k, l]) =>
         `<button class="tab ${homeFilter === k ? 'on' : ''}" data-act="filter" data-id="${k}">${l}</button>`).join('')}
     </div>
     <div class="wrap">${progs}</div>
@@ -535,6 +553,9 @@ function renderHome() {
     ${online() ? `<button class="pose-reg-btn" data-act="go-poses">🦴 骨格を登録する<small>ストレッチの動きを撮って、再生画面の棒人間にする</small></button>` : ''}
     <button class="fab" data-act="new" aria-label="新規作成">＋</button>
     ${nav('home')}`;
+  // 選んでいるタブが横スクロールの外に隠れないように
+  const tabOn = app.querySelector('.tabs .tab.on'), tabs = tabOn && tabOn.parentElement;
+  if (tabs) tabs.scrollLeft = Math.max(0, tabOn.offsetLeft - tabs.offsetLeft - (tabs.clientWidth - tabOn.offsetWidth) / 2);
 }
 
 /* ---------------- editor ---------------- */
