@@ -89,6 +89,22 @@ function ogatoreShoulder2Items() {
     ...both('広背筋（片手）', 30), it('広背筋（両手）', 30, 0)]
     .map((x, i) => withAt([x], [[25, 60, 105, 146, 197, 240, 286, 338, 384, 431, 470, 517, 558, 611][i]])[0]);
 }
+// オガトレ「寝る前の脚のむくみ解消ストレッチ」：どれも仰向けで「30秒」。左右の順は言っていないので片側／反対側
+function ogatoreLegItems() {
+  const it = (name, sec, interval = 5) => ({ id: uid(), category: 'stretch', name, sec, interval });
+  const both = (name, sec) => [it(`${name}（片側）`, sec), it(`${name}（反対側）`, sec)];
+  return [...both('ふくらはぎほぐし', 30), ...both('長腓骨筋ほぐし', 30), ...both('足指グーパー', 30), ...both('足首の曲げ伸ばし', 30),
+    ...both('もも裏の曲げ伸ばし', 30), ...both('内もも開閉', 30), it('手足ブラブラ', 30), it('手足グーパー', 30), it('仰向け深呼吸', 30, 0)]
+    .map((x, i) => withAt([x], [[8, 45, 87, 122, 157, 193, 232, 268, 305, 342, 383, 415, 441, 496, 530][i]])[0]);
+}
+// オガトレ「体が硬い人の究極ストレッチ【2026年版】」：どれも「30秒キープ」
+function ogatore2026Items() {
+  const it = (name, sec, interval = 5) => ({ id: uid(), category: 'stretch', name, sec, interval });
+  const both = (name, sec) => [it(`${name}（片側）`, sec), it(`${name}（反対側）`, sec)];
+  return [...both('広背筋（四つ這い）', 30), ...both('大臀筋（肘をつく）', 30), ...both('ハムストリングス（膝立ち）', 30), ...both('腸腰筋（膝立ち）', 30),
+    ...both('内転筋（肘で膝を押す）', 30), ...both('体側（立って）', 30), ...both('内転筋（片脚しゃがみ）', 30), it('立位前屈', 30, 0)]
+    .map((x, i) => withAt([x], [[19, 57, 96, 131, 170, 205, 242, 280, 322, 359, 398, 438, 477, 512, 553][i]])[0]);
+}
 function samples() {
   const it = (category, name, sec, interval) => ({ id: uid(), category, name, sec, interval });
   const lr = (name, sec, interval = 5) => [it('stretch', `${name}(右)`, sec, interval), it('stretch', `${name}(左)`, sec, interval)];
@@ -100,6 +116,8 @@ function samples() {
     { id: uid(), name: '股関節ストレッチ（OGATORE）', video: 'https://youtu.be/0jhnX8BPzes', tpl: 'og-hip@3', items: ogatoreHipItems() },
     { id: uid(), name: '骨盤矯正（OGATORE）', video: 'https://youtu.be/QAXrsiUVDNk', tpl: 'og-pelvis@3', items: ogatorePelvisItems() },
     { id: uid(), name: '肩甲骨・超超硬い人向け（OGATORE）', video: 'https://youtu.be/Qxqcjj_k0WE', tpl: 'og-shoulder2@3', items: ogatoreShoulder2Items() },
+    { id: uid(), name: '脚のむくみ解消・寝る前（OGATORE）', video: 'https://youtu.be/4SsJx5W8hNQ', tpl: 'og-legs@1', items: ogatoreLegItems() },
+    { id: uid(), name: '体が硬い人の全身ストレッチ2026（OGATORE）', video: 'https://youtu.be/q8jr0KhoML4', tpl: 'og-2026@1', items: ogatore2026Items() },
   ];
 }
 
