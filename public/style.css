@@ -360,3 +360,37 @@ html.in-sc .player{padding-top:calc(env(safe-area-inset-top,0px) + 10px)}   /* �
 .and-desc small{color:#888}
 .and-btns{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .and-btns .btn{text-decoration:none;display:inline-block;width:auto;padding-left:18px;padding-right:18px}
+
+/* ---- 骨格の登録 ---- */
+.pose-reg-btn{display:block;width:calc(100% - 36px);margin:18px 18px 0;padding:14px 16px;border-radius:16px;border:2px dashed var(--line);background:#fff;font-weight:800;font-size:15px;color:#3c3c3c;text-align:left}
+.pose-reg-btn small{display:block;font-size:12px;font-weight:600;color:var(--sub);margin-top:3px}
+.pose-top{justify-content:flex-start}
+.pose-top .back{flex:0 0 auto;width:40px;height:40px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:18px;font-weight:800}
+.pose-top h2{font-size:17px;margin:0;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pose-lead{margin:4px 18px 12px;font-size:13px;color:var(--sub);line-height:1.6}
+.pose-lead.small{font-size:12px;margin-top:10px}
+.pose-count{margin:10px 18px 6px;font-size:12px;font-weight:700;color:var(--sub)}
+.pose-list{display:flex;flex-direction:column;gap:8px;padding:0 18px 120px}
+.pose-item{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:#fff;text-align:left;font-size:14px;font-weight:700;color:#3c3c3c}
+.pose-item .fig-thumb{flex:0 0 auto}
+.pose-item .fig-thumb svg{width:48px;height:40px}
+.pose-name{flex:1 1 auto;min-width:0}
+.pose-badge{flex:0 0 auto;font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;background:#f0f0f0;color:#999}
+.pose-badge.on{background:#e3f9d6;color:#46a302}
+.pose-badge.flip{background:#e6f4ff;color:#1899d6}
+.pose-stage{margin:8px 18px;padding:10px;position:relative}
+.pose-stage svg.big{width:100%;height:auto;display:block}
+.pose-time{position:absolute;right:14px;top:10px;font-size:12px;font-weight:800;color:var(--sub)}
+.pose-meta{margin:0 18px;font-size:12px;color:var(--sub);text-align:center}
+.pose-btns{display:flex;flex-direction:column;gap:10px;padding:12px 18px 0}
+.pose-cam{position:relative;margin:8px 18px;border-radius:16px;overflow:hidden;background:#111;aspect-ratio:3/4}
+.pose-cam video,.pose-cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.pose-cam.mirror video,.pose-cam.mirror canvas{transform:scaleX(-1)}
+.pose-status{position:absolute;left:10px;right:10px;bottom:10px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;font-weight:700;text-align:center}
+.pose-cd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:96px;font-weight:900;color:#fff;text-shadow:0 4px 16px rgba(0,0,0,.5);pointer-events:none}
+.pose-cd:empty{display:none}
+.pose-trim{margin:6px 18px 0}
+.pose-trim label{display:block;font-size:13px;font-weight:700;margin-top:8px}
+.pose-trim input{width:100%}
+.pose-group{margin:12px 2px 0;font-size:13px;font-weight:800;color:#3c3c3c}
+.pose-group:first-child{margin-top:0}

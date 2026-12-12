@@ -130,6 +130,7 @@ function readBody(req) {
     req.on('error', reject);
   });
 }
+const poseDoc = name => 'poses/' + crypto.createHash('sha1').update(String(name)).digest('hex').slice(0, 20);
 const str = (v, max) => String(v == null ? '' : v).slice(0, max);
 const num = (v, min, max) => Math.min(max, Math.max(min, Math.round(Number(v) || 0)));
 
@@ -452,6 +453,36 @@ async function api(req, res, url) {
     const png = await widgetPng(await widgetInfo(wp[1]), url.searchParams.get('size'));
     res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' });
     return res.end(png);
+  }
+
+  // 骨格（自分で撮ったストレッチの動き）。メニュー名ごとに1つ、みんなで共有
+  if (p === '/api/poses' && M === 'GET') return send(res, 200, { items: (await store.getDoc('poses/index')) || {} });
+  if (p === '/api/poses/one' && M === 'GET') {
+    const doc = await store.getDoc(poseDoc(str(url.searchParams.get('name'), 60)));
+    if (!doc) throw new HttpError(404, 'まだ登録されていません');
+    return send(res, 200, doc);
+  }
+  if (p === '/api/poses' && M === 'PUT') {
+    const b = await readBody(req);
+    const name = str(b.name, 60).trim();
+    const fps = num(b.fps, 1, 30);
+    const frames = Array.isArray(b.frames) ? b.frames.slice(0, 1200) : [];
+    if (!name || frames.length < 2 || !frames.every(f => Array.isArray(f) && f.length === 27 && f.every(v => typeof v === 'number' && isFinite(v))))
+      throw new HttpError(400, '骨格のデータが正しくありません');
+    const doc = { name, fps, frames: frames.map(f => f.map(v => Math.round(v * 10) / 10)), by: str(b.by, 30), at: Date.now() };
+    await store.putDoc(poseDoc(name), doc);
+    const idx = (await store.getDoc('poses/index')) || {};
+    idx[name] = { at: doc.at, by: doc.by, sec: Math.round(frames.length / fps * 10) / 10 };
+    await store.putDoc('poses/index', idx);
+    return send(res, 200, { ok: true, at: doc.at });
+  }
+  if (p === '/api/poses' && M === 'DELETE') {
+    const name = str(url.searchParams.get('name'), 60);
+    const idx = (await store.getDoc('poses/index')) || {};
+    delete idx[name];
+    await store.putDoc('poses/index', idx);
+    await store.deleteDoc(poseDoc(name)).catch(() => {});
+    return send(res, 200, { ok: true });
   }
 
   // アカウント一覧

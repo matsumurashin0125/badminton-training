@@ -418,6 +418,7 @@ let P = null;   // player state
 
 function render() {
   if (!session && view !== 'accounts') view = 'accounts';
+  if (view !== 'poses' && window.Pose) Pose.stop();
   if (window.KosoAndroid && session) try { KosoAndroid.setAccount(session.id); } catch (e) {}   // Androidアプリのウィジェットに今のアカウントを伝える
   if (view === 'accounts') renderAccounts();
   else if (view === 'members') renderMembers();
@@ -427,6 +428,7 @@ function render() {
   else if (view === 'history') renderHistory();
   else if (view === 'done') renderDone();
   else if (view === 'android') renderAndroidGuide();
+  else if (view === 'poses') { Pose.render(); return; }
   else if (view === 'video') { renderVideo(); return; }
   window.scrollTo(0, 0);
 }
@@ -512,6 +514,7 @@ function renderHome() {
     </div>
     <div class="wrap">${progs}</div>
     ${suggHtml}
+    ${online() ? `<button class="pose-reg-btn" data-act="go-poses">🦴 骨格を登録する<small>ストレッチの動きを撮って、再生画面の棒人間にする</small></button>` : ''}
     <button class="fab" data-act="new" aria-label="新規作成">＋</button>
     ${nav('home')}`;
 }
@@ -920,7 +923,8 @@ function untilWork(i) {
 function renderPlFig(item) {
   const box = document.getElementById('pl-fig');
   const pl = document.getElementById('pl');
-  const pict = item && window.figHtml ? figHtml(item.name) : '';
+  const pict0 = item && window.figHtml ? figHtml(item.name) : '';
+  const pict = item && window.Pose ? Pose.figHtml(item.name, pict0) : pict0;   // 自分たちで撮った骨格があればそれを動かす
   const working = P.phases[P.i] && P.phases[P.i].type === 'work';   // 動画は本番中だけ（準備・インターバルは図）
   const clip = clipFor(item);
   const mode = clip && working && (db.settings.fig !== 'pict' || !pict) ? 'video' : 'pict';
@@ -938,6 +942,7 @@ function renderPlFig(item) {
     ? `<div class="clip-adj"><div class="clip-adj-row"><button data-act="clip-adj" data-d="-1">−1</button><button data-act="clip-adj" data-d="-0.1">−0.1</button><span id="pl-adj-val"></span><button data-act="clip-adj" data-d="0.1">＋0.1</button><button data-act="clip-adj" data-d="1">＋1</button></div><button class="clip-ok" data-act="clip-ok">✓ このメニューのタイミングを確定</button></div>` : '';
   box.innerHTML = body ? toggle + body + adj : '';
   if (mode === 'video' && body) startClip(item, clip);
+  else if (window.Pose) Pose.start(box);
   updAdj();
 }
 // 動画とアプリのカウントのずれを0.1秒単位で直す（確定するまで表示）。＋でアプリの数字が増える
@@ -1654,6 +1659,7 @@ app.addEventListener('click', e => {
   switch (act) {
     case 'go-home': view = 'home'; render(); break;
     case 'go-history': view = 'history'; render(); break;
+    case 'go-poses': view = 'poses'; Pose.open(); break;
     case 'go-members': view = 'members'; render(); if (online()) loadMembers(); break;
     case 'reload-members': members = null; renderMemberList(); loadMembers(); break;
     case 'open-member': openMember(id); break;
@@ -1839,3 +1845,20 @@ if (online() && lsGet('badtore.pushFor') === session.id && pushSupported() && No
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !window.__NO_SW__) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
+
+/* ---------------- 骨格の登録（pose.js） ---------------- */
+window.KosoBeep = (f, d) => { unlockAudio(); beep(f, d); };
+if (window.Pose) Pose.init({
+  api, esc, toast,
+  who: () => session,
+  back: () => { view = 'home'; render(); },
+  // 今あるメニューの種目（自分のメニュー＋おすすめ）。同じ名前は1つにまとめる
+  menus: () => {
+    const seen = new Set(), out = [];
+    [...db.programs, ...samples()].forEach(p => (p.items || []).forEach(i => {
+      if (isR6(i) || !i.name || seen.has(i.name)) return;
+      seen.add(i.name); out.push({ name: i.name, category: i.category || 'stretch', prog: p.name || '' });
+    }));
+    return out;
+  },
+});
