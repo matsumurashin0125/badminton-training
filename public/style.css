@@ -395,3 +395,5 @@ html.in-sc .player{padding-top:calc(env(safe-area-inset-top,0px) + 10px)}   /* ã
 .pose-group{margin:12px 2px 0;font-size:13px;font-weight:800;color:#3c3c3c}
 .pose-group:first-child{margin-top:0}
 .more-note{text-align:center;font-size:12px;font-weight:700;color:var(--sub);padding:6px 0 2px}
+.oga-group{margin:14px 2px 2px;font-size:14px;font-weight:800;color:#3c3c3c}
+.oga-group:first-child{margin-top:0}
