@@ -1,7 +1,7 @@
 // ウィジェットを押したとき：Safariを開かず、Scriptable の中でコソ練を全画面で開く（タブが増えない）
 const Q = (typeof args !== 'undefined' && args.queryParameters) || {};
 if (!config.runsInWidget && Q.go) {
-  const qs = ['start', 'nudge'].filter(k => Q[k]).map(k => `&${k}=${encodeURIComponent(Q[k])}`).join('');
+  const qs = ['start', 'nudge', 'praise'].filter(k => Q[k]).map(k => `&${k}=${encodeURIComponent(Q[k])}`).join('');
   const wv = new WebView();
   await wv.loadURL(`${BASE}/?as=${encodeURIComponent(ID)}&sc=1${qs}`);
   await wv.present(true);
@@ -144,7 +144,11 @@ if (fam === 'large' && data && data.others && data.others.length) {
     txt(r, o.name, 15, WHITE); r.addSpacer();
     addFlame(r, o.today ? o.kind : 'o', 16 * fScale(o.today)); r.addSpacer(2); txt(r, `${o.streak}`, 14, GOLD); r.addSpacer(8);
     const pill = r.addStack(); pill.size = new Size(76, 26); pill.cornerRadius = 13; pill.centerAlignContent();
-    if (o.today) { pill.backgroundColor = new Color('#58cc02'); const p = pill.addText('✓ できた'); p.font = Font.heavyRoundedSystemFont(12); p.textColor = WHITE; }
+    if (o.today && o.id) {   // できた人は「❤️」：タップするとアプリが開いて、ほめるメッセージを送る
+      pill.backgroundColor = new Color('#ffffff'); pill.url = openUrl(`&praise=${encodeURIComponent(o.id)}`);
+      const p = pill.addText('❤️'); p.font = Font.heavyRoundedSystemFont(14); p.textColor = new Color('#ff4b6e');
+    }
+    else if (o.today) { pill.backgroundColor = new Color('#58cc02'); const p = pill.addText('✓ できた'); p.font = Font.heavyRoundedSystemFont(12); p.textColor = WHITE; }
     else if (o.id) {   // まだの人は「👉 つつく」：タップするとアプリが開いてそのままつつく
       pill.backgroundColor = new Color('#ffffff'); pill.url = openUrl(`&nudge=${encodeURIComponent(o.id)}`);
       const p = pill.addText('👉 つつく'); p.font = Font.heavyRoundedSystemFont(12); p.textColor = new Color('#7b4bc2');

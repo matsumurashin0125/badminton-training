@@ -199,9 +199,10 @@ public class KosoWidget extends AppWidgetProvider {
                 Bitmap of = od ? bitmap(BASE + "/flame/" + (o.isNull("kind") ? "o" : o.optString("kind")) + ".png") : flo;
                 if (of != null) v.setImageViewBitmap(OFL[i], shrink(of, flameScale(od)));
                 if (od) {
-                    v.setTextViewText(OBTN[i], "✓ できた");
-                    v.setTextColor(OBTN[i], 0xffffffff);
-                    v.setInt(OBTN[i], "setBackgroundResource", R.drawable.pill_green);
+                    v.setTextViewText(OBTN[i], "❤️");   // できた人へ：押すとアプリが開いて、ほめるメッセージを送る
+                    v.setTextColor(OBTN[i], 0xffff4b6e);
+                    v.setInt(OBTN[i], "setBackgroundResource", R.drawable.pill_white);
+                    v.setOnClickPendingIntent(OBTN[i], open(ctx, "/?as=" + enc(id) + "&praise=" + enc(o.optString("id")), wid * 100 + 30 + i));
                 } else {
                     v.setTextViewText(OBTN[i], "👉 つつく");
                     v.setTextColor(OBTN[i], 0xff7b4bc2);
