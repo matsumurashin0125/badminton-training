@@ -242,7 +242,7 @@ function streakOf(days, today) {
 }
 const pushDocName = id => `push/${id}`;
 const NUDGE_GAP_MS = 30 * 1000;
-const emptyPush = () => ({ subs: [], apps: {}, inbox: [], reminder: { enabled: true, hour: 22 }, nudges: {}, lastAutoDay: null });
+const emptyPush = () => ({ subs: [], apps: {}, inbox: [], reminder: { enabled: true, hour: 22 }, nudges: {}, praises: {}, lastAutoDay: null });
 // Androidアプリ：Web Push の代わりに、通知を受け取り箱（inbox）に入れておき、アプリが15分ごとに取りに来る
 const APP_TTL = 21 * 86400000;
 const appDevices = d => Object.entries(d.apps || {}).filter(([, t]) => Date.now() - t < APP_TTL).map(([k]) => k);
@@ -543,7 +543,7 @@ async function api(req, res, url) {
   const m = userPath.exec(p);
   if (m) {
     const id = m[1], sub = m[2] || '', isData = sub === '/data';
-    if (sub && !['/data', '/push', '/push/test', '/push/app', '/push/inbox', '/reminder', '/nudge', '/handoff'].includes(sub)) throw new HttpError(404, 'Not found');
+    if (sub && !['/data', '/push', '/push/test', '/push/app', '/push/inbox', '/reminder', '/nudge', '/praise', '/handoff'].includes(sub)) throw new HttpError(404, 'Not found');
     const u = await store.getUser(id);
     if (!u) throw new HttpError(404, 'そのアカウントは見つかりません（削除された可能性があります）');
 
@@ -587,7 +587,7 @@ async function api(req, res, url) {
     if (sub === '/handoff' && M === 'GET') {     // ウィジェットから預かった操作を受け取る（2分以内・1回だけ）
       const h = await store.getDoc('handoff/' + id);
       if (h) await store.deleteDoc('handoff/' + id);
-      return send(res, 200, { action: h && Date.now() - h.at < 120000 ? { start: h.start || null, nudge: h.nudge || null, pick: !!h.pick } : null });
+      return send(res, 200, { action: h && Date.now() - h.at < 120000 ? { start: h.start || null, nudge: h.nudge || null, praise: h.praise || null, pick: !!h.pick } : null });
     }
     if (sub === '/push/app' && M === 'DELETE') {  // Androidアプリの通知をやめる ?device=
       const dev = url.searchParams.get('device') || '';
@@ -653,6 +653,30 @@ async function api(req, res, url) {
       await store.putDoc(pushDocName(id), d2);
       return send(res, 200, { ok: true });
     }
+    if (sub === '/praise' && M === 'POST') {  // ❤️ ほめる { from }：今日できた人へ、ほめるメッセージを届ける
+      const b = await readBody(req), fromId = str(b.from, 20);
+      const from = ID_RE.test(fromId) ? await store.getUser(fromId) : null;
+      if (!from) throw new HttpError(400, '送る人のアカウントが見つかりません');
+      if (fromId === id) throw new HttpError(400, '自分には送れません');
+      const { day } = tzNow(), days = effDays(u, day);
+      if (!days.includes(day)) throw new HttpError(409, `${u.name}さんはまだ今日の練習前です`);
+      const d = await getPush(id);
+      if (!canNotify(d)) throw new HttpError(409, `${u.name}さんは通知をオンにしていません`);
+      const praises = d.praises || {}, last = typeof praises[fromId] === 'number' ? praises[fromId] : 0;
+      if (Date.now() - last < NUDGE_GAP_MS) throw new HttpError(429, `${u.name}さんに送ったばかりです。少し待ってからもう一度どうぞ`);
+      const st = streakOf(days, day);
+      const PRAISE = ['今日もえらい！その積み重ねが強さになる', 'ナイスコソ練！かっこいい！', 'やりきったね！最高！', 'コツコツ続けてて本当にすごい！', '今日もちゃんとやった！さすが！'];
+      const sent = await deliver(id, {
+        title: `❤️ ${from.name}さんから`,
+        body: (st >= 2 ? `🔥${st}日連続すごい！` : '') + PRAISE[Math.floor(Math.random() * PRAISE.length)],
+        tag: `praise-${fromId}`, url: '/',
+      });
+      if (!sent) throw new HttpError(409, `${u.name}さんに届けられませんでした`);
+      const d2 = await getPush(id);
+      d2.praises = Object.assign(d2.praises || {}, { [fromId]: Date.now() });
+      await store.putDoc(pushDocName(id), d2);
+      return send(res, 200, { ok: true });
+    }
   }
 
   throw new HttpError(404, 'Not found');
@@ -698,8 +722,8 @@ http.createServer(async (req, res) => {
   if (url.pathname === '/go' && req.method === 'GET') {
     const q = url.searchParams, as = q.get('as') || '';
     const clean = v => (v && /^[\w-]{1,40}$/.test(v) ? v : null);
-    const action = { start: clean(q.get('start')), nudge: clean(q.get('nudge')), pick: q.get('pick') === '1', at: Date.now() };
-    const fb = '/?' + new URLSearchParams(Object.fromEntries([['as', as], ...['start', 'nudge', 'pick'].filter(k => q.get(k)).map(k => [k, q.get(k)])])).toString();
+    const action = { start: clean(q.get('start')), nudge: clean(q.get('nudge')), praise: clean(q.get('praise')), pick: q.get('pick') === '1', at: Date.now() };
+    const fb = '/?' + new URLSearchParams(Object.fromEntries([['as', as], ...['start', 'nudge', 'praise', 'pick'].filter(k => q.get(k)).map(k => [k, q.get(k)])])).toString();
     // iPhoneでは webapp:// が「アドレスが無効」になって開けなかったので、そのまま Safari で続ける
     res.writeHead(302, { Location: fb, 'Cache-Control': 'no-store' });
     return res.end();

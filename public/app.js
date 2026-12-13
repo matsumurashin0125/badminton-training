@@ -1690,7 +1690,7 @@ function renderMembers() {
   app.innerHTML = `
     <div class="top"><h1>👥 みんな</h1><button class="tab" data-act="reload-members">更新</button></div>
     <div class="wrap">
-      ${animSrc(['cheer']) ? `<div class="m-cheer"><img src="${animSrc(['cheer'], String(Math.floor(Date.now() / 60000)))}" alt=""><div>みんなでコソ練！<br><small>まだの人は 👉 でつついて応援しよう</small></div></div>` : ''}
+      ${animSrc(['cheer']) ? `<div class="m-cheer"><img src="${animSrc(['cheer'], String(Math.floor(Date.now() / 60000)))}" alt=""><div>みんなでコソ練！<br><small>まだの人は 👉 でつついて、できた人には ❤️ を送ろう</small></div></div>` : ''}
       <input id="m-q" class="input" placeholder="IDか名前で探す" value="${esc(memberQuery)}" autocapitalize="off">
       <div id="m-list"></div>
     </div>${nav('members')}`;
@@ -1902,9 +1902,19 @@ async function nudge(id) {
   }
   if (view === 'members') renderMemberList(); else if (view === 'member') renderMember();
 }
+async function praise(id) {
+  const u = (members || []).find(x => x.id === id) || (member && member.user && member.user.id === id ? member.user : null);
+  const name = u ? u.name : id;
+  try {
+    await api(userUrl(id) + '/praise', { method: 'POST', body: { from: session.id } });
+    toast(`❤️ ${name}さんをほめました`);
+  } catch (e) {
+    toast(e.message);
+  }
+}
 function nudgeBtn(u) {
   if (!online() || u.id === session.id) return '';
-  if ((u.summary.days || []).includes(dayKey())) return `<span class="nudge done" title="今日は練習済み">✓今日済</span>`;
+  if ((u.summary.days || []).includes(dayKey())) return `<button class="nudge heart ${u.pushOn ? '' : 'off'}" data-act="praise" data-id="${esc(u.id)}" aria-label="${esc(u.name)}さんに❤️を送る">❤️</button>`;
   return `<button class="nudge ${u.pushOn ? '' : 'off'}" data-act="nudge" data-id="${esc(u.id)}" aria-label="${esc(u.name)}さんをつつく">👉 つつく</button>`;
 }
 
@@ -2008,6 +2018,7 @@ app.addEventListener('click', e => {
       break;
     }
     case 'nudge': nudge(id); break;
+    case 'praise': praise(id); break;
     case 'push-on': enablePush(); break;
     case 'and-next': setTimeout(() => setAndStep(Number(t.dataset.n)), t.tagName === 'A' ? 600 : 0); break;
     case 'and-reset': setAndStep(0); break;
@@ -2027,6 +2038,7 @@ app.addEventListener('change', e => {
 // ウィジェットから開いたとき（?as=ID）は、そのアカウントで開く。?start=メニューID ならそのメニューを始める
 const startFromWidget = new URLSearchParams(location.search).get('start');
 const nudgeFromWidget = new URLSearchParams(location.search).get('nudge');
+const praiseFromWidget = new URLSearchParams(location.search).get('praise');
 const pickFromWidget = new URLSearchParams(location.search).get('pick');
 if (new URLSearchParams(location.search).get('android') && session) { try { if (Number(localStorage.getItem('badtore.androidStep') || 0) < 3) localStorage.setItem('badtore.androidStep', '3'); } catch (e) {} view = 'android'; history.replaceState(null, '', location.pathname); }
 (() => {
@@ -2049,6 +2061,11 @@ async function widgetAction(a) {
     if (!members) await loadMembers();
     view = 'members'; render();
     return nudge(a.nudge);
+  }
+  if (a.praise) {   // ウィジェットの「❤️」から
+    if (!members) await loadMembers();
+    view = 'members'; render();
+    return praise(a.praise);
   }
   if (a.start) {
     const find = () => db.programs.find(x => x.id === a.start);
@@ -2089,10 +2106,10 @@ async function takeHandoff() {
     if (r && r.action) await widgetAction(r.action);
   } catch (e) {} finally { handoffBusy = false; }
 }
-if (session && (nudgeFromWidget || startFromWidget || pickFromWidget)) {
+if (session && (nudgeFromWidget || praiseFromWidget || startFromWidget || pickFromWidget)) {
   history.replaceState(null, '', location.pathname);
   if (online()) api(userUrl(session.id) + '/handoff').catch(() => {});   // URLで来たので、預けた分は捨てる
-  widgetAction({ nudge: nudgeFromWidget, start: startFromWidget, pick: !startFromWidget && pickFromWidget });
+  widgetAction({ nudge: nudgeFromWidget, praise: praiseFromWidget, start: startFromWidget, pick: !startFromWidget && pickFromWidget });
 } else if (session && isStandalone()) {
   takeHandoff();
 }
