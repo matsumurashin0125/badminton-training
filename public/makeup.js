@@ -1,4 +1,4 @@
-// 取り返し：練習できなかった日を、前後1週間以内に「余分に」やった分で埋める
+// 取り返し：練習できなかった日を、そのあと1週間以内に「余分に」やった分で埋める（先にやった分を後の休みには使わない）
 //   余分 = その日にやったメニュー（種類は問わない）の3つめ以降（1つごとに1日分）
 //   埋められるのは昨日までの空いた日。昨日から古い方へ順に、使える余分を1つずつ使う
 (function (root) {
@@ -23,13 +23,14 @@
     const start = sh(today, -LOOKBACK) < first ? first : sh(today, -LOOKBACK);
     for (let k = sh(today, -1); k >= start; k = sh(k, -1)) {
       if (done.has(k)) continue;
-      for (let j = -WINDOW; j <= WINDOW; j++) {
+      for (let j = 1; j <= WINDOW; j++) {   // 休んだ日より後（1〜7日後）にやった余分だけ使う
         const c = sh(k, j);
         if (c > today || !left[c]) continue;
         left[c]--; filled[k] = c; break;
       }
     }
-    return { filled, left: Object.entries(left).filter(([d]) => d >= sh(today, -WINDOW)).reduce((a, [, v]) => a + v, 0) };
+    // 余った分は、あとから休んだ日には使えないので持ち越さない
+    return { filled, left: 0 };
   }
   // 練習した日 ＋ 取り返した日
   const allDays = (days, cred, today) => new Set([...(days || []), ...Object.keys(fill(days, cred, today).filled)]);
