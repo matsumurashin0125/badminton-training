@@ -339,7 +339,8 @@ function normalize(d) {
   if (!d || !Array.isArray(d.programs)) return null;
   // 過去の記録も練習時刻から日付を付け直す（夜中1時までは前日）
   const history = (Array.isArray(d.history) ? d.history : []).map(h => h.at ? { ...h, day: practiceDayOf(h.at) } : h);
-  return { programs: d.programs, history, settings: Object.assign({ voice: true }, d.settings) };
+  const arr = a => (Array.isArray(a) ? a : []);
+  return { programs: d.programs, history, settings: Object.assign({ voice: true }, d.settings), delLog: arr(d.delLog), delProgs: arr(d.delProgs), ogaAdded: arr(d.ogaAdded) };
 }
 function load() { return normalize(lsGet(cacheKey())) || seed(); }
 function save() {
@@ -373,8 +374,15 @@ function syncNow() {
   setSync('…');
   syncing = (async () => {
     try {
-      await api(userUrl(id) + '/data', { method: 'PUT', body: JSON.parse(snapshot) });
-      if (!online() || session.id !== id || JSON.stringify(db) === snapshot) lsSet(dirtyKey(id), null);
+      const r = await api(userUrl(id) + '/data', { method: 'PUT', body: JSON.parse(snapshot) });
+      if (!online() || session.id !== id || JSON.stringify(db) === snapshot) {
+        lsSet(dirtyKey(id), null);
+        // サーバーで足し合わせた結果（ほかの端末の記録も入っている）に合わせる
+        if (online() && session.id === id && r.data) {
+          const nd = normalize(r.data);
+          if (nd && JSON.stringify(nd) !== snapshot) { db = nd; lsSet(cacheKey(), db); if (view === 'home' || view === 'history') render(); }
+        }
+      }
       setSync('ok');
     } catch (e) {
       setSync('err');
@@ -398,12 +406,15 @@ async function pullFromServer() {
   if (!online()) return;
   const id = session.id;
   try {
-    if (lsGet(dirtyKey())) { await syncNow(); return; }   // 未送信の変更があれば先に送る
     const r = await api(userUrl(id));
     if (!online() || session.id !== id) return;
     session.name = r.user.name; lsSet(SESSION_KEY, session);
-    db = normalize(r) || seed();
+    // この端末にしかない記録・メニューは消さずに足す（未送信の変更があればこの端末側を優先）
+    const dirty = !!lsGet(dirtyKey()), server = normalize(r) || seed();
+    db = normalize(SyncMerge.merge(server, db, dirty)) || server;
     lsSet(cacheKey(), db);
+    const extra = db.history.length !== server.history.length || db.programs.length !== server.programs.length;
+    if (dirty || extra) { lsSet(dirtyKey(), 1); syncNow(); }
     if (view === 'home' || view === 'history') render();
     setSync('ok');
   } catch (e) {
@@ -602,6 +613,7 @@ async function deleteProgram(id) {
   if (!p) return false;
   if (!(await confirmDlg('メニューを削除', `「${p.name}」を削除しますか？\n（これまでの記録は残ります）`, '削除する', true))) return false;
   db.programs = db.programs.filter(x => x.id !== id);
+  db.delProgs = [...(db.delProgs || []), id].slice(-3000);   // ほかの端末から戻ってこないよう、消したことを覚えておく
   save(); toast('削除しました');
   return true;
 }
@@ -2104,7 +2116,7 @@ app.addEventListener('click', e => {
       if (!h) break;
       const dt = new Date(h.at);
       confirmDlg('記録を削除', `${dt.getMonth() + 1}/${dt.getDate()}「${h.name}」の記録を削除しますか？\n連続日数にも反映されます。`, '削除する', true)
-        .then(ok => { if (ok) { db.history = db.history.filter(x => x.id !== id); save(); render(); toast('記録を削除しました'); } });
+        .then(ok => { if (ok) { db.history = db.history.filter(x => x.id !== id); db.delLog = [...(db.delLog || []), id].slice(-3000); save(); render(); toast('記録を削除しました'); } });
       break;
     }
     case 'nudge': nudge(id); break;

@@ -156,11 +156,12 @@ function cleanProgram(p) {
   if (p.synced === true) out.synced = true;
   if (p.fix5 === true) out.fix5 = true;   // 動画タイミングを確定済み
   if (typeof p.tpl === 'string' && /^[\w-]{1,20}@\d{1,3}$/.test(p.tpl)) out.tpl = p.tpl;
+  if (p.fav === true) out.fav = true;   // お気に入り
   return out;
 }
 function cleanData(d) {
   return {
-    programs: (Array.isArray(d.programs) ? d.programs : []).slice(0, 100).map(cleanProgram),
+    programs: (Array.isArray(d.programs) ? d.programs : []).slice(0, 300).map(cleanProgram),
     history: (Array.isArray(d.history) ? d.history : []).slice(-3000).map(h => ({
       id: str(h.id, 20), day: str(h.day, 10), at: num(h.at, 0, 9e15), programId: str(h.programId, 20),
       name: str(h.name, 40), sec: num(h.sec, 0, 86400), items: num(h.items, 0, 100),
@@ -170,6 +171,9 @@ function cleanData(d) {
     })).map(h => (h.at ? { ...h, day: tzNow(new Date(h.at)).day } : h))   // 練習時刻から日付を付け直す（夜中1時までは前日）
       .filter(h => /^\d{4}-\d{2}-\d{2}$/.test(h.day)),
     settings: { voice: !(d.settings && d.settings.voice === false), fig: d.settings && d.settings.fig === 'pict' ? 'pict' : 'video' },
+    delLog: (Array.isArray(d.delLog) ? d.delLog : []).slice(-3000).map(x => str(x, 20)).filter(Boolean),
+    delProgs: (Array.isArray(d.delProgs) ? d.delProgs : []).slice(-3000).map(x => str(x, 20)).filter(Boolean),
+    ogaAdded: (Array.isArray(d.ogaAdded) ? d.ogaAdded : []).slice(0, 500).map(x => str(x, 60)).filter(Boolean),
   };
 }
 // メンバー一覧用の集計（連続日数はクライアント側で days から計算）
@@ -294,6 +298,7 @@ const sha = v => crypto.createHash('sha256').update(String(v)).digest('hex');
 // ---- Android（KWGT）用ウィジェット画像：iPhone版（widget.js）と同じ見た目を SVG で組んで PNG にする ----
 const Lion = require('./public/lion.js');
 const Makeup = require('./public/makeup.js');
+const SyncMerge = require('./public/merge.js');
 let posesCache = null;
 function poses() {
   if (posesCache) return posesCache;
@@ -564,11 +569,14 @@ async function api(req, res, url) {
       return send(res, 200, { ok: true });
     }
     if (isData && M === 'PUT') {           // データ保存
-      const data = cleanData(await readBody(req));
+      // 古い端末から送られても記録が消えないよう、サーバーにある分と足し合わせて保存する
+      const incoming = cleanData(await readBody(req));
+      const old = await store.getData(id);
+      const data = cleanData(SyncMerge.merge(old ? cleanData(old) : {}, incoming, true));
       const updatedAt = Date.now();
       await store.setData(id, { ...data, updatedAt });
       await store.updateUser(id, { summary: summarize(data) });
-      return send(res, 200, { ok: true, updatedAt });
+      return send(res, 200, { ok: true, updatedAt, data });
     }
 
     // ---- 通知 ----
