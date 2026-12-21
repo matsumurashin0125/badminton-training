@@ -573,11 +573,11 @@ async function formDialog(title, fields, ok = '保存') {
 const confirmDlg = (title, msg, ok = 'OK', danger = false) =>
   dialog({ title, msg, buttons: [{ label: ok, value: true, style: danger ? 'danger' : '' }, { label: 'キャンセル', value: false, style: 'white' }] })
     .then(v => v === true);
-function toast(text) {
+function toast(text, ms = 2200) {
   let t = document.getElementById('toast');
   if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
   t.textContent = text; t.classList.add('show');
-  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2200);
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), ms);
 }
 
 /* ---------------- program actions ---------------- */
@@ -1122,13 +1122,20 @@ const Pip = (() => {
       ms.setActionHandler('nexttrack', () => { if (P) { if (P.paused) togglePause(); nextPhase(); } });
     } catch (e) {}
   }
-  const fail = () => { on = false; mark(); stopKeepAlive(); toast(iOS ? '小窓を開けませんでした。iPhoneの「設定 > 一般 > ピクチャ・イン・ピクチャ」がオンか確認してください' : 'この端末では小窓を開けませんでした'); };
+  // 開けなかった理由（コード）も出して、原因を追えるようにする
+  const fail = e => {
+    on = false; mark(); stopKeepAlive();
+    const code = !e ? '' : typeof e === 'string' ? e : (e.name || 'Error') + (e.message ? ': ' + e.message.slice(0, 60) : '');
+    const how = iOS ? '「設定 > 一般 > ピクチャ・イン・ピクチャ」がオンか確認してください'
+      : '「設定 > アプリ > Chrome > ピクチャー イン ピクチャー」が許可になっているか確認してください';
+    toast(`小窓を開けませんでした。${how}${code ? `［${code}］` : ''}`, 6000);
+  };
   // タップの処理の中で、待たずにすぐ小窓を開く
   function open() {
     if (!P) return;
     if (on || isPip()) return close();
     if (!video) prepare();
-    if (!video) return fail();
+    if (!video) return fail('no-video');
     draw();
     keepAlive(); startWorker(); media();
     if (video.paused) video.play().catch(() => {});
@@ -1136,11 +1143,11 @@ const Pip = (() => {
       if ((iOS || !document.pictureInPictureEnabled) && webkitPip()) {
         video.webkitSetPresentationMode('picture-in-picture');
         on = true; mark();
-        setTimeout(() => { if (!isPip()) fail(); }, 1500);
+        setTimeout(() => { if (!isPip()) fail('webkit-pm=' + video.webkitPresentationMode + ' rs=' + video.readyState); }, 1500);
       } else if (video.requestPictureInPicture) {
         video.requestPictureInPicture().then(() => { on = true; mark(); }).catch(fail);
-      } else fail();
-    } catch (e) { fail(); }
+      } else fail('no-api');
+    } catch (e) { fail(e); }
   }
   function close() {
     on = false;
