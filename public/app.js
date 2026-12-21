@@ -1022,13 +1022,21 @@ function buildPhases(p) {
 const C = 2 * Math.PI * 140;
 // ---- 小窓（ピクチャ・イン・ピクチャ）：カウントを描いたキャンバスを動画にして小窓で出す ----
 //   ほかのアプリ（YouTube など）を見ながらでも残り秒数が見える。小窓の ⏯ で一時停止/再開、⏭ でスキップ
+//   iPhone 対策：
+//   ・動画はトレーニング開始時に用意して再生しておく（タップの時点で準備できていないと小窓が開かない）
+//   ・小窓はタップの処理の中ですぐ開く（await をはさむと iPhone では許可されない）
+//   ・動画は ⧉ ボタンの中に小さく見せておく（見えていない動画は小窓にできないことがある）
+//   ・小窓の間は無音の音声を流し続けて、アプリを離れてもカウントが止まらないようにする
 const Pip = (() => {
-  let cv, cx, video, worker, on = false;
+  let cv, cx, video, worker, audio, on = false;
   const W = 480, H = 270, COL = { prep: '#ff9600', work: '#58cc02', rest: '#1cb0f6', r6: '#0f2a1c' };
-  const ok = () => !!(HTMLCanvasElement.prototype.captureStream && (document.pictureInPictureEnabled || 'webkitSupportsPresentationMode' in HTMLVideoElement.prototype));
-  function fit(t, max, size) { let s = size; do { cx.font = `800 ${s}px system-ui, sans-serif`; s -= 2; } while (cx.measureText(t).width > max && s > 12); }
+  const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const webkitPip = () => !!(video && typeof video.webkitSupportsPresentationMode === 'function' && video.webkitSupportsPresentationMode('picture-in-picture'));
+  const ok = () => !!(HTMLCanvasElement.prototype.captureStream
+    && (document.pictureInPictureEnabled || typeof HTMLVideoElement.prototype.webkitSetPresentationMode === 'function'));
+  const isPip = () => !!video && (document.pictureInPictureElement === video || video.webkitPresentationMode === 'picture-in-picture');
   function draw() {
-    if (!on || !P) return;
+    if (!cx || !P) return;
     const ph = P.phases[P.i]; if (!ph) return;
     const r6 = isR6(ph.item) && ph.type === 'work';
     const left = P.paused ? P.remain : Math.max(0, P.end - performance.now());
@@ -1040,27 +1048,69 @@ const Pip = (() => {
     cx.strokeStyle = 'rgba(255,255,255,.28)'; cx.beginPath(); cx.arc(ox, oy, R, 0, Math.PI * 2); cx.stroke();
     cx.strokeStyle = '#fff'; cx.beginPath(); cx.arc(ox, oy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, left / (ph.sec * 1000))); cx.stroke();
     cx.fillStyle = '#fff'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-    cx.font = `900 ${s >= 100 ? 64 : 84}px system-ui, sans-serif`; cx.fillText(P.paused ? '⏸' : String(s), ox, oy + 4);
-    // 右側：今のフェーズ・種目名・次
+    cx.font = `900 ${s >= 100 ? 64 : 84}px system-ui, -apple-system, sans-serif`; cx.fillText(P.paused ? '⏸' : String(s), ox, oy + 4);
+    // 右側：今のフェーズ・種目名・何種目め
     const label = ph.type === 'prep' ? (ph.first ? 'まもなく開始' : '次のメニュー') : ph.type === 'work' ? (r6 ? `SET ${ph.set}/${ph.sets}` : 'スタート！') : ph.setRest ? 'セット間の休憩' : 'インターバル';
     const name = ph.type === 'rest' && !ph.setRest ? `次：${ph.item.name}` : ph.item.name;
     cx.textAlign = 'left'; cx.textBaseline = 'alphabetic';
-    cx.globalAlpha = .85; cx.font = '800 24px system-ui, sans-serif'; cx.fillText(P.paused ? '一時停止中' : label, 248, 92); cx.globalAlpha = 1;
-    // 種目名は2行まで
-    const words = [...name], lines = ['']; cx.font = '900 30px system-ui, sans-serif';
-    for (const ch of words) { const t = lines[lines.length - 1] + ch; if (cx.measureText(t).width > 216 && lines.length < 2) lines.push(ch); else lines[lines.length - 1] = t; }
+    cx.globalAlpha = .85; cx.font = '800 24px system-ui, -apple-system, sans-serif'; cx.fillText(P.paused ? '一時停止中' : label, 248, 92); cx.globalAlpha = 1;
+    const lines = ['']; cx.font = '900 30px system-ui, -apple-system, sans-serif';
+    for (const ch of [...name]) { const t = lines[lines.length - 1] + ch; if (cx.measureText(t).width > 216 && lines.length < 2) lines.push(ch); else lines[lines.length - 1] = t; }
     if (cx.measureText(lines[lines.length - 1]).width > 216) { let t = lines[lines.length - 1]; while (t && cx.measureText(t + '…').width > 216) t = t.slice(0, -1); lines[lines.length - 1] = t + '…'; }
     lines.forEach((t, k) => cx.fillText(t, 248, 136 + k * 36));
-    cx.globalAlpha = .85; cx.font = '700 20px system-ui, sans-serif';
+    cx.globalAlpha = .85; cx.font = '700 20px system-ui, -apple-system, sans-serif';
     cx.fillText(`${ph.idx + 1} / ${P.p.items.length} 種目`, 248, 228); cx.globalAlpha = 1;
+  }
+  // トレーニング開始時に、⧉ ボタンの中で動画を用意して流しておく
+  function prepare() {
+    const btn = document.getElementById('pl-pip');
+    if (!btn || !ok()) return;
+    if (!cv) { cv = document.createElement('canvas'); cv.width = W; cv.height = H; cx = cv.getContext('2d'); }
+    draw();
+    if (!video) {
+      video = document.createElement('video');
+      video.muted = true; video.defaultMuted = true; video.playsInline = true; video.autoplay = true;
+      ['muted', 'playsinline', 'webkit-playsinline', 'autoplay', 'autopictureinpicture'].forEach(a => video.setAttribute(a, ''));
+      video.srcObject = cv.captureStream(10);
+      video.addEventListener('enterpictureinpicture', () => { on = true; mark(); });
+      video.addEventListener('leavepictureinpicture', () => { if (on) stopKeepAlive(); on = false; mark(); });
+      video.addEventListener('webkitpresentationmodechanged', () => {
+        const now = video.webkitPresentationMode === 'picture-in-picture';
+        if (!now && on) stopKeepAlive();
+        on = now; mark();
+      });
+      // 小窓の ⏯ が動画そのものを止めたときも、トレーニングの一時停止として扱う
+      video.addEventListener('pause', () => { if (!on || !P || !isPip()) return; togglePause(); draw(); video.play().catch(() => {}); });
+    }
+    btn.prepend(video);
+    video.play().catch(() => {});
   }
   // 画面を離れても止まらないよう、ワーカーから時計を進める（裏ではメインのタイマーが間引かれるため）
   function startWorker() {
     if (worker || !window.Worker) return;
     try {
       worker = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 250)'], { type: 'text/javascript' })));
-      worker.onmessage = () => { if (document.hidden || on) { tick(); draw(); } };
+      worker.onmessage = () => { if (document.hidden || on) tick(); };
     } catch (e) { worker = null; }
+  }
+  // iPhone はアプリを離れると処理が止まるので、無音の音声を流し続けて動かしておく
+  function silentWav() {
+    const sr = 8000, n = sr, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+    const w = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+    w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+    return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+  }
+  function keepAlive() {
+    try {
+      if (!audio) { audio = new Audio(silentWav()); audio.loop = true; audio.setAttribute('playsinline', ''); }
+      audio.play().catch(() => {});
+    } catch (e) {}
+  }
+  function stopKeepAlive() {
+    try { audio && audio.pause(); } catch (e) {}
+    if (worker) { worker.terminate(); worker = null; }
+    if ('mediaSession' in navigator) ['play', 'pause', 'nexttrack'].forEach(a => { try { navigator.mediaSession.setActionHandler(a, null); } catch (e) {} });
   }
   function media() {
     if (!('mediaSession' in navigator)) return;
@@ -1072,37 +1122,38 @@ const Pip = (() => {
       ms.setActionHandler('nexttrack', () => { if (P) { if (P.paused) togglePause(); nextPhase(); } });
     } catch (e) {}
   }
-  async function open() {
+  const fail = () => { on = false; mark(); stopKeepAlive(); toast(iOS ? '小窓を開けませんでした。iPhoneの「設定 > 一般 > ピクチャ・イン・ピクチャ」がオンか確認してください' : 'この端末では小窓を開けませんでした'); };
+  // タップの処理の中で、待たずにすぐ小窓を開く
+  function open() {
     if (!P) return;
-    if (on) return close();
-    if (!cv) {
-      cv = document.createElement('canvas'); cv.width = W; cv.height = H; cx = cv.getContext('2d');
-      video = document.createElement('video'); video.muted = true; video.playsInline = true; video.setAttribute('playsinline', '');
-      video.style.cssText = 'position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;bottom:0;left:0';
-      document.body.appendChild(video);
-      video.addEventListener('leavepictureinpicture', () => { on = false; mark(); });
-      video.addEventListener('webkitpresentationmodechanged', () => { if (video.webkitPresentationMode !== 'picture-in-picture') { on = false; mark(); } });
-      // 小窓の ⏯ が動画そのものを止めたときも、トレーニングの一時停止として扱う
-      video.addEventListener('pause', () => { if (!on || !P || (document.pictureInPictureElement !== video && video.webkitPresentationMode !== 'picture-in-picture')) return; togglePause(); draw(); video.play().catch(() => {}); });
-    }
-    on = true; draw();
-    if (!video.srcObject) video.srcObject = cv.captureStream(10);
+    if (on || isPip()) return close();
+    if (!video) prepare();
+    if (!video) return fail();
+    draw();
+    keepAlive(); startWorker(); media();
+    if (video.paused) video.play().catch(() => {});
     try {
-      await video.play();
-      if (video.requestPictureInPicture) await video.requestPictureInPicture();
-      else video.webkitSetPresentationMode('picture-in-picture');
-      startWorker(); media(); mark();
-    } catch (e) { on = false; mark(); toast('この端末では小窓を開けませんでした'); }
+      if ((iOS || !document.pictureInPictureEnabled) && webkitPip()) {
+        video.webkitSetPresentationMode('picture-in-picture');
+        on = true; mark();
+        setTimeout(() => { if (!isPip()) fail(); }, 1500);
+      } else if (video.requestPictureInPicture) {
+        video.requestPictureInPicture().then(() => { on = true; mark(); }).catch(fail);
+      } else fail();
+    } catch (e) { fail(); }
   }
   function close() {
-    const was = on; on = false;
-    try { if (document.pictureInPictureElement) document.exitPictureInPicture(); else if (video && video.webkitPresentationMode === 'picture-in-picture') video.webkitSetPresentationMode('inline'); } catch (e) {}
-    if (worker) { worker.terminate(); worker = null; }
-    if ('mediaSession' in navigator) ['play', 'pause', 'nexttrack'].forEach(a => { try { navigator.mediaSession.setActionHandler(a, null); } catch (e) {} });
-    if (was) mark();
+    on = false;
+    try {
+      if (document.pictureInPictureElement) document.exitPictureInPicture().catch(() => {});
+      else if (video && video.webkitPresentationMode === 'picture-in-picture') video.webkitSetPresentationMode('inline');
+    } catch (e) {}
+    stopKeepAlive(); mark();
   }
+  // トレーニングを終えたら片付ける
+  function teardown() { close(); try { video && video.pause(); } catch (e) {} if (video) video.remove(); }
   function mark() { const b = document.getElementById('pl-pip'); if (b) b.classList.toggle('on', on); }
-  return { ok, open, close, draw, get on() { return on; } };
+  return { ok, open, close, prepare, teardown, draw, get on() { return on; } };
 })();
 function startProgram(id) {
   const p = db.programs.find(x => x.id === id);
@@ -1116,7 +1167,7 @@ function startProgram(id) {
       <div class="bar">
         <button data-act="quit" aria-label="中止">✕</button>
         <div class="prog-bar"><i id="pl-bar" style="width:0"></i></div>
-        ${Pip.ok() ? `<button data-act="pip" id="pl-pip" aria-label="小窓で表示" title="小窓（ピクチャ・イン・ピクチャ）">⧉</button>` : ''}
+        ${Pip.ok() ? `<button data-act="pip" id="pl-pip" aria-label="小窓で表示" title="小窓（ピクチャ・イン・ピクチャ）"><span>⧉</span></button>` : ''}
         <button data-act="voice" id="pl-voice" aria-label="音声">${db.settings.voice ? '🔊' : '🔇'}</button>
       </div>
       <div class="ph-label" id="pl-label">準備</div>
@@ -1143,6 +1194,7 @@ function startProgram(id) {
       </div>
     </div>`;
   enterPhase(0);
+  Pip.prepare();
   P.timer = setInterval(tick, 100);
 }
 function enterPhase(i) {
@@ -1224,7 +1276,7 @@ function tick() {
     if (k > P.sigIdx) { P.sigIdx = k; fireSignal(ph.item); }
     else if (elapsed - k * tempoMs > tempoMs - 150) lightCell(null);   // 同じ番号が続いても分かるよう、次の合図の直前に消す
     if (s !== P.lastSec) { P.lastSec = s; { const ph = P.phases[P.i]; document.getElementById('pl-r6time').textContent = `SET ${ph.set}/${ph.sets}・残り ${s}秒`; } }
-    if (Pip.on) Pip.draw();
+    Pip.draw();
     return;
   }
   const num = document.getElementById('pl-num');
@@ -1234,7 +1286,7 @@ function tick() {
     num.textContent = s;
     num.classList.remove('beat'); void num.offsetWidth; num.classList.add('beat');
   }
-  if (Pip.on) Pip.draw();
+  Pip.draw();
   const left = Math.min(ph.sec * 1000, Math.max(0, P.end - performance.now()));
   document.getElementById('pl-ring').setAttribute('stroke-dashoffset', C * (1 - left / (ph.sec * 1000)));
 }
@@ -1381,7 +1433,7 @@ function togglePause() {
   Pip.draw();
 }
 function stopPlayer() {
-  Pip.close();
+  Pip.teardown();
   if (P) clearInterval(P.timer);
   stopClip();
   try { speechSynthesis.cancel(); } catch (e) {}

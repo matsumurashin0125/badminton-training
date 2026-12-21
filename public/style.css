@@ -116,8 +116,10 @@ input{font:inherit}
 .player.prep{background:#ff9600}.player.work{background:#58cc02}.player.rest{background:#1cb0f6}
 .player .bar{width:100%;max-width:520px;display:flex;align-items:center;gap:10px}
 .player .bar button{color:#fff;font-size:24px;width:40px;height:40px}
-.player .bar #pl-pip{font-size:26px;border-radius:10px}
-.player .bar #pl-pip.on{background:rgba(255,255,255,.3)}
+.player .bar #pl-pip{position:relative;width:58px;height:34px;padding:0;flex:none;overflow:hidden;border-radius:8px;border:2px solid rgba(255,255,255,.7);background:rgba(0,0,0,.15)}
+.player .bar #pl-pip video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.player .bar #pl-pip span{position:absolute;right:1px;bottom:-3px;font-size:15px;line-height:1;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.player .bar #pl-pip.on{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.5)}
 .prog-bar{flex:1;height:14px;background:rgba(255,255,255,.3);border-radius:99px;overflow:hidden}
 .prog-bar i{display:block;height:100%;background:#fff;border-radius:99px;transition:width .3s}
 .ph-label{margin-top:4vh;font-size:16px;font-weight:900;letter-spacing:.2em;background:rgba(0,0,0,.15);padding:6px 16px;border-radius:99px}
